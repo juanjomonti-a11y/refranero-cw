@@ -40,19 +40,22 @@
     .container { max-width: 960px; margin: 20px auto; padding: 0 14px 30px; }
     .card { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
 
-    .es, .en { display: none; }
-    #r-es:checked ~ * .es { display: revert; }
-    #r-en:checked ~ * .en { display: revert; }
-    #r-es:checked ~ header .es-block,
-    #r-es:checked ~ .container .es-block { display: block; }
-    #r-en:checked ~ header .en-block,
-    #r-en:checked ~ .container .en-block { display: block; }
+    .es, .en, .es-block, .en-block, .card.es-block, .card.en-block { display: none; }
+    #r-es:checked ~ * .es { display: inline; }
+    #r-en:checked ~ * .en { display: inline; }
+    #r-es:checked ~ * .es-block,
+    #r-es:checked ~ * .card.es-block { display: block; }
+    #r-en:checked ~ * .en-block,
+    #r-en:checked ~ * .card.en-block { display: block; }
+
+    .search-form { display: none; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+    #r-es:checked ~ * .search-form.es-form { display: flex; }
+    #r-en:checked ~ * .search-form.en-form { display: flex; }
 
     .vista { display: none; }
     #t-reg:checked ~ .container #vista-reg { display: block; }
     #t-bas:checked ~ .container #vista-bas { display: block; }
 
-    .search-form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
     .search-form input[type="text"] {
       padding: 12px 16px; font-size: 1.1rem; font-weight: 700;
       text-transform: uppercase; border: 2px solid #cbd5e1;
@@ -106,13 +109,13 @@
           <span class="en">Check your worked proverbs and download your official A4 award</span>
         </h2>
 
-        <form class="search-form es-block" action="./" method="get" target="_blank">
+        <form class="search-form es-form" action="./" method="get" target="_blank">
           <input type="hidden" name="lang" value="es">
           <input type="text" name="call" placeholder="Tu indicativo (ej. EA1TEST)" required>
           <button type="submit">🔍 Buscar indicativo ↗</button>
         </form>
 
-        <form class="search-form en-block" action="./" method="get" target="_blank">
+        <form class="search-form en-form" action="./" method="get" target="_blank">
           <input type="hidden" name="lang" value="en">
           <input type="text" name="call" placeholder="Your callsign (e.g. EA1TEST)" required>
           <button type="submit">🔍 Search callsign ↗</button>
