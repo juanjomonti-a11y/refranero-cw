@@ -556,13 +556,15 @@
         alert("Error: " + err.message);
       }
     }
-    const paramsUrl = new URLSearchParams(window.location.search);
-const callParam = paramsUrl.get("call");
-if (callParam) {
-  document.getElementById("inputCall").value = callParam.toUpperCase().trim();
-  buscarCall();
-}
-
+        const paramsUrl = new URLSearchParams(window.location.search);
+    const langParam = paramsUrl.get("lang");
+    if (langParam === "en" || langParam === "es") cambiarIdioma(langParam);
+    if (paramsUrl.get("tab") === "bases") mostrarVista("bases");
+    const callParam = paramsUrl.get("call");
+    if (callParam) {
+      document.getElementById("inputCall").value = callParam.toUpperCase().trim();
+      buscarCall();
+    }
   </script>
 </body>
 </html>
