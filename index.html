@@ -556,6 +556,13 @@
         alert("Error: " + err.message);
       }
     }
+    const paramsUrl = new URLSearchParams(window.location.search);
+const callParam = paramsUrl.get("call");
+if (callParam) {
+  document.getElementById("inputCall").value = callParam.toUpperCase().trim();
+  buscarCall();
+}
+
   </script>
 </body>
 </html>
