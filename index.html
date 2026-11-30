@@ -613,16 +613,30 @@
 
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-          ctx.save();
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.font = "bold 124px Georgia, 'Times New Roman', serif";
-          ctx.fillStyle = "#1c2430";
-          ctx.shadowColor = "rgba(0, 0, 0, 0.14)";
-          ctx.shadowBlur = 4;
-          ctx.shadowOffsetY = 3;
-          ctx.fillText(indicativo, canvas.width / 2, canvas.height * 0.525);
-          ctx.restore();
+                      ctx.save();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = "bold 116px Georgia, 'Times New Roman', serif";
+            ctx.letterSpacing = "5px";
+
+            const x = canvas.width / 2;
+            const y = canvas.height * 0.538;
+
+            // 1. Sombra proyectada suave sobre el papel
+            ctx.shadowColor = "rgba(15, 23, 42, 0.35)";
+            ctx.shadowBlur = 12;
+            ctx.shadowOffsetX = 6;
+            ctx.shadowOffsetY = 8;
+
+            // 2. Canto 3D inferior derecho en tono bronce/dorado oscuro
+            ctx.fillStyle = "#92400e";
+            ctx.fillText(indicativo, x + 4, y + 5);
+
+            // 3. Cara frontal principal en azul marino tinta (sin sombra ni borde)
+            ctx.shadowColor = "transparent";
+            ctx.fillStyle = "#14284b";
+            ctx.fillText(indicativo, x, y);
+            ctx.restore();
 
           const imgFinal = canvas.toDataURL("image/jpeg", 0.95);
           const esPdf = document.getElementById("modoPdf") && document.getElementById("modoPdf").checked;
