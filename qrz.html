@@ -15,6 +15,20 @@
       color: #fff; padding: 28px 16px 20px; text-align: center;
       border-bottom: 4px solid #f59e0b;
     }
+    .fecha-badge {
+      position: absolute; top: 14px; left: 24px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid #f59e0b;
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    @media (max-width: 760px) {
+      .fecha-badge { position: static; display: inline-block; margin-bottom: 10px; }
+    }
     .lang-bar { position: absolute; top: 12px; right: 16px; display: flex; gap: 8px; }
     .lang-lbl {
       width: 40px; height: 28px; border-radius: 5px;
@@ -40,13 +54,19 @@
     .container { max-width: 960px; margin: 20px auto; padding: 0 14px 30px; }
     .card { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
 
-    .es, .en, .es-block, .en-block, .card.es-block, .card.en-block { display: none; }
+    .es, .en, .es-block, .en-block, .card.es-block, .card.en-block, .fecha-badge.es-badge, .fecha-badge.en-badge { display: none; }
     #r-es:checked ~ * .es { display: inline; }
     #r-en:checked ~ * .en { display: inline; }
     #r-es:checked ~ * .es-block,
-    #r-es:checked ~ * .card.es-block { display: block; }
+    #r-es:checked ~ * .card.es-block,
+    #r-es:checked ~ * .fecha-badge.es-badge { display: block; }
     #r-en:checked ~ * .en-block,
-    #r-en:checked ~ * .card.en-block { display: block; }
+    #r-en:checked ~ * .card.en-block,
+    #r-en:checked ~ * .fecha-badge.en-badge { display: block; }
+    @media (max-width: 760px) {
+      #r-es:checked ~ * .fecha-badge.es-badge,
+      #r-en:checked ~ * .fecha-badge.en-badge { display: inline-block; }
+    }
 
     .search-form { display: none; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
     #r-es:checked ~ * .search-form.es-form { display: flex; }
@@ -77,6 +97,9 @@
   <input type="radio" name="tab" id="t-bas">
 
   <header>
+    <div class="fecha-badge es-badge">📅 Próxima fecha de concurso: POR DETERMINAR</div>
+    <div class="fecha-badge en-badge">📅 Next contest date: TO BE DETERMINED</div>
+
     <div class="lang-bar">
       <label for="r-es" class="lang-lbl lbl-es" title="Español">
         <svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>
@@ -126,14 +149,13 @@
           <div class="tier" style="background:#f1f5f9; border-color:#64748b;">🥈 <span class="es">Plata (30)</span><span class="en">Silver (30)</span></div>
           <div class="tier" style="background:#fef9c3; border-color:#eab308;">🥇 <span class="es">Oro (50)</span><span class="en">Gold (50)</span></div>
           <div class="tier" style="background:#e0f2fe; border-color:#0284c7;">💎 <span class="es">Diamante (60)</span><span class="en">Diamond (60)</span></div>
-                <div style="margin-top:16px;">
-          <a href="./?lang=es#bloqueStats" class="es" target="_blank" style="display:inline-block; padding:10px 20px; background:#0f172a; color:#fff; text-decoration:none; border-radius:8px; font-weight:700;">📊 Ver Estadísticas en Vivo y Ranking Top 10 ↗</a>
-          <a href="./?lang=en#bloqueStats" class="en" target="_blank" style="display:inline-block; padding:10px 20px; background:#0f172a; color:#fff; text-decoration:none; border-radius:8px; font-weight:700;">📊 View Live Stats &amp; Top 10 Ranking ↗</a>
         </div>
-        <div style="margin-top:14px; font-size:0.9rem; font-weight:700; color:#92400e; background:#fef3c7; border:1px solid #f59e0b; border-radius:8px; padding:8px 12px;">
-          <span class="es">📅 Próxima fecha de concurso: POR DETERMINAR</span>
-          <span class="en">📅 Next contest date: TO BE DETERMINED</span>
+
+        <div class="es-block" style="margin-top:18px;">
+          <a href="./?lang=es#bloqueStats" style="display:inline-block; padding:11px 22px; background:#0f172a; color:#fff; text-decoration:none; border-radius:8px; font-weight:700;" target="_blank">📊 Ver Estadísticas en Vivo y Ranking Top 10 ↗</a>
         </div>
+        <div class="en-block" style="margin-top:18px;">
+          <a href="./?lang=en#bloqueStats" style="display:inline-block; padding:11px 22px; background:#0f172a; color:#fff; text-decoration:none; border-radius:8px; font-weight:700;" target="_blank">📊 View Live Stats &amp; Top 10 Ranking ↗</a>
         </div>
       </div>
     </div>
@@ -142,6 +164,7 @@
     <div id="vista-bas" class="vista">
       <div class="card es-block">
         <h2 style="margin-top:0; color:#1e3a8a;">📜 Bases Oficiales — Concurso y Diploma «Refranero Español en CW»</h2>
+        <div style="background:#fef3c7;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:6px;margin-bottom:12px;color:#92400e;font-weight:700;">📅 Próxima fecha de concurso: POR DETERMINAR</div>
         <ul class="rules-list">
           <li><strong>Objetivo y Participantes:</strong> Abierto a todos los radioaficionados con licencia oficial. Actividad atendida simultáneamente por <strong>EA5FAY</strong> y <strong>EA5JVM</strong>.</li>
           <li><strong>Modo y Bandas:</strong> Exclusivamente <strong>CW</strong> en <strong>80, 40, 20, 15 y 10 metros</strong> (Sábado y Domingo de <strong>08:00 a 22:30 UTC</strong>, con descansos de 13:00–15:00 y 19:30–21:00 UTC).</li>
@@ -156,6 +179,7 @@
 
       <div class="card en-block">
         <h2 style="margin-top:0; color:#1e3a8a;">📜 Official Rules — «Spanish Proverbs in CW» Contest &amp; Award</h2>
+        <div style="background:#fef3c7;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:6px;margin-bottom:12px;color:#92400e;font-weight:700;">📅 Next contest date: TO BE DETERMINED</div>
         <ul class="rules-list">
           <li><strong>Objective &amp; Eligibility:</strong> Open to all licensed radio amateurs worldwide. Simultaneously operated by <strong>EA5FAY</strong> and <strong>EA5JVM</strong>.</li>
           <li><strong>Mode &amp; Bands:</strong> Exclusively <strong>CW</strong> on <strong>80, 40, 20, 15, and 10 meters</strong> (Saturday &amp; Sunday <strong>08:00 – 22:30 UTC</strong>, breaks 13:00–15:00 &amp; 19:30–21:00 UTC).</li>
