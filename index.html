@@ -338,7 +338,7 @@
         thTopRef: "Refranes (01–60)",
         thTopCat: "Categoría",
 
-        bases: '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">' +
+               bases: '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">' +
           '<div><h2 style="margin:0 0 4px;color:#0f172a;">Bases Oficiales — Concurso y Diploma «Refranero Español en CW»</h2>' +
           '<p style="margin:0;color:#475569;font-size:0.95rem;">Completa el refrán con las 2 estaciones otorgantes (<strong>EA5FAY</strong> y <strong>EA5JVM</strong>) y consigue los diplomas Bronce, Plata, Oro y Diamante</p></div>' +
           '<button class="no-print" onclick="window.print()" style="padding:9px 16px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ Imprimir / PDF</button></div>' +
@@ -347,7 +347,6 @@
           '<h3 style="color:#1e3a8a;margin-top:20px;">2. Fechas, Plan de Bandas y Horarios (Sábado y Domingo)</h3>' +
           '<div style="background:#fef3c7;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:6px;margin-bottom:10px;color:#92400e;font-weight:700;">📅 Próxima fecha de concurso: <span class="din-fecha-es">POR DETERMINAR</span></div>' +
           '<ul class="rules-list"><li><strong>Modo exclusivo:</strong> CW (Telegrafía) en las bandas de <strong>80, 40, 20, 15 y 10 metros</strong> (segmentos IARU).</li>' +
-
           '<li><strong>Alternancia de bandas (08:00 – 22:30 UTC):</strong> Las 2 estaciones otorgantes rotarán bandas cada hora para cubrir todo el espectro (con 80 m atendida en exclusiva por la Otorgante 2), pudiendo coincidir ambas en una misma banda si la propagación lo aconseja:</li></ul>' +
           '<div style="overflow-x:auto;"><table><thead><tr><th>Horario UTC</th><th>Otorgante 1</th><th>Otorgante 2</th><th>Propagación y bandas recomendadas</th></tr></thead><tbody>' +
           '<tr><td><strong>08:00 – 10:30</strong></td><td><strong>40 m / 20 m</strong></td><td><strong>80 m / 40 m</strong></td><td>Apertura matinal EA en 80/40 m (sin zona de salto) y primeros saltos EU en 20 m.</td></tr>' +
@@ -359,9 +358,9 @@
           '<tr><td><strong>21:00 – 22:30</strong></td><td><strong>40 m</strong></td><td><strong>80 m</strong></td><td>Sesión nocturna de alcance peninsular (80 m) y europeo (40 m).</td></tr></tbody></table></div>' +
           '<h3 style="color:#1e3a8a;margin-top:22px;">3. Mecánica del Contacto (QSO)</h3>' +
           '<p style="line-height:1.6;color:#334155;">El catálogo oficial consta de <strong>60 refranes numerados del 01 al 60</strong>, divididos en <em>Inicio</em> y <em>Final</em> (adaptados sin letra Ñ ni tildes).</p>' +
-          '<ul class="rules-list"><li><strong>Petición de número:</strong> El participante indicará al llamar el número de dos cifras que necesita (ej. <code>NR 24</code>), o enviará <code>00</code> / <code>ANY</code> para recibir uno al azar.</li>' +
-          '<li><strong>Intercambio CW:</strong> La estación otorgante enviará <code>5NN + primera mitad del refrán + =</code> (<code>-···-</code>). El participante responderá con <code>5NN + segunda mitad exacta del refrán</code>.</li></ul>' +
-          '<div style="background:#eff6ff;border-left:4px solid #2563eb;padding:12px 16px;border-radius:6px;font-size:0.92rem;color:#1e3a8a;"><strong>Ejemplo de QSO válido (Refrán #24):</strong> Otorgante: <code>CQ REF EA5FAY</code> &rarr; Participante: <code>EA1ABC NR 24</code> &rarr; Otorgante: <code>EA1ABC 5NN GENIO Y FIGURA =</code> &rarr; Participante: <code>5NN HASTA LA SEPULTURA</code> &rarr; Otorgante: <code>TU EA5FAY</code></div>' +
+          '<ul class="rules-list"><li><strong>Petición de número:</strong> El participante indicará al llamar el número de dos cifras que necesita (ej. <code>NR 24</code>), o enviará <code>00</code> / <code>ANY</code> para recibir uno libre al azar.</li>' +
+          '<li><strong>Intercambio CW:</strong> La estación otorgante transmitirá siempre el número asignado junto con el inicio: <code>5NN NR XX + primera mitad del refrán + =</code> (<code>-···-</code>), tanto si fue solicitado como si fue asignado al azar. El participante responderá con <code>5NN + segunda mitad exacta del refrán</code>.</li></ul>' +
+          '<div style="background:#eff6ff;border-left:4px solid #2563eb;padding:12px 16px;border-radius:6px;font-size:0.92rem;color:#1e3a8a;"><strong>Ejemplo de QSO válido (Refrán #24):</strong> Otorgante: <code>CQ REF EA5FAY</code> &rarr; Participante: <code>EA1ABC NR 24</code> &rarr; Otorgante: <code>EA1ABC 5NN NR 24 GENIO Y FIGURA =</code> &rarr; Participante: <code>5NN HASTA LA SEPULTURA</code> &rarr; Otorgante: <code>TU EA5FAY</code></div>' +
           '<h3 style="color:#1e3a8a;margin-top:22px;">4. Categorías de Diplomas, Intervalo de Repetición y Consulta Web</h3>' +
           '<table><thead><tr><th>Categoría</th><th>Refranes distintos</th><th>Requisito de obtención</th></tr></thead><tbody>' +
           '<tr><td><strong>🥉 Diploma Bronce</strong></td><td><strong>15 refranes</strong> (01–60)</td><td>Completar 15 refranes diferentes con cualquiera de las 2 estaciones otorgantes.</td></tr>' +
@@ -373,6 +372,7 @@
           '<p style="font-size:0.85rem;color:#64748b;"><strong>Nota CW:</strong> Los refranes con «Ñ» se han sustituido por equivalentes tradicionales sin dicho carácter y se han omitido las tildes ortográficas.</p>' +
           '<h3 style="color:#1e3a8a;margin-top:24px;">5. Catálogo Oficial del Refranero Español en CW (01 al 60)</h3>' + crearTablaCatalogo("es")
       },
+
       /* ==================== SECCION 5: TEXTOS Y BASES EN INGLES ==================== */
       en: {
         hdrTitle: "📻 «Spanish Proverbs in CW» Contest & Award",
@@ -412,7 +412,7 @@
         thTopRef: "Proverbs (01–60)",
         thTopCat: "Award Tier",
 
-        bases: '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">' +
+               bases: '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">' +
           '<div><h2 style="margin:0 0 4px;color:#0f172a;">Official Rules — «Spanish Proverbs in CW» Contest &amp; Award</h2>' +
           '<p style="margin:0;color:#475569;font-size:0.95rem;">Complete the Spanish proverb in CW with our 2 special stations (<strong>EA5FAY</strong> &amp; <strong>EA5JVM</strong>) and earn Bronze, Silver, Gold &amp; Diamond Awards</p></div>' +
           '<button class="no-print" onclick="window.print()" style="padding:9px 16px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ Print / PDF</button></div>' +
@@ -421,11 +421,10 @@
           '<h3 style="color:#1e3a8a;margin-top:20px;">2. Dates, Band Rotation &amp; Schedule (Saturday &amp; Sunday)</h3>' +
           '<div style="background:#fef3c7;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:6px;margin-bottom:10px;color:#92400e;font-weight:700;">📅 Next contest date: <span class="din-fecha-en">TO BE DETERMINED</span></div>' +
           '<ul class="rules-list"><li><strong>Mode:</strong> CW only on <strong>80, 40, 20, 15, and 10 meters</strong> (IARU band plans).</li>' +
-
           '<li><strong>Band Rotation (08:00 – 22:30 UTC):</strong> Both awarding stations will rotate bands hourly to cover all propagation paths (with 80 m operated exclusively by Station 2), and may share the same band if propagation requires:</li></ul>' +
           '<div style="overflow-x:auto;"><table><thead><tr><th>UTC Time</th><th>Station 1</th><th>Station 2</th><th>Propagation &amp; Recommended Bands</th></tr></thead><tbody>' +
           '<tr><td><strong>08:00 – 10:30</strong></td><td><strong>40 m / 20 m</strong></td><td><strong>80 m / 40 m</strong></td><td>Morning regional NVIS opening on 80/40 m and early EU on 20 m.</td></tr>' +
-          '<tr><td><strong>10:30 – 13:00</strong></td><td><strong>20 m / 15 m / 10 m</strong></td><td><strong>15 m / 20 m</strong></td><td>High-band opening into Europe, Africa, and Asia.</td></tr>' +
+          '<tr><td><strong>10:30 – 13:00</strong></td><td><strong>20 m / 15 m / 10 m</strong></td><td><strong>15 m / 20 m</strong></td><td>High-band opening into Europe, África, and Asia.</td></tr>' +
           '<tr style="background:#f8fafc;color:#64748b;"><td>13:00 – 15:00</td><td colspan="2">Lunch Break</td><td>Scheduled break for awarding stations (no on-air activity).</td></tr>' +
           '<tr><td><strong>15:00 – 17:30</strong></td><td><strong>20 m / 15 m / 10 m</strong></td><td><strong>15 m / 10 m / 20 m</strong></td><td>Peak high-band DX propagation (Americas &amp; Europe).</td></tr>' +
           '<tr><td><strong>17:30 – 19:30</strong></td><td><strong>20 m / 40 m</strong></td><td><strong>40 m / 20 m</strong></td><td>Afternoon transition and reinforcement on 40 m.</td></tr>' +
@@ -433,9 +432,9 @@
           '<tr><td><strong>21:00 – 22:30</strong></td><td><strong>40 m</strong></td><td><strong>80 m</strong></td><td>Night session for regional (80 m) and European (40 m) coverage.</td></tr></tbody></table></div>' +
           '<h3 style="color:#1e3a8a;margin-top:22px;">3. QSO Procedure (Proverbs Kept in Original Spanish)</h3>' +
           '<p style="line-height:1.6;color:#334155;">The official catalog consists of <strong>60 Spanish proverbs numbered 01 to 60</strong>, split into <em>Opening</em> and <em>Ending</em> (adapted for international Morse without the letter Ñ or accents).</p>' +
-          '<ul class="rules-list"><li><strong>Proverb Request:</strong> When calling, send the two-digit number you need (e.g., <code>NR 24</code>), or send <code>00</code> / <code>ANY</code> to receive a random proverb.</li>' +
-          '<li><strong>CW Exchange:</strong> The awarding station sends <code>5NN + first half of the proverb + =</code> (<code>-···-</code>). The participant must reply with <code>5NN + the exact second half in Spanish</code>.</li></ul>' +
-          '<div style="background:#eff6ff;border-left:4px solid #2563eb;padding:12px 16px;border-radius:6px;font-size:0.92rem;color:#1e3a8a;"><strong>Valid QSO Example (Proverb #24):</strong> Awarding Stn: <code>CQ REF EA5FAY</code> &rarr; Participant: <code>EA1ABC NR 24</code> &rarr; Awarding Stn: <code>EA1ABC 5NN GENIO Y FIGURA =</code> &rarr; Participant: <code>5NN HASTA LA SEPULTURA</code> &rarr; Awarding Stn: <code>TU EA5FAY</code></div>' +
+          '<ul class="rules-list"><li><strong>Proverb Request:</strong> When calling, send the two-digit number you need (e.g., <code>NR 24</code>), or send <code>00</code> / <code>ANY</code> to receive a free random proverb.</li>' +
+          '<li><strong>CW Exchange:</strong> The awarding station always transmits the assigned number along with the opening: <code>5NN NR XX + first half of the proverb + =</code> (<code>-···-</code>), whether specifically requested or randomly assigned. The participant must reply with <code>5NN + the exact second half in Spanish</code>.</li></ul>' +
+          '<div style="background:#eff6ff;border-left:4px solid #2563eb;padding:12px 16px;border-radius:6px;font-size:0.92rem;color:#1e3a8a;"><strong>Valid QSO Example (Proverb #24):</strong> Awarding Stn: <code>CQ REF EA5FAY</code> &rarr; Participant: <code>EA1ABC NR 24</code> &rarr; Awarding Stn: <code>EA1ABC 5NN NR 24 GENIO Y FIGURA =</code> &rarr; Participant: <code>5NN HASTA LA SEPULTURA</code> &rarr; Awarding Stn: <code>TU EA5FAY</code></div>' +
           '<h3 style="color:#1e3a8a;margin-top:22px;">4. Award Categories, 1-Hour Cooldown &amp; Live Web Log</h3>' +
           '<table><thead><tr><th>Award Tier</th><th>Different Proverbs</th><th>Qualification Requirement</th></tr></thead><tbody>' +
           '<tr><td><strong>🥉 Bronze Award</strong></td><td><strong>15 proverbs</strong> (01–60)</td><td>Complete 15 different proverbs with either of the 2 awarding stations.</td></tr>' +
@@ -448,6 +447,7 @@
           '<h3 style="color:#1e3a8a;margin-top:24px;">5. Official Spanish Proverbs CW Catalog (01 to 60)</h3>' + crearTablaCatalogo("en")
       }
     };
+
     /* ==================== SECCION 6: LOGICA DE NAVEGACION, BUSQUEDA Y DIPLOMAS ==================== */
     function mostrarVista(vista) {
       const esReg = vista === "registros";
