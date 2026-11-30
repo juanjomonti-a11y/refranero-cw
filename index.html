@@ -12,8 +12,23 @@
       position: relative;
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #fff; padding: 30px 16px 22px; text-align: center;
-      border-bottom: 4px solid #f59e0b;
+      border-bottom: 4px solid #f59e0b;    
     }
+        .fecha-badge {
+      position: absolute; top: 14px; left: 24px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid #f59e0b;
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    @media (max-width: 760px) {
+      .fecha-badge { position: static; display: inline-block; margin-bottom: 10px; }
+    }
+
     .lang-bar { position: absolute; top: 12px; right: 16px; display: flex; gap: 8px; }
     .lang-btn {
       width: 40px; height: 28px; padding: 0; border-radius: 5px;
@@ -96,6 +111,8 @@
 <!-- ==================== SECCION 2: ESTRUCTURA VISUAL HTML ==================== -->
 <body>
   <header>
+        <div id="hdrFecha" class="fecha-badge">📅 Próxima fecha de concurso: POR DETERMINAR</div>
+
     <div class="lang-bar">
       <button id="langEs" class="lang-btn active" onclick="cambiarIdioma('es')" title="Español">
         <svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>
@@ -120,6 +137,35 @@
         <button id="btnBuscar" onclick="buscarCall()">🔍 Buscar indicativo</button>
       </div>
       <div id="estadoCarga" style="text-align:center; margin-top:16px; font-weight:600; color:#475569;"></div>
+            <div id="bloqueStats" class="card" style="margin-top:20px;">
+        <h3 id="titStats" style="margin-top:0;">📊 Estadísticas en Vivo del Concurso</h3>
+        <div class="diplomas-grid" style="margin-top:10px;">
+          <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:14px;text-align:center;">
+            <div id="stQso" style="font-size:1.7rem;font-weight:800;color:#1e3a8a;">-</div>
+            <div id="lblStQso" style="font-size:0.85rem;font-weight:700;color:#475569;">QSOs Válidos</div>
+          </div>
+          <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:14px;text-align:center;">
+            <div id="stCalls" style="font-size:1.7rem;font-weight:800;color:#166534;">-</div>
+            <div id="lblStCalls" style="font-size:0.85rem;font-weight:700;color:#475569;">Estaciones Participantes</div>
+          </div>
+          <div style="background:#fefce8;border:1px solid #fde047;border-radius:10px;padding:14px;text-align:center;">
+            <div id="stDipl" style="font-size:1.7rem;font-weight:800;color:#854d0e;">-</div>
+            <div id="lblStDipl" style="font-size:0.85rem;font-weight:700;color:#475569;">Diplomas Conseguidos</div>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px;text-align:center;">
+            <div id="stOtg" style="font-size:1.15rem;font-weight:800;color:#0f172a;padding-top:6px;">-</div>
+            <div id="lblStOtg" style="font-size:0.85rem;font-weight:700;color:#475569;margin-top:4px;">Por Otorgante</div>
+          </div>
+        </div>
+        <h4 id="titTop10" style="margin:20px 0 8px;color:#1e3a8a;">🏆 Ranking Top 10 Participantes</h4>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>#</th><th id="thTopCall">Indicativo</th><th id="thTopRef">Refranes (01–60)</th><th id="thTopCat">Categoría</th></tr></thead>
+            <tbody id="tablaTop10"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div id="resultado">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -174,6 +220,8 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbzXGp97bwgSvawjSQB9ijkp2P4a5vC3Zsl8Azo7WIzrmXPeq3XK9_kDZM2vdL2TwPd8aQ/exec";
     let idiomaActual = "es";
     let ultimoData = null;
+    let fechaConcurso = { es: "POR DETERMINAR", en: "TO BE DETERMINED" };
+
 
     const CATALOGO_CW = [
       ["01", "A CABALLO REGALADO =", "NO LE MIRES EL DIENTE"],
@@ -279,6 +327,16 @@
         valido: "VÁLIDO",
         nulo: "NULO",
         generando: "Generando Diploma ",
+                titStats: "📊 Estadísticas en Vivo del Concurso",
+        lblStQso: "QSOs Válidos",
+        lblStCalls: "Estaciones Participantes",
+        lblStDipl: "Diplomas Conseguidos",
+        lblStOtg: "Por Otorgante",
+        titTop10: "🏆 Ranking Top 10 Participantes",
+        thTopCall: "Indicativo",
+        thTopRef: "Refranes (01–60)",
+        thTopCat: "Categoría",
+
         bases: '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">' +
           '<div><h2 style="margin:0 0 4px;color:#0f172a;">Bases Oficiales — Concurso y Diploma «Refranero Español en CW»</h2>' +
           '<p style="margin:0;color:#475569;font-size:0.95rem;">Completa el refrán con las 2 estaciones otorgantes (<strong>EA5FAY</strong> y <strong>EA5JVM</strong>) y consigue los diplomas Bronce, Plata, Oro y Diamante</p></div>' +
@@ -286,7 +344,9 @@
           '<h3 style="color:#1e3a8a;margin-top:20px;">1. Objetivo, Participantes y Estaciones Otorgantes</h3>' +
           '<p style="line-height:1.6;color:#334155;">Fomentar la práctica de la telegrafía (CW) mediante el acervo cultural del refranero español. Podrán participar todos los radioaficionados con licencia oficial en vigor. La actividad estará atendida simultáneamente por <strong>2 estaciones otorgantes oficiales (EA5FAY y EA5JVM)</strong> repartidas en distintas bandas.</p>' +
           '<h3 style="color:#1e3a8a;margin-top:20px;">2. Fechas, Plan de Bandas y Horarios (Sábado y Domingo)</h3>' +
+          '<div style="background:#fef3c7;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:6px;margin-bottom:10px;color:#92400e;font-weight:700;">📅 Próxima fecha de concurso: <span class="din-fecha-es">POR DETERMINAR</span></div>' +
           '<ul class="rules-list"><li><strong>Modo exclusivo:</strong> CW (Telegrafía) en las bandas de <strong>80, 40, 20, 15 y 10 metros</strong> (segmentos IARU).</li>' +
+
           '<li><strong>Alternancia de bandas (08:00 – 22:30 UTC):</strong> Las 2 estaciones otorgantes rotarán bandas cada hora para cubrir todo el espectro (con 80 m atendida en exclusiva por la Otorgante 2), pudiendo coincidir ambas en una misma banda si la propagación lo aconseja:</li></ul>' +
           '<div style="overflow-x:auto;"><table><thead><tr><th>Horario UTC</th><th>Otorgante 1</th><th>Otorgante 2</th><th>Propagación y bandas recomendadas</th></tr></thead><tbody>' +
           '<tr><td><strong>08:00 – 10:30</strong></td><td><strong>40 m / 20 m</strong></td><td><strong>80 m / 40 m</strong></td><td>Apertura matinal EA en 80/40 m (sin zona de salto) y primeros saltos EU en 20 m.</td></tr>' +
@@ -341,6 +401,16 @@
         valido: "VALID",
         nulo: "INVALID",
         generando: "Generating Award ",
+                titStats: "📊 Live Contest Statistics",
+        lblStQso: "Valid QSOs",
+        lblStCalls: "Participating Stations",
+        lblStDipl: "Awards Earned",
+        lblStOtg: "By Award Station",
+        titTop10: "🏆 Top 10 Participants Ranking",
+        thTopCall: "Callsign",
+        thTopRef: "Proverbs (01–60)",
+        thTopCat: "Award Tier",
+
         bases: '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">' +
           '<div><h2 style="margin:0 0 4px;color:#0f172a;">Official Rules — «Spanish Proverbs in CW» Contest &amp; Award</h2>' +
           '<p style="margin:0;color:#475569;font-size:0.95rem;">Complete the Spanish proverb in CW with our 2 special stations (<strong>EA5FAY</strong> &amp; <strong>EA5JVM</strong>) and earn Bronze, Silver, Gold &amp; Diamond Awards</p></div>' +
@@ -348,7 +418,9 @@
           '<h3 style="color:#1e3a8a;margin-top:20px;">1. Objective, Participants &amp; Awarding Stations</h3>' +
           '<p style="line-height:1.6;color:#334155;">To promote CW (Morse code) operating skills through traditional Spanish proverbs. Open to all licensed radio amateurs worldwide. Two (<strong>2</strong>) official awarding stations (<strong>EA5FAY &amp; EA5JVM</strong>) will be simultaneously active on different bands.</p>' +
           '<h3 style="color:#1e3a8a;margin-top:20px;">2. Dates, Band Rotation &amp; Schedule (Saturday &amp; Sunday)</h3>' +
+          '<div style="background:#fef3c7;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:6px;margin-bottom:10px;color:#92400e;font-weight:700;">📅 Next contest date: <span class="din-fecha-en">TO BE DETERMINED</span></div>' +
           '<ul class="rules-list"><li><strong>Mode:</strong> CW only on <strong>80, 40, 20, 15, and 10 meters</strong> (IARU band plans).</li>' +
+
           '<li><strong>Band Rotation (08:00 – 22:30 UTC):</strong> Both awarding stations will rotate bands hourly to cover all propagation paths (with 80 m operated exclusively by Station 2), and may share the same band if propagation requires:</li></ul>' +
           '<div style="overflow-x:auto;"><table><thead><tr><th>UTC Time</th><th>Station 1</th><th>Station 2</th><th>Propagation &amp; Recommended Bands</th></tr></thead><tbody>' +
           '<tr><td><strong>08:00 – 10:30</strong></td><td><strong>40 m / 20 m</strong></td><td><strong>80 m / 40 m</strong></td><td>Morning regional NVIS opening on 80/40 m and early EU on 20 m.</td></tr>' +
@@ -383,6 +455,15 @@
       document.getElementById("tabRegistros").classList.toggle("active", esReg);
       document.getElementById("tabBases").classList.toggle("active", !esReg);
     }
+    function actualizarFechasEnPantalla() {
+      const txt = idiomaActual === "es"
+        ? "📅 Próxima fecha de concurso: " + fechaConcurso.es
+        : "📅 Next contest date: " + fechaConcurso.en;
+      const badge = document.getElementById("hdrFecha");
+      if (badge) badge.textContent = txt;
+      document.querySelectorAll(".din-fecha-es").forEach(el => el.textContent = fechaConcurso.es);
+      document.querySelectorAll(".din-fecha-en").forEach(el => el.textContent = fechaConcurso.en);
+    }
 
     function cambiarIdioma(lang) {
       idiomaActual = lang;
@@ -409,14 +490,26 @@
       document.getElementById("thRef").textContent = t.thRef;
       document.getElementById("thEst").textContent = t.thEst;
       document.getElementById("thObs").textContent = t.thObs;
+      document.getElementById("titStats").textContent = t.titStats;
+      document.getElementById("lblStQso").textContent = t.lblStQso;
+      document.getElementById("lblStCalls").textContent = t.lblStCalls;
+      document.getElementById("lblStDipl").textContent = t.lblStDipl;
+      document.getElementById("lblStOtg").textContent = t.lblStOtg;
+      document.getElementById("titTop10").textContent = t.titTop10;
+      document.getElementById("thTopCall").textContent = t.thTopCall;
+      document.getElementById("thTopRef").textContent = t.thTopRef;
+      document.getElementById("thTopCat").textContent = t.thTopCat;
+
       document.getElementById("contenidoBases").innerHTML = t.bases;
+      actualizarFechasEnPantalla();
+
 
       if (ultimoData) mostrarResultados(ultimoData);
     }
 
     document.getElementById("contenidoBases").innerHTML = TEXTOS.es.bases;
 
-    async function buscarCall() {
+          async function buscarCall() {
       const call = document.getElementById("inputCall").value.trim().toUpperCase();
       if (!call) return;
       const t = TEXTOS[idiomaActual];
@@ -556,7 +649,36 @@
         alert("Error: " + err.message);
       }
     }
-        const paramsUrl = new URLSearchParams(window.location.search);
+
+    async function cargarEstadisticas() {
+      try {
+        const resp = await fetch(API_URL + "?action=stats");
+        const st = await resp.json();
+        if (!st || !st.ok) return;
+        if (st.fechaEs) fechaConcurso.es = st.fechaEs;
+        if (st.fechaEn) fechaConcurso.en = st.fechaEn;
+        actualizarFechasEnPantalla();
+
+        document.getElementById("stQso").textContent = st.totalQSO;
+        document.getElementById("stCalls").textContent = st.indicativos;
+        document.getElementById("stDipl").textContent = st.diplomas;
+        document.getElementById("stOtg").textContent = "EA5FAY: " + st.ea5fay + " · EA5JVM: " + st.ea5jvm;
+
+        const tbody = document.getElementById("tablaTop10");
+        tbody.innerHTML = "";
+        (st.top10 || []).forEach((item, idx) => {
+          const cat = item.total >= 60 ? "💎 Diamante" : item.total >= 50 ? "🥇 Oro" : item.total >= 30 ? "🥈 Plata" : item.total >= 15 ? "🥉 Bronce" : "-";
+          const tr = document.createElement("tr");
+          tr.innerHTML = "<td><strong>" + (idx + 1) + "</strong></td><td><strong>" + item.call + "</strong></td><td>" + item.total + " / 60</td><td>" + cat + "</td>";
+          tbody.appendChild(tr);
+        });
+      } catch (e) {}
+    }
+
+    cargarEstadisticas();
+    setInterval(cargarEstadisticas, 60000);
+
+    const paramsUrl = new URLSearchParams(window.location.search);
     const langParam = paramsUrl.get("lang");
     if (langParam === "en" || langParam === "es") cambiarIdioma(langParam);
     if (paramsUrl.get("tab") === "bases") mostrarVista("bases");
