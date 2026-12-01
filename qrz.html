@@ -44,19 +44,20 @@
       align-items: center;
     }
     .lang-btn {
-      background: rgba(255, 255, 255, 0.12);
+      width: 36px;
+      height: 24px;
+      padding: 0;
       border: 2px solid transparent;
-      border-radius: 6px;
-      padding: 3px;
+      border-radius: 5px;
+      overflow: hidden;
       cursor: pointer;
       display: inline-flex;
-      align-items: center;
       transition: all 0.2s;
     }
     #r-es:checked ~ * label[for="r-es"],
     #r-en:checked ~ * label[for="r-en"] {
       border-color: #f59e0b;
-      background: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 0 1px #f59e0b;
     }
 
     header h1 { margin: 0 0 6px; font-size: 1.55rem; letter-spacing: 0.3px; }
@@ -173,11 +174,11 @@
     <div class="fecha-badge en-badge">📅 Next contest date: TO BE DETERMINED</div>
 
     <div class="lang-bar">
-           <label for="r-es" class="lang-btn" title="Español">
-        <svg width="34" height="22" viewBox="0 0 3 2"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>
+      <label for="r-es" class="lang-btn" title="Español">
+        <svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 3 2"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>
       </label>
       <label for="r-en" class="lang-btn" title="English">
-        <svg width="34" height="22" viewBox="0 0 60 30"><clipPath id="s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><g clip-path="url(#s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>
+        <svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 60 30"><clipPath id="s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><g clip-path="url(#s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>
       </label>
     </div>
 
