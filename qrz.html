@@ -1,23 +1,31 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Concurso Refranero Español en CW — QRZ Widget</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concurso y Diploma Refranero Español en CW</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #1e293b; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
     input[type="radio"] { display: none; }
 
-        header {
-      position: relative;
+    header {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      color: #fff; padding: 54px 16px 22px; text-align: center;
+      color: #ffffff;
+      padding: 20px 24px 24px;
+      text-align: center;
+      position: relative;
       border-bottom: 4px solid #f59e0b;
     }
-
     .fecha-badge {
-      position: absolute; top: 14px; left: 24px;
+      position: absolute;
+      top: 14px;
+      left: 24px;
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid #f59e0b;
       color: #ffffff;
@@ -27,102 +35,166 @@
       font-weight: 700;
       letter-spacing: 0.3px;
     }
-           @media (max-width: 820px) {
-      header { padding-top: 16px; }
-      .lang-bar { position: static; justify-content: flex-end; margin-bottom: 10px; }
-      .fecha-badge { position: static; display: inline-block; margin-bottom: 12px; }
+    .lang-bar {
+      position: absolute;
+      top: 12px;
+      right: 20px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid transparent;
+      border-radius: 6px;
+      padding: 3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      transition: all 0.2s;
+    }
+    #r-es:checked ~ * label[for="r-es"],
+    #r-en:checked ~ * label[for="r-en"] {
+      border-color: #f59e0b;
+      background: rgba(255, 255, 255, 0.25);
     }
 
-    .lang-bar { position: absolute; top: 12px; right: 16px; display: flex; gap: 8px; }
-    .lang-lbl {
-      width: 40px; height: 28px; border-radius: 5px;
-      border: 2px solid rgba(255,255,255,0.4); overflow: hidden;
-      cursor: pointer; opacity: 0.7; display: block;
+    header h1 { margin: 0 0 6px; font-size: 1.55rem; letter-spacing: 0.3px; }
+    header p { margin: 0 0 14px; color: #cbd5e1; font-size: 0.92rem; }
+
+    .nav-tabs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
     }
-    .lang-lbl svg { width: 100%; height: 100%; display: block; }
-    #r-es:checked ~ header .lbl-es,
-    #r-en:checked ~ header .lbl-en { border-color: #f59e0b; opacity: 1; transform: scale(1.06); }
-
-    header h1 { margin: 0 0 6px; font-size: 1.55rem; }
-    header p { margin: 0; color: #cbd5e1; font-size: 0.92rem; }
-
-    .nav-tabs { display: flex; justify-content: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
-    .tab-lbl {
-      padding: 10px 20px; font-size: 0.95rem; font-weight: 700;
-      border-radius: 8px; border: 2px solid rgba(255,255,255,0.35);
-      background: rgba(255,255,255,0.1); color: #fff; cursor: pointer;
+    #t-reg:checked ~ * label[for="t-reg"],
+    #t-bas:checked ~ * label[for="t-bas"] {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
     }
-    #t-reg:checked ~ header .tab-reg,
-    #t-bas:checked ~ header .tab-bas { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
 
-    .container { max-width: 960px; margin: 20px auto; padding: 0 14px 30px; }
-    .card { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .container { max-width: 960px; margin: 20px auto; padding: 0 16px; }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      margin-bottom: 18px;
+    }
 
-    .es, .en, .es-block, .en-block, .card.es-block, .card.en-block, .fecha-badge.es-badge, .fecha-badge.en-badge { display: none; }
-    #r-es:checked ~ * .es { display: inline; }
-    #r-en:checked ~ * .en { display: inline; }
-    #r-es:checked ~ * .es-block,
-    #r-es:checked ~ * .card.es-block,
-    #r-es:checked ~ * .fecha-badge.es-badge { display: block; }
-    #r-en:checked ~ * .en-block,
-    #r-en:checked ~ * .card.en-block,
+    .es-block, .en-block, .es-inline, .en-inline, .fecha-badge { display: none; }
+    #r-es:checked ~ * .es-block { display: block; }
+    #r-en:checked ~ * .en-block { display: block; }
+    #r-es:checked ~ * .es-inline { display: inline; }
+    #r-en:checked ~ * .en-inline { display: inline; }
+    #r-es:checked ~ * .fecha-badge.es-badge,
     #r-en:checked ~ * .fecha-badge.en-badge { display: block; }
-    @media (max-width: 760px) {
-      #r-es:checked ~ * .fecha-badge.es-badge,
-      #r-en:checked ~ * .fecha-badge.en-badge { display: inline-block; }
-    }
-
-    .search-form { display: none; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
-    #r-es:checked ~ * .search-form.es-form { display: flex; }
-    #r-en:checked ~ * .search-form.en-form { display: flex; }
 
     .vista { display: none; }
     #t-reg:checked ~ .container #vista-reg { display: block; }
     #t-bas:checked ~ .container #vista-bas { display: block; }
 
-    .search-form input[type="text"] {
-      padding: 12px 16px; font-size: 1.1rem; font-weight: 700;
-      text-transform: uppercase; border: 2px solid #cbd5e1;
-      border-radius: 8px; width: 250px; outline: none;
+    .search-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 14px 0;
+    }
+    .search-form input {
+      padding: 11px 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      width: 240px;
+      text-align: center;
     }
     .search-form button {
-      padding: 12px 24px; font-size: 1rem; font-weight: 700;
-      background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer;
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      padding: 11px 22px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
     }
-    .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 18px; }
-    .tier { border-radius: 8px; padding: 12px; text-align: center; font-weight: 700; font-size: 0.9rem; border: 1px solid #cbd5e1; }
-    .rules-list { line-height: 1.65; color: #334155; font-size: 0.94rem; padding-left: 20px; }
+
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .tier {
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .t-br { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; }
+    .t-pl { background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; }
+    .t-or { background: #fefce8; border: 1px solid #fde047; color: #854d0e; }
+    .t-di { background: #f0f9ff; border: 1px solid #7dd3fc; color: #075985; }
+
+    .rules-list { line-height: 1.65; color: #334155; padding-left: 20px; }
+    .rules-list li { margin-bottom: 8px; }
+
+    @media (max-width: 820px) {
+      header { padding-top: 52px; }
+      .fecha-badge { position: static; margin-bottom: 12px; }
+      #r-es:checked ~ * .fecha-badge.es-badge,
+      #r-en:checked ~ * .fecha-badge.en-badge { display: inline-block; }
+    }
   </style>
 </head>
 <body>
-  <input type="radio" name="lang" id="r-es" checked>
-  <input type="radio" name="lang" id="r-en">
-  <input type="radio" name="tab" id="t-reg" checked>
-  <input type="radio" name="tab" id="t-bas">
+  <input type="radio" name="lang" id="r-es" checked />
+  <input type="radio" name="lang" id="r-en" />
+  <input type="radio" name="tab" id="t-reg" checked />
+  <input type="radio" name="tab" id="t-bas" />
 
   <header>
     <div class="fecha-badge es-badge">📅 Próxima fecha de concurso: POR DETERMINAR</div>
     <div class="fecha-badge en-badge">📅 Next contest date: TO BE DETERMINED</div>
 
     <div class="lang-bar">
-      <label for="r-es" class="lang-lbl lbl-es" title="Español">
-        <svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>
+      <label for="r-es" class="lang-btn" title="Español">
+        <svg width="24" height="16" viewBox="0 0 3 2"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>
       </label>
-      <label for="r-en" class="lang-lbl lbl-en" title="English">
-        <svg viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>
+      <label for="r-en" class="lang-btn" title="English">
+        <svg width="24" height="16" viewBox="0 0 60 30"><clipPath id="s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><g clip-path="url(#s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>
       </label>
     </div>
 
-    <h1>📻 <span class="es">Concurso y Diploma «Refranero Español en CW»</span><span class="en">«Spanish Proverbs in CW» Contest &amp; Award</span></h1>
-    <p class="es-block">Actividad Internacional en Telegrafía · Modo CW · Estaciones Otorgantes: EA5FAY &amp; EA5JVM</p>
-    <p class="en-block">International CW Activity · Morse Code · Awarding Stations: EA5FAY &amp; EA5JVM</p>
+    <h1>
+      <span class="es-inline">📻 Concurso y Diploma «Refranero Español en CW»</span>
+      <span class="en-inline">📻 «Spanish Proverbs in CW» Contest &amp; Award</span>
+    </h1>
+    <p>
+      <span class="es-inline">Actividad Internacional en Telegrafía · Modo CW · Estaciones Otorgantes: EA5FAY &amp; EA5JVM</span>
+      <span class="en-inline">International CW Activity · Morse Code · Awarding Stations: EA5FAY &amp; EA5JVM</span>
+    </p>
 
     <div class="nav-tabs">
-      <label for="t-reg" class="tab-lbl tab-reg">
-        <span class="es">🔍 Registros y Diplomas</span><span class="en">🔍 Logs &amp; Awards</span>
+      <label for="t-reg" class="tab-btn">
+        <span class="es-inline">🔍 Registros y Diplomas</span>
+        <span class="en-inline">🔍 Logs &amp; Awards</span>
       </label>
-      <label for="t-bas" class="tab-lbl tab-bas">
-        <span class="es">📜 Bases del Concurso</span><span class="en">📜 Award Rules</span>
+      <label for="t-bas" class="tab-btn">
+        <span class="es-inline">📜 Bases del Concurso</span>
+        <span class="en-inline">📜 Award Rules</span>
       </label>
     </div>
   </header>
@@ -130,51 +202,46 @@
   <div class="container">
     <!-- VISTA 1: REGISTROS Y DIPLOMAS -->
     <div id="vista-reg" class="vista">
-    <div class="card" style="text-align:center;">
-    <div class="en-block" style="margin-top:18px;">
-    <a href="./?lang=en#bloqueStats" style="display:inline-block; padding:11px 22px; background:#0f172a; color:#fff; text-decoration:none; border-radius:8px; font-weight:700;" target="_blank">📊 View Live Stats &amp; Top 10 Ranking ↗</a>
-     </div>
-     <div class="es-block" style="margin-top:10px;">
-       <a href="./?lang=es#bloqueCluster" style="display:inline-block; padding:11px 22px; background:#15803d; color:#fff; text-decoration:none; border-radius:8px; font-weight:700;" target="_blank">📡 Ver Frecuencias en Vivo (Mini-Cluster) ↗</a>
-     </div>
-     <div class="en-block" style="margin-top:10px;">
-       <a href="./?lang=en#bloqueCluster" style="display:inline-block; padding:11px 22px; background:#15803d; color:#fff; text-decoration:none; border-radius:8px; font-weight:700;" target="_blank">📡 View Live Frequencies (Mini-Cluster) ↗</a>
-     </div>
-      
-        <h2 style="margin-top:0; color:#0f172a;">
-          <span class="es">Consulta tus refranes validados y descarga tu diploma A4</span>
-          <span class="en">Check your worked proverbs and download your official A4 award</span>
-        </h2>
+      <div class="card" style="text-align:center;">
+        <h2 class="es-block" style="margin-top:0; color:#0f172a;">Consulta tus refranes validados y descarga tu diploma A4</h2>
+        <h2 class="en-block" style="margin-top:0; color:#0f172a;">Check your worked proverbs and download your official A4 award</h2>
 
-        <form class="search-form es-form" action="./" method="get" target="_blank">
-          <input type="hidden" name="lang" value="es">
-          <input type="text" name="call" placeholder="Tu indicativo (ej. EA1TEST)" required>
+        <form class="search-form es-block" action="./" method="get" target="_blank">
+          <input type="hidden" name="lang" value="es" />
+          <input type="text" name="call" placeholder="TU INDICATIVO (EJ. EA1TEST)" required />
           <button type="submit">🔍 Buscar indicativo ↗</button>
         </form>
 
-        <form class="search-form en-form" action="./" method="get" target="_blank">
-          <input type="hidden" name="lang" value="en">
-          <input type="text" name="call" placeholder="Your callsign (e.g. EA1TEST)" required>
+        <form class="search-form en-block" action="./" method="get" target="_blank">
+          <input type="hidden" name="lang" value="en" />
+          <input type="text" name="call" placeholder="YOUR CALLSIGN (E.G. EA1TEST)" required />
           <button type="submit">🔍 Search callsign ↗</button>
         </form>
 
+        <div class="tiers es-block" style="display:none;"></div>
         <div class="tiers">
-          <div class="tier" style="background:#fef3c7; border-color:#b45309;">🥉 <span class="es">Bronce (15)</span><span class="en">Bronze (15)</span></div>
-          <div class="tier" style="background:#f1f5f9; border-color:#64748b;">🥈 <span class="es">Plata (30)</span><span class="en">Silver (30)</span></div>
-          <div class="tier" style="background:#fef9c3; border-color:#eab308;">🥇 <span class="es">Oro (50)</span><span class="en">Gold (50)</span></div>
-          <div class="tier" style="background:#e0f2fe; border-color:#0284c7;">💎 <span class="es">Diamante (60)</span><span class="en">Diamond (60)</span></div>
+          <div class="tier t-br">🥉 <span class="es-inline">Bronce (15)</span><span class="en-inline">Bronze (15)</span></div>
+          <div class="tier t-pl">🥈 <span class="es-inline">Plata (30)</span><span class="en-inline">Silver (30)</span></div>
+          <div class="tier t-or">🥇 <span class="es-inline">Oro (50)</span><span class="en-inline">Gold (50)</span></div>
+          <div class="tier t-di">💎 <span class="es-inline">Diamante (60)</span><span class="en-inline">Diamond (60)</span></div>
         </div>
-
         <div class="es-block" style="margin-top:18px;">
           <a href="./?lang=es#bloqueStats" style="display:inline-block; padding:11px 22px; background:#0f172a; color:#fff; text-decoration:none; border-radius:8px; font-weight:700;" target="_blank">📊 Ver Estadísticas en Vivo y Ranking Top 10 ↗</a>
         </div>
+        <div class="es-block" style="margin-top:10px;">
+          <a href="./?lang=es#bloqueCluster" style="display:inline-block; padding:11px 22px; background:#15803d; color:#fff; text-decoration:none; border-radius:8px; font-weight:700;" target="_blank">📡 Ver Frecuencias en Vivo (Mini-Cluster) ↗</a>
+        </div>
+
         <div class="en-block" style="margin-top:18px;">
           <a href="./?lang=en#bloqueStats" style="display:inline-block; padding:11px 22px; background:#0f172a; color:#fff; text-decoration:none; border-radius:8px; font-weight:700;" target="_blank">📊 View Live Stats &amp; Top 10 Ranking ↗</a>
+        </div>
+        <div class="en-block" style="margin-top:10px;">
+          <a href="./?lang=en#bloqueCluster" style="display:inline-block; padding:11px 22px; background:#15803d; color:#fff; text-decoration:none; border-radius:8px; font-weight:700;" target="_blank">📡 View Live Frequencies (Mini-Cluster) ↗</a>
         </div>
       </div>
     </div>
 
-   <!-- VISTA 2: BASES DEL CONCURSO -->
+    <!-- VISTA 2: BASES DEL CONCURSO -->
     <div id="vista-bas" class="vista">
       <div class="card es-block">
         <h2 style="margin-top:0; color:#1e3a8a;">📜 Bases Oficiales — Concurso y Diploma «Refranero Español en CW»</h2>
