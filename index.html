@@ -221,6 +221,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbzXGp97bwgSvawjSQB9ijkp2P4a5vC3Zsl8Azo7WIzrmXPeq3XK9_kDZM2vdL2TwPd8aQ/exec";
     let idiomaActual = "es";
     let ultimoData = null;
+    let ultimasStats = null;
     let fechaConcurso = { es: "POR DETERMINAR", en: "TO BE DETERMINED" };
 
 
@@ -506,6 +507,7 @@
 
 
       if (ultimoData) mostrarResultados(ultimoData);
+      if (ultimasStats) renderizarTablaTop10(ultimasStats);
     }
 
     document.getElementById("contenidoBases").innerHTML = TEXTOS.es.bases;
@@ -665,6 +667,23 @@
       }
     }
 
+        function renderizarTablaTop10(st) {
+      if (!st || !st.ok) return;
+      const tbody = document.getElementById("tablaTop10");
+      tbody.innerHTML = "";
+      const es = idiomaActual === "es";
+      (st.top10 || []).forEach((item, idx) => {
+        const cat = item.total >= 60 ? (es ? "💎 Diamante" : "💎 Diamond")
+                  : item.total >= 50 ? (es ? "🥇 Oro"      : "🥇 Gold")
+                  : item.total >= 30 ? (es ? "🥈 Plata"    : "🥈 Silver")
+                  : item.total >= 15 ? (es ? "🥉 Bronce"   : "🥉 Bronze")
+                  : "-";
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td><strong>" + (idx + 1) + "</strong></td><td><strong>" + item.call + "</strong></td><td>" + item.total + " / 60</td><td>" + cat + "</td>";
+        tbody.appendChild(tr);
+      });
+    }
+
     async function cargarEstadisticas() {
       try {
         const resp = await fetch(API_URL + "?action=stats");
@@ -679,14 +698,8 @@
         document.getElementById("stDipl").textContent = st.diplomas;
         document.getElementById("stOtg").textContent = "EA5FAY: " + st.ea5fay + " · EA5JVM: " + st.ea5jvm;
 
-        const tbody = document.getElementById("tablaTop10");
-        tbody.innerHTML = "";
-        (st.top10 || []).forEach((item, idx) => {
-          const cat = item.total >= 60 ? "💎 Diamante" : item.total >= 50 ? "🥇 Oro" : item.total >= 30 ? "🥈 Plata" : item.total >= 15 ? "🥉 Bronce" : "-";
-          const tr = document.createElement("tr");
-          tr.innerHTML = "<td><strong>" + (idx + 1) + "</strong></td><td><strong>" + item.call + "</strong></td><td>" + item.total + " / 60</td><td>" + cat + "</td>";
-          tbody.appendChild(tr);
-        });
+        ultimasStats = st;
+        renderizarTablaTop10(st);
       } catch (e) {}
     }
 
@@ -705,3 +718,4 @@
   </script>
 </body>
 </html>
+
