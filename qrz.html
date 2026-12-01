@@ -17,7 +17,7 @@
     header {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #ffffff;
-      padding: 20px 24px 24px;
+      padding: 52px 24px 24px;
       text-align: center;
       position: relative;
       border-bottom: 4px solid #f59e0b;
@@ -103,12 +103,15 @@
     #t-bas:checked ~ .container #vista-bas { display: block; }
 
     .search-form {
-      display: flex;
+      display: none;
       gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
       margin: 14px 0;
     }
+    #r-es:checked ~ * .search-form.es-block,
+    #r-en:checked ~ * .search-form.en-block { display: flex; }
+
     .search-form input {
       padding: 11px 14px;
       font-size: 1.05rem;
@@ -171,10 +174,10 @@
 
     <div class="lang-bar">
       <label for="r-es" class="lang-btn" title="Español">
-        <svg width="24" height="16" viewBox="0 0 3 2"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>
+        <svg width="28" height="20" viewBox="0 0 3 2"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>
       </label>
       <label for="r-en" class="lang-btn" title="English">
-        <svg width="24" height="16" viewBox="0 0 60 30"><clipPath id="s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><g clip-path="url(#s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>
+        <svg width="28" height="20" viewBox="0 0 60 30"><clipPath id="s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><g clip-path="url(#s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>
       </label>
     </div>
 
@@ -218,13 +221,13 @@
           <button type="submit">🔍 Search callsign ↗</button>
         </form>
 
-        <div class="tiers es-block" style="display:none;"></div>
         <div class="tiers">
           <div class="tier t-br">🥉 <span class="es-inline">Bronce (15)</span><span class="en-inline">Bronze (15)</span></div>
           <div class="tier t-pl">🥈 <span class="es-inline">Plata (30)</span><span class="en-inline">Silver (30)</span></div>
           <div class="tier t-or">🥇 <span class="es-inline">Oro (50)</span><span class="en-inline">Gold (50)</span></div>
           <div class="tier t-di">💎 <span class="es-inline">Diamante (60)</span><span class="en-inline">Diamond (60)</span></div>
         </div>
+
         <div class="es-block" style="margin-top:18px;">
           <a href="./?lang=es#bloqueStats" style="display:inline-block; padding:11px 22px; background:#0f172a; color:#fff; text-decoration:none; border-radius:8px; font-weight:700;" target="_blank">📊 Ver Estadísticas en Vivo y Ranking Top 10 ↗</a>
         </div>
