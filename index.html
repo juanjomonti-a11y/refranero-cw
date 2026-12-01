@@ -132,6 +132,33 @@
 
   <div class="container">
     <!-- SUBSECCION 2A: REGISTROS Y DIPLOMAS -->
+    <div id="bloqueCluster" class="card" style="margin-bottom:18px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <h3 id="titCluster" style="margin:0;color:#0f172a;">📡 Mini-Cluster en Vivo — Frecuencias Actuales (CW)</h3>
+        <span id="badgeLive" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-size:0.75rem;font-weight:800;padding:3px 9px;border-radius:999px;">EN VIVO</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;background:#f8fafc;">
+          <div id="stDotFay" style="font-size:0.78rem;font-weight:800;color:#64748b;margin-bottom:4px;">⚪ EN ESPERA / QRT</div>
+          <div id="lblOtgFay" style="font-weight:700;color:#0f172a;font-size:0.95rem;">EA5FAY (Otorgante)</div>
+          <div style="display:flex;align-items:center;gap:10px;margin:6px 0;">
+            <span id="freqFay" style="font-size:1.45rem;font-weight:800;color:#d97706;">---.-- kHz</span>
+            <span id="bandFay" style="background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:2px 10px;font-size:0.8rem;font-weight:700;color:#334155;">-- CW</span>
+          </div>
+          <div id="updFay" style="font-size:0.78rem;color:#64748b;">Sin actividad reciente · N1MM CAT</div>
+        </div>
+        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;background:#f8fafc;">
+          <div id="stDotJvm" style="font-size:0.78rem;font-weight:800;color:#64748b;margin-bottom:4px;">⚪ EN ESPERA / QRT</div>
+          <div id="lblOtgJvm" style="font-weight:700;color:#0f172a;font-size:0.95rem;">EA5JVM (Otorgante)</div>
+          <div style="display:flex;align-items:center;gap:10px;margin:6px 0;">
+            <span id="freqJvm" style="font-size:1.45rem;font-weight:800;color:#d97706;">---.-- kHz</span>
+            <span id="bandJvm" style="background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:2px 10px;font-size:0.8rem;font-weight:700;color:#334155;">-- CW</span>
+          </div>
+          <div id="updJvm" style="font-size:0.78rem;color:#64748b;">Sin actividad reciente · N1MM CAT</div>
+        </div>
+      </div>
+    </div>
+    
     <div id="vistaRegistros">
       <div class="search-box">
         <input type="text" id="inputCall" placeholder="Tu indicativo (ej. EA1TEST)" onkeydown="if(event.key==='Enter') buscarCall()">
@@ -338,6 +365,13 @@
         thTopCall: "Indicativo",
         thTopRef: "Refranes (01–60)",
         thTopCat: "Categoría",
+        titCluster: "📡 Mini-Cluster en Vivo — Frecuencias Actuales (CW)",
+        badgeLive: "EN VIVO",
+        lblOtgFay: "EA5FAY (Otorgante)",
+        lblOtgJvm: "EA5JVM (Otorgante)",
+        enElAire: "🟢 EN EL AIRE",
+        enEspera: "⚪ EN ESPERA / QRT",
+        sinAct: "Sin actividad reciente · N1MM CAT",
 
                bases: '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">' +
           '<div><h2 style="margin:0 0 4px;color:#0f172a;">Bases Oficiales — Concurso y Diploma «Refranero Español en CW»</h2>' +
@@ -412,6 +446,13 @@
         thTopCall: "Callsign",
         thTopRef: "Proverbs (01–60)",
         thTopCat: "Award Tier",
+        titCluster: "📡 Live Mini-Cluster — Current Frequencies (CW)",
+        badgeLive: "LIVE",
+        lblOtgFay: "EA5FAY (Award Station)",
+        lblOtgJvm: "EA5JVM (Award Station)",
+        enElAire: "🟢 ON AIR",
+        enEspera: "⚪ STANDBY / QRT",
+        sinAct: "No recent activity · N1MM CAT",
 
                bases: '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">' +
           '<div><h2 style="margin:0 0 4px;color:#0f172a;">Official Rules — «Spanish Proverbs in CW» Contest &amp; Award</h2>' +
@@ -508,6 +549,11 @@
 
       if (ultimoData) mostrarResultados(ultimoData);
       if (ultimasStats) renderizarTablaTop10(ultimasStats);
+      document.getElementById("titCluster").textContent = t.titCluster;
+      document.getElementById("badgeLive").textContent = t.badgeLive;
+      document.getElementById("lblOtgFay").textContent = t.lblOtgFay;
+      document.getElementById("lblOtgJvm").textContent = t.lblOtgJvm;
+      if (ultimasStats && ultimasStats.spots) renderizarCluster(ultimasStats.spots);
     }
 
     document.getElementById("contenidoBases").innerHTML = TEXTOS.es.bases;
@@ -667,7 +713,7 @@
       }
     }
 
-        function renderizarTablaTop10(st) {
+           function renderizarTablaTop10(st) {
       if (!st || !st.ok) return;
       const tbody = document.getElementById("tablaTop10");
       tbody.innerHTML = "";
@@ -682,6 +728,36 @@
         tr.innerHTML = "<td><strong>" + (idx + 1) + "</strong></td><td><strong>" + item.call + "</strong></td><td>" + item.total + " / 60</td><td>" + cat + "</td>";
         tbody.appendChild(tr);
       });
+    }
+
+    function renderizarCluster(spots) {
+      if (!spots) return;
+      const t = TEXTOS[idiomaActual];
+      const es = idiomaActual === "es";
+      const pintarOtg = (sp, idDot, idFreq, idBand, idUpd) => {
+        if (!sp) return;
+        const dot = document.getElementById(idDot);
+        const freqEl = document.getElementById(idFreq);
+        const bandEl = document.getElementById(idBand);
+        const updEl = document.getElementById(idUpd);
+        if (sp.activa) {
+          dot.textContent = t.enElAire;
+          dot.style.color = "#15803d";
+          freqEl.textContent = sp.freq + " kHz";
+          bandEl.textContent = (sp.band || "--").toLowerCase() + " CW";
+          updEl.textContent = es
+            ? ("Actualizado hace " + sp.mins + " min · N1MM CAT")
+            : ("Updated " + sp.mins + " min ago · N1MM CAT");
+        } else {
+          dot.textContent = t.enEspera;
+          dot.style.color = "#64748b";
+          freqEl.textContent = sp.freq ? (sp.freq + " kHz") : "---.-- kHz";
+          bandEl.textContent = sp.band ? (sp.band.toLowerCase() + " CW") : "-- CW";
+          updEl.textContent = t.sinAct;
+        }
+      };
+      pintarOtg(spots.EA5FAY, "stDotFay", "freqFay", "bandFay", "updFay");
+      pintarOtg(spots.EA5JVM, "stDotJvm", "freqJvm", "bandJvm", "updJvm");
     }
 
     async function cargarEstadisticas() {
@@ -700,11 +776,12 @@
 
         ultimasStats = st;
         renderizarTablaTop10(st);
+        if (st.spots) renderizarCluster(st.spots);
       } catch (e) {}
     }
 
     cargarEstadisticas();
-    setInterval(cargarEstadisticas, 60000);
+    setInterval(cargarEstadisticas, 30000);
 
     const paramsUrl = new URLSearchParams(window.location.search);
     const langParam = paramsUrl.get("lang");
@@ -718,4 +795,3 @@
   </script>
 </body>
 </html>
-
