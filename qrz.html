@@ -157,13 +157,24 @@
 
     @media (max-width: 820px) {
       header { padding-top: 52px; }
-      .fecha-badge { position: static; margin-bottom: 12px; }
+      .fecha-badge { position: static; margin-bottom: 52px; }
       #r-es:checked ~ * .fecha-badge.es-badge,
       #r-en:checked ~ * .fecha-badge.en-badge { display: inline-block; }
     }
   </style>
 </head>
 <body>
+<!-- Contador unificado Concurso Refranero CW (Nus1) -->
+<div style="position: fixed; top: 12px; right: 14px; z-index: 9999;">
+  <a href="https://flagcounter.com" target="_blank" rel="noopener noreferrer"
+     title="Ver países y regiones de los últimos visitantes"
+     style="display: block; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.35);">
+    <img src="https://flagcounter.com"
+         alt="Flag Counter" style="display: block; border: 0; border-radius: 6px;" />
+  </a>
+</div>
+
+ 
   <input type="radio" name="lang" id="r-es" checked />
   <input type="radio" name="lang" id="r-en" />
   <input type="radio" name="tab" id="t-reg" checked />
