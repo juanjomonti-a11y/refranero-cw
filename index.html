@@ -315,16 +315,21 @@
       ["60", "PERRO VIEJO =", "NO APRENDE TRUCOS NUEVOS"]
     ];
 
-    function crearTablaCatalogo(lang) {
-      const h1 = lang === "es" ? "Nº" : "No.";
-      const h2 = lang === "es" ? "Inicio del refrán (Estación Otorgante)" : "Proverb Opening (Awarding Station)";
-      const h3 = lang === "es" ? "Final del refrán (Respuesta del Participante)" : "Proverb Ending (Participant Reply)";
-      let filas = "";
-      for (let i = 0; i < CATALOGO_CW.length; i++) {
-        const item = CATALOGO_CW.at(i);
-        filas += "<tr><td><strong>" + item.at(0) + "</strong></td><td>" + item.at(1) + "</td><td>" + item.at(2) + "</td></tr>";
-      }
-      return '<div style="overflow-x:auto;"><table><thead><tr><th>' + h1 + '</th><th>' + h2 + '</th><th>' + h3 + '</th></tr></thead><tbody>' + filas + '</tbody></table></div>';
+        function crearTablaCatalogo(lang) {
+      const es = lang === "es";
+      let html = '<div style="overflow-x:auto;"><table><thead><tr>' +
+        '<th style="width:70px;">' + (es ? "Nº / NR" : "NR") + '</th>' +
+        '<th>' + (es ? "Secuencia Otorgante (Envía Otorgante)" : "Awarding Station Sequence (Sends)") + '</th>' +
+        '<th style="background:#fef08a;color:#0f172a;">' + (es ? "TU RESPUESTA CW (COPIAR Y ENVIAR)" : "YOUR CW REPLY (COPY & SEND)") + '</th>' +
+        '</tr></thead><tbody>';
+      REFRANES.forEach(r => {
+        html += '<tr>' +
+          '<td><strong>' + r[0] + '</strong></td>' +
+          '<td style="color:#64748b;font-style:italic;">5NN NR ' + r[0] + ' ' + r[1] + ' =</td>' +
+          '<td style="background:#fefce8;color:#0f172a;font-weight:700;">5NN ' + r[2] + '</td>' +
+          '</tr>';
+      });
+      return html + '</tbody></table></div>';
     }
     /* ==================== SECCION 4: TEXTOS Y BASES EN ESPAÑOL ==================== */
     const TEXTOS = {
