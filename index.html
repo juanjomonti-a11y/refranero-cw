@@ -315,22 +315,23 @@
       ["60", "PERRO VIEJO =", "NO APRENDE TRUCOS NUEVOS"]
     ];
 
-        function crearTablaCatalogo(lang) {
+           function crearTablaCatalogo(lang) {
       const es = lang === "es";
-      let html = '<div style="overflow-x:auto;"><table><thead><tr>' +
-        '<th style="width:70px;">' + (es ? "Nº / NR" : "NR") + '</th>' +
-        '<th>' + (es ? "Secuencia Otorgante (Envía Otorgante)" : "Awarding Station Sequence (Sends)") + '</th>' +
-        '<th style="background:#fef08a;color:#0f172a;">' + (es ? "TU RESPUESTA CW (COPIAR Y ENVIAR)" : "YOUR CW REPLY (COPY & SEND)") + '</th>' +
-        '</tr></thead><tbody>';
-      REFRANES.forEach(r => {
-        html += '<tr>' +
-          '<td><strong>' + r[0] + '</strong></td>' +
-          '<td style="color:#64748b;font-style:italic;">5NN NR ' + r[0] + ' ' + r[1] + ' =</td>' +
-          '<td style="background:#fefce8;color:#0f172a;font-weight:700;">5NN ' + r[2] + '</td>' +
+      const h1 = es ? "Nº / NR" : "NR";
+      const h2 = es ? "Secuencia Otorgante (Envía Otorgante)" : "Awarding Station Sequence (Sends)";
+      const h3 = es ? "TU RESPUESTA CW (COPIAR Y ENVIAR)" : "YOUR CW REPLY (COPY & SEND)";
+      let filas = "";
+      for (let i = 0; i < CATALOGO_CW.length; i++) {
+        const item = CATALOGO_CW.at(i);
+        filas += '<tr>' +
+          '<td><strong>' + item.at(0) + '</strong></td>' +
+          '<td style="color:#64748b;font-style:italic;">5NN NR ' + item.at(0) + ' ' + item.at(1) + ' =</td>' +
+          '<td style="background:#fefce8;color:#0f172a;font-weight:700;">5NN ' + item.at(2) + '</td>' +
           '</tr>';
-      });
-      return html + '</tbody></table></div>';
+      }
+      return '<div style="overflow-x:auto;"><table><thead><tr><th style="width:70px;">' + h1 + '</th><th>' + h2 + '</th><th style="background:#fef08a;color:#0f172a;">' + h3 + '</th></tr></thead><tbody>' + filas + '</tbody></table></div>';
     }
+
     /* ==================== SECCION 4: TEXTOS Y BASES EN ESPAÑOL ==================== */
     const TEXTOS = {
       es: {
