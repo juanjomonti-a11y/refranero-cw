@@ -589,6 +589,17 @@
       }
     }
 
+        function traducirObs(obs, lang) {
+      const txt = String(obs || "");
+      if (lang !== "en") return txt;
+      if (txt === "Simulacion diploma") return "Award simulation";
+      const mDup = txt.match(/^Duplicado \(< (\d+) min en misma banda y otorgante\)$/i);
+      if (mDup) return "Duplicate (< " + mDup[1] + " min on same band & award station)";
+      const mRef = txt.match(/^Refran #(\d+) ya conseguido anteriormente$/i);
+      if (mRef) return "Proverb #" + mRef[1] + " already worked previously";
+      return txt;
+    }
+
     function mostrarResultados(data) {
       const t = TEXTOS[idiomaActual];
       document.getElementById("estadoCarga").textContent = "";
@@ -635,7 +646,7 @@
           "<td>" + q.otorgante + "</td>" +
           "<td><strong>#" + q.refran + "</strong></td>" +
           '<td><span class="' + (esVal ? "badge-valido" : "badge-nulo") + '">' + (esVal ? t.valido : t.nulo) + "</span></td>" +
-          "<td>" + (q.obs || "") + "</td>";
+          "<td>" + traducirObs(q.obs, idiomaActual) + "</td>";
         tbody.appendChild(tr);
       });
 
