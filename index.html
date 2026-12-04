@@ -652,10 +652,10 @@
 
       document.getElementById("resultado").style.display = "block";
     }
-    function refrescarBusquedaSilenciosa() {
+        function refrescarBusquedaSilenciosa() {
       if (!ultimoData || !ultimoData.call) return;
       const call = ultimoData.call;
-      fetch(API_URL + "?call=" + encodeURIComponent(call))
+      fetch(API_URL + "?action=check&call=" + encodeURIComponent(call))
         .then(r => r.json())
         .then(data => {
           if (data && data.ok && ultimoData && ultimoData.call === call) {
@@ -664,6 +664,7 @@
         })
         .catch(() => {});
     }
+
 
     function configurarBoton(idBtn, desbloqueado, categoria, call) {
       const btn = document.getElementById(idBtn);
