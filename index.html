@@ -652,19 +652,20 @@
 
       document.getElementById("resultado").style.display = "block";
     }
-        function refrescarBusquedaSilenciosa() {
-      if (!ultimoData || !ultimoData.call) return;
-      const call = ultimoData.call;
+            function refrescarBusquedaSilenciosa() {
+      const panel = document.getElementById("resultado");
+      if (!panel || panel.style.display === "none") return;
+      const call = (ultimoData && ultimoData.call) ? ultimoData.call : document.getElementById("inputCall").value.trim().toUpperCase();
+      if (!call) return;
       fetch(API_URL + "?action=check&call=" + encodeURIComponent(call))
         .then(r => r.json())
         .then(data => {
-          if (data && data.ok && ultimoData && ultimoData.call === call) {
+          if (data && data.ok) {
             mostrarResultados(data);
           }
         })
         .catch(() => {});
     }
-
 
     function configurarBoton(idBtn, desbloqueado, categoria, call) {
       const btn = document.getElementById(idBtn);
