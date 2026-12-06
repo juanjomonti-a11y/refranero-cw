@@ -25,10 +25,21 @@
       font-weight: 700;
       letter-spacing: 0.3px;
     }
-          @media (max-width: 820px) {
+              .flag-counter-box {
+      position: absolute; top: 52px; right: 14px; z-index: 9999;
+    }
+    @media (max-width: 820px) {
       header { padding-top: 52px; }
       .fecha-badge { position: static; display: inline-block; margin-bottom: 12px; }
+      .flag-counter-box {
+        position: static;
+        display: flex;
+        justify-content: center;
+        background: #0f172a;
+        padding: 8px 0 0;
+      }
     }
+
 
     .lang-bar { position: absolute; top: 12px; right: 16px; display: flex; gap: 8px; }
     .lang-btn {
@@ -111,8 +122,8 @@
 </head>
 <!-- ==================== SECCION 2: ESTRUCTURA VISUAL HTML ==================== -->
 <body>
-  <!-- Contador unificado Concurso Refranero CW (Nus1) -->
-<div style="position: absolute; top: 52px; right: 14px; z-index: 9999;">
+   <!-- Contador unificado Concurso Refranero CW (Nus1) -->
+<div class="flag-counter-box">
   <a href="https://info.flagcounter.com/Nus1" target="_blank" rel="noopener noreferrer"
      title="Ver países y regiones de los últimos visitantes"
      style="display: block; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.35);">
@@ -120,6 +131,7 @@
          alt="Flag Counter" style="display: block; border: 0; border-radius: 6px;" />
   </a>
 </div>
+ 
   <header>
         <div id="hdrFecha" class="fecha-badge">📅 Próxima fecha de concurso: POR DETERMINAR</div>
 
