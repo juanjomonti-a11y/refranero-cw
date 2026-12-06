@@ -586,9 +586,17 @@
 
     document.getElementById("contenidoBases").innerHTML = TEXTOS.es.bases;
 
-             async function buscarCall() {
+                async function buscarCall() {
       const call = document.getElementById("inputCall").value.trim().toUpperCase();
-      if (!call) return;
+      if (!call) {
+        ultimoData = null;
+        document.getElementById("resultado").style.display = "none";
+        document.getElementById("estadoCarga").textContent = "";
+        if (window.location.search.includes("call=")) {
+          window.history.replaceState({}, "", window.location.pathname);
+        }
+        return;
+      }
       const t = TEXTOS[idiomaActual];
       document.getElementById("estadoCarga").textContent = t.buscando + call + "...";
       document.getElementById("resultado").style.display = "none";
@@ -605,7 +613,6 @@
         document.getElementById("estadoCarga").textContent = "Error: " + err.message;
       }
     }
-
 
         function traducirObs(obs, lang) {
       const txt = String(obs || "");
