@@ -4,194 +4,398 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Concurso y Diploma «Refranero Español en CW»</title>
-  <!-- ==================== SECCION 1: ESTILOS CSS ==================== -->
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #1e293b; }
-    header {
-      position: relative;
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      color: #fff; padding: 30px 16px 22px; text-align: center;
-      border-bottom: 4px solid #f59e0b;    
-    }
-        .fecha-badge {
-      position: absolute; top: 14px; left: 24px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid #f59e0b;
-      color: #ffffff;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-              .flag-counter-box {
-      position: absolute; top: 52px; right: 14px; z-index: 9999;
-    }
-    @media (max-width: 820px) {
-      header { padding-top: 52px; }
-      .fecha-badge { position: static; display: inline-block; margin-bottom: 12px; }
-      .flag-counter-box {
-        position: static;
-        display: flex;
-        justify-content: center;
-        background: transparent;
-        padding: 8px 0 0;
-      }
-    }
+    body { margin: 0; background: #0b1120; color: #e2e8f0; }
 
-
-    .lang-bar { position: absolute; top: 12px; right: 16px; display: flex; gap: 8px; }
+    .top-navbar {
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .brand-icons { display: flex; align-items: center; gap: 12px; }
+    .lang-bar { display: flex; gap: 6px; align-items: center; }
     .lang-btn {
-      width: 40px; height: 28px; padding: 0; border-radius: 5px;
-      border: 2px solid rgba(255,255,255,0.4); overflow: hidden;
-      cursor: pointer; background: transparent; opacity: 0.75; transition: all 0.2s;
+      width: 34px; height: 23px; padding: 0; border-radius: 4px;
+      border: 2px solid rgba(255,255,255,0.25); overflow: hidden;
+      cursor: pointer; background: transparent; opacity: 0.7; transition: all 0.2s;
     }
-    .lang-btn.active { border-color: #f59e0b; opacity: 1; transform: scale(1.06); }
+    .lang-btn.active { border-color: #f59e0b; opacity: 1; transform: scale(1.05); }
     .lang-btn svg { width: 100%; height: 100%; display: block; }
-    header h1 { margin: 0 0 6px; font-size: 1.7rem; letter-spacing: 0.5px; }
-    header p { margin: 0; color: #cbd5e1; font-size: 0.95rem; }
-    .nav-tabs { display: flex; justify-content: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+
+    .fecha-badge {
+      background: #1e293b; border: 1px solid #334155; color: #f8fafc;
+      padding: 6px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 700;
+    }
+
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
-      padding: 10px 22px; font-size: 0.98rem; font-weight: 700;
-      border-radius: 8px; border: 2px solid rgba(255,255,255,0.35);
-      background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; transition: all 0.2s;
+      padding: 8px 16px; font-size: 0.92rem; font-weight: 700;
+      border-radius: 6px; border: 1px solid transparent;
+      background: transparent; color: #94a3b8; cursor: pointer; transition: all 0.2s;
     }
-    .tab-btn:hover { background: rgba(255,255,255,0.2); }
-    .tab-btn.active { background: #f59e0b; color: #0f172a; border-color: #f59e0b; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
-    .container { max-width: 1020px; margin: 24px auto; padding: 0 16px 40px; }
-    .search-box {
-      background: #fff; padding: 20px; border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-      display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .tab-btn.active {
+      color: #fff; background: rgba(245, 158, 11, 0.14);
+      border-bottom: 2px solid #f59e0b;
     }
+
+    .container { max-width: 1180px; margin: 22px auto; padding: 0 18px 48px; }
+
+    .hero-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 18px; margin-bottom: 22px; padding-bottom: 18px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .hero-title h1 { margin: 0 0 4px; font-size: 1.55rem; color: #f8fafc; }
+    .hero-title p { margin: 0; color: #94a3b8; font-size: 0.92rem; }
+    .search-box { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .search-box input {
-      padding: 12px 16px; font-size: 1.1rem; font-weight: 700;
-      text-transform: uppercase; border: 2px solid #cbd5e1;
+      padding: 11px 16px; font-size: 1rem; font-weight: 700; text-transform: uppercase;
+      background: #131c31; color: #f8fafc; border: 1px solid #334155;
       border-radius: 8px; width: 250px; outline: none;
     }
-    .search-box input:focus { border-color: #2563eb; }
+    .search-box input::placeholder { color: #64748b; text-transform: none; font-weight: 500; }
+    .search-box input:focus { border-color: #3b82f6; }
     .search-box button {
-      padding: 12px 24px; font-size: 1rem; font-weight: 700;
-      background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer;
+      padding: 11px 20px; font-size: 0.95rem; font-weight: 700;
+      background: #1e3a8a; color: #fff; border: 1px solid #3b82f6;
+      border-radius: 8px; cursor: pointer;
     }
-    .search-box button:hover { background: #1d4ed8; }
-    #resultado { display: none; margin-top: 24px; }
+    .search-box button:hover { background: #2563eb; }
+
+    .cluster-header-row {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+    }
+    .cluster-header-left { display: flex; align-items: center; gap: 10px; }
+    .cluster-header-left h3 { margin: 0; font-size: 1.08rem; color: #f1f5f9; }
+    .badge-live {
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid #f59e0b;
+      font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    }
+    .flag-counter-box { display: flex; align-items: center; }
+
+    .cluster-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px; margin-bottom: 24px;
+    }
+    @media (max-width: 540px) { .cluster-grid { grid-template-columns: 1fr; } }
+    .rig-panel {
+      background: linear-gradient(180deg, #1e2636 0%, #141a26 100%);
+      border: 2px solid #2e3a4f; border-radius: 12px; padding: 14px 16px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 20px rgba(0,0,0,0.45);
+      display: flex; gap: 14px; align-items: stretch;
+    }
+
+    .smeter-section {
+      display: flex; align-items: stretch; gap: 8px;
+      padding: 4px 6px 4px 2px; user-select: none;
+    }
+    .smeter-scale {
+      display: flex; flex-direction: column; justify-content: space-between;
+      align-items: flex-end; padding: 18px 0; font-size: 0.68rem; font-weight: 800;
+      font-family: 'Consolas', monospace; position: relative; width: 38px;
+    }
+    .scale-tick { display: flex; align-items: center; gap: 4px; line-height: 1; }
+    .scale-tick.over9 { color: #ef4444; }
+    .scale-tick.normal { color: #cbd5e1; }
+    .tick-line-red { width: 8px; height: 2px; background: #ef4444; }
+    .tick-line-white { width: 8px; height: 2px; background: #cbd5e1; }
+    .scale-spine {
+      position: absolute; right: 3px; top: 18px; bottom: 18px; width: 2px;
+      background: linear-gradient(to bottom, #ef4444 0%, #ef4444 36%, #cbd5e1 36%, #cbd5e1 100%);
+    }
+
+    .led-col-wrap { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; }
+    .led-label { font-size: 0.68rem; font-weight: 800; color: #94a3b8; }
+    .led-bar {
+      display: flex; flex-direction: column-reverse; gap: 2px;
+      background: #090d16; padding: 3px; border-radius: 3px;
+      border: 1px solid #283347; flex: 1; justify-content: space-between;
+    }
+    .led-seg { width: 11px; height: 5px; background: #1a2233; border-radius: 1px; transition: background 0.12s; }
+    .led-seg.on-green { background: #22c55e; box-shadow: 0 0 5px rgba(34,197,94,0.7); }
+    .led-seg.on-yellow { background: #eab308; box-shadow: 0 0 5px rgba(234,179,8,0.7); }
+    .led-seg.on-red { background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,0.85); }
+
+    .rig-main { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .rig-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .rig-status { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.92rem; }
+    .status-led { width: 12px; height: 12px; border-radius: 50%; background: #475569; }
+    .rig-panel.active .status-led { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .rig-panel.active .rig-status { color: #4ade80; }
+    .rig-panel.qrt .rig-status { color: #94a3b8; }
+
+    .rig-band-pill {
+      background: #0f172a; border: 1px solid #334155; color: #cbd5e1;
+      font-size: 0.75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+    }
+    .rig-lcd {
+      background: #060a12; border: 2px solid #263248; border-radius: 8px;
+      padding: 10px 12px; box-shadow: inset 0 3px 12px rgba(0,0,0,0.85);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .rig-freq {
+      text-align: center; font-family: 'Consolas', monospace; font-size: 1.75rem;
+      font-weight: 800; letter-spacing: 1px; color: #f8fafc;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+    .rig-panel.qrt .rig-freq { color: #64748b; text-shadow: none; }
+
+    .rig-display-body { display: flex; gap: 10px; align-items: stretch; height: 108px; }
+    .rig-indicators {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 6px;
+      font-size: 0.65rem; font-weight: 700; color: #475569; align-content: center;
+    }
+    .rig-indicators span { padding: 2px 4px; border-radius: 3px; text-align: center; background: rgba(255,255,255,0.02); }
+    .rig-panel.active .rig-indicators span.ind-on { background: #1d4ed8; color: #e0f2fe; }
+    .rig-panel.active .rig-indicators span.ind-sub { color: #94a3b8; }
+
+    .waterfall-wrap { flex: 1; background: #03060c; border: 1px solid #1e293b; border-radius: 4px; overflow: hidden; }
+    .waterfall-wrap canvas { width: 100%; height: 100%; display: block; }
+    .rig-footer-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 0.74rem; color: #64748b; }
+
+    #resultado { display: none; margin-bottom: 24px; }
     .card {
-      background: #fff; border-radius: 12px; padding: 24px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 20px;
+      background: #131c31; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 22px; box-shadow: 0 6px 18px rgba(0,0,0,0.28); margin-bottom: 20px;
     }
-    .rules-list { line-height: 1.7; color: #334155; font-size: 0.96rem; padding-left: 20px; }
-    .rules-list li { margin-bottom: 8px; }
-    .progress-wrap { background: #e2e8f0; border-radius: 999px; height: 18px; overflow: hidden; margin: 12px 0; }
+    .card h2, .card h3, .card h4 { color: #f8fafc; }
+    .progress-wrap { background: #090d16; border: 1px solid #283347; border-radius: 999px; height: 16px; overflow: hidden; margin: 12px 0; }
     .progress-bar { background: linear-gradient(90deg, #16a34a, #22c55e); height: 100%; width: 0%; transition: width 0.4s ease; }
-    .diplomas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 18px; }
+
+    .diplomas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 16px; }
     .btn-diploma {
-      padding: 12px 14px; border-radius: 10px; border: 2px solid #cbd5e1;
-      background: #f8fafc; color: #94a3b8; font-weight: 700;
-      cursor: not-allowed; text-align: center; transition: all 0.2s;
+      padding: 13px 14px; border-radius: 10px; border: 1px solid #283347;
+      background: #0f172a; color: #64748b; font-weight: 700; cursor: not-allowed;
+      text-align: center; opacity: 0.45; filter: grayscale(80%); transition: all 0.25s ease;
     }
-    .btn-diploma.activo { cursor: pointer; color: #fff; border-color: transparent; box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
-    .btn-bronce.activo   { background: linear-gradient(135deg, #b45309, #92400e); }
-    .btn-plata.activo    { background: linear-gradient(135deg, #64748b, #475569); }
-    .btn-oro.activo      { background: linear-gradient(135deg, #eab308, #ca8a04); color: #1e293b; }
-    .btn-diamante.activo { background: linear-gradient(135deg, #0284c7, #1e3a8a); }
-    .grid-refranes { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 14px; }
+    .btn-diploma.activo { cursor: pointer; color: #fff; opacity: 1; filter: grayscale(0%); border-color: rgba(255,255,255,0.25); }
+    .btn-bronce.activo   { background: linear-gradient(135deg, #b45309, #78350f); box-shadow: 0 0 16px rgba(217,119,6,0.45); }
+    .btn-plata.activo    { background: linear-gradient(135deg, #64748b, #334155); box-shadow: 0 0 16px rgba(148,163,184,0.45); }
+    .btn-oro.activo      { background: linear-gradient(135deg, #eab308, #a16207); color: #0f172a; box-shadow: 0 0 18px rgba(234,179,8,0.55); }
+    .btn-diamante.activo { background: linear-gradient(135deg, #0284c7, #1e3a8a); box-shadow: 0 0 18px rgba(56,189,248,0.55); }
+
+    .grid-refranes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 9px; margin-top: 14px; }
     .refran-item {
-      border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 4px;
-      background: #f8fafc; text-align: center; min-height: 62px;
+      border: 1px solid #263248; border-radius: 8px; padding: 10px 6px;
+      background: #0f172a; text-align: center; min-height: 68px;
       display: flex; flex-direction: column; justify-content: center; align-items: center;
     }
-    .refran-item.conseguido { background: #dcfce7; border: 2px solid #22c55e; color: #14532d; }
-    .refran-num { font-size: 1.05rem; font-weight: 800; color: #64748b; }
-    .refran-item.conseguido .refran-num { color: #15803d; }
-    .refran-meta { font-size: 0.72rem; color: #166534; margin-top: 3px; font-weight: 700; line-height: 1.15; }
-    .refran-pend { font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
+    .refran-item.conseguido { background: linear-gradient(180deg, #16243d 0%, #101b2e 100%); border: 1.5px solid #38bdf8; }
+    .refran-num { font-size: 1.25rem; font-weight: 800; color: #475569; line-height: 1.1; }
+    .refran-item.conseguido .refran-num { color: #f8fafc; }
+    .refran-meta { font-size: 0.72rem; color: #fbbf24; margin-top: 4px; font-weight: 800; }
+    .refran-pend { font-size: 0.68rem; color: #475569; margin-top: 3px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 10px; }
+    .stat-box { background: #0f172a; border: 1px solid #263248; border-radius: 10px; padding: 14px; text-align: center; }
+    .stat-val { font-size: 1.7rem; font-weight: 800; color: #38bdf8; }
+    .stat-lbl { font-size: 0.84rem; font-weight: 700; color: #94a3b8; margin-top: 4px; }
+
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-    th { background: #f8fafc; color: #475569; }
-    .badge-valido { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; }
-    .badge-nulo   { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; }
+    th, td { padding: 10px; border-bottom: 1px solid #1e293b; text-align: left; color: #cbd5e1; }
+    th { background: #0f172a; color: #94a3b8; font-weight: 700; }
+    .badge-valido { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.78rem; }
+    .badge-nulo   { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.4); padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.78rem; }
+
+    .rules-list { line-height: 1.7; color: #cbd5e1; font-size: 0.96rem; padding-left: 20px; }
+    .rules-list li { margin-bottom: 8px; }
+    .rules-list code, .bases-code { background: #0f172a; color: #fbbf24; padding: 2px 6px; border-radius: 4px; border: 1px solid #334155; font-family: 'Consolas', monospace; }
+
     @media print {
-      header, .search-box, #vistaRegistros, .no-print { display: none !important; }
+      .top-navbar, .hero-header, #bloqueCluster, #vistaRegistros, .no-print { display: none !important; }
       #vistaBases { display: block !important; }
-      body { background: #fff; }
-      .card { box-shadow: none; padding: 0; }
+      body { background: #fff; color: #0f172a; }
+      .card { background: #fff; border: none; box-shadow: none; padding: 0; color: #0f172a; }
+      .card h2, .card h3 { color: #0f172a !important; }
+      .rules-list, th, td, p { color: #1e293b !important; }
+      th { background: #f1f5f9 !important; }
     }
   </style>
 </head>
-<!-- ==================== SECCION 2: ESTRUCTURA VISUAL HTML ==================== -->
-<body>
-  
-  <header
- <!-- Contador unificado Concurso Refranero CW (Nus1) -->
-<div class="flag-counter-box">
-  <a href="https://info.flagcounter.com/Nus1" target="_blank" rel="noopener noreferrer"
-     title="Ver países y regiones de los últimos visitantes"
-     style="display: block; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.35);">
-    <img src="https://s05.flagcounter.com/mini/Nus1/bg_0F172A/txt_F8FAFC/border_F59E0B/flags_0/"
-         alt="Flag Counter" style="display: block; border: 0; border-radius: 6px;" />
-  </a>
-</div>
-    
-    <div id="hdrFecha" class="fecha-badge">📅 Próxima fecha de concurso: POR DETERMINAR</div>
 
-    <div class="lang-bar">
-      <button id="langEs" class="lang-btn active" onclick="cambiarIdioma('es')" title="Español">
-        <svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>
-      </button>
-      <button id="langEn" class="lang-btn" onclick="cambiarIdioma('en')" title="English">
-        <svg viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>
-      </button>
+<body>
+  <nav class="top-navbar">
+    <div class="brand-icons">
+      <svg width="88" height="28" viewBox="0 0 110 34" fill="none" aria-hidden="true">
+        <rect x="2" y="24" width="38" height="5" rx="2" fill="#d97706"/>
+        <rect x="10" y="13" width="6" height="11" fill="#94a3b8"/>
+        <rect x="6" y="16" width="28" height="3" rx="1.5" fill="#fbbf24"/>
+        <circle cx="35" cy="17.5" r="4" fill="#f59e0b"/>
+        <path d="M46 17 H53 L56 8 L60 26 L64 5 L68 29 L72 11 L75 21 L78 17 H84 L87 9 L91 25 L95 7 L99 27 L102 17 H108" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+
+      <div class="lang-bar">
+        <button id="langEs" class="lang-btn active" onclick="cambiarIdioma('es')" title="Español">
+          <svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>
+        </button>
+        <button id="langEn" class="lang-btn" onclick="cambiarIdioma('en')" title="English">
+          <svg viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>
+        </button>
+      </div>
+
+      <div id="hdrFecha" class="fecha-badge">📅 Próxima fecha de concurso: POR DETERMINAR</div>
     </div>
-    <h1 id="hdrTitle">📻 Concurso y Diploma «Refranero Español en CW»</h1>
-    <p id="hdrSub">Actividad Internacional en Telegrafía · Modo CW · Estaciones Otorgantes: EA5FAY &amp; EA5JVM</p>
+
     <div class="nav-tabs">
       <button id="tabRegistros" class="tab-btn active" onclick="mostrarVista('registros')">🔍 Registros y Diplomas</button>
       <button id="tabBases"     class="tab-btn"        onclick="mostrarVista('bases')">📜 Bases del Concurso</button>
     </div>
-  </header>
+  </nav>
 
   <div class="container">
-    <!-- SUBSECCION 2A: REGISTROS Y DIPLOMAS -->
-    <div id="bloqueCluster" class="card" style="margin-bottom:18px;">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-        <h3 id="titCluster" style="margin:0;color:#0f172a;">📡 Mini-Cluster en Vivo — Frecuencias Actuales (CW)</h3>
-        <span id="badgeLive" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-size:0.75rem;font-weight:800;padding:3px 9px;border-radius:999px;">EN VIVO</span>
+    <div class="hero-header">
+      <div class="hero-title">
+        <h1 id="hdrTitle">📻 Concurso y Diploma «Refranero Español en CW»</h1>
+        <p id="hdrSub">Actividad Internacional en Telegrafía · Modo CW · Estaciones Otorgantes: EA5FAY &amp; EA5JVM</p>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
-        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;background:#f8fafc;">
-          <div id="stDotFay" style="font-size:0.78rem;font-weight:800;color:#64748b;margin-bottom:4px;">⚪ EN ESPERA / QRT</div>
-          <div id="lblOtgFay" style="font-weight:700;color:#0f172a;font-size:0.95rem;">EA5FAY (Otorgante)</div>
-          <div style="display:flex;align-items:center;gap:10px;margin:6px 0;">
-            <span id="freqFay" style="font-size:1.45rem;font-weight:800;color:#d97706;">---.-- kHz</span>
-            <span id="bandFay" style="background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:2px 10px;font-size:0.8rem;font-weight:700;color:#334155;">-- CW</span>
-          </div>
-          <div id="updFay" style="font-size:0.78rem;color:#64748b;">Sin actividad reciente · N1MM CAT</div>
-        </div>
-        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;background:#f8fafc;">
-          <div id="stDotJvm" style="font-size:0.78rem;font-weight:800;color:#64748b;margin-bottom:4px;">⚪ EN ESPERA / QRT</div>
-          <div id="lblOtgJvm" style="font-weight:700;color:#0f172a;font-size:0.95rem;">EA5JVM (Otorgante)</div>
-          <div style="display:flex;align-items:center;gap:10px;margin:6px 0;">
-            <span id="freqJvm" style="font-size:1.45rem;font-weight:800;color:#d97706;">---.-- kHz</span>
-            <span id="bandJvm" style="background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:2px 10px;font-size:0.8rem;font-weight:700;color:#334155;">-- CW</span>
-          </div>
-          <div id="updJvm" style="font-size:0.78rem;color:#64748b;">Sin actividad reciente · N1MM CAT</div>
-        </div>
-      </div>
-    </div>
-    
-    <div id="vistaRegistros">
       <div class="search-box">
         <input type="text" id="inputCall" placeholder="Tu indicativo (ej. EA1TEST)" onkeydown="if(event.key==='Enter') buscarCall()">
         <button id="btnBuscar" onclick="buscarCall()">🔍 Buscar indicativo</button>
       </div>
-      <div id="estadoCarga" style="text-align:center; margin-top:16px; font-weight:600; color:#475569;"></div>
- <div id="resultado">
+    </div>
+
+    <div id="bloqueCluster">
+      <div class="cluster-header-row">
+        <div class="cluster-header-left">
+          <h3 id="titCluster">📡 Mini-Cluster en Vivo — Frecuencias Actuales (CW)</h3>
+          <span id="badgeLive" class="badge-live">EN VIVO</span>
+        </div>
+
+        <div class="flag-counter-box">
+          <a href="https://info.flagcounter.com/Nus1" target="_blank" rel="noopener noreferrer"
+             title="Ver países y regiones de los últimos visitantes"
+             style="display: block; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.35);">
+            <img src="https://s05.flagcounter.com/mini/Nus1/bg_0F172A/txt_F8FAFC/border_F59E0B/flags_0/"
+                 alt="Flag Counter" style="display: block; border: 0; border-radius: 6px;" />
+          </a>
+        </div>
+      </div>
+
+      <div class="cluster-grid">
+        <div id="rigCardFay" class="rig-panel qrt">
+          <div class="smeter-section">
+            <div class="smeter-scale">
+              <div class="scale-spine"></div>
+              <div class="scale-tick over9"><span>+60</span><span class="tick-line-red"></span></div>
+              <div class="scale-tick over9"><span class="tick-line-red"></span></div>
+              <div class="scale-tick over9"><span class="tick-line-red"></span></div>
+              <div class="scale-tick normal"><span>9</span><span class="tick-line-white"></span></div>
+              <div class="scale-tick normal"><span class="tick-line-white"></span></div>
+              <div class="scale-tick normal"><span>5</span><span class="tick-line-white"></span></div>
+              <div class="scale-tick normal"><span class="tick-line-white"></span></div>
+              <div class="scale-tick normal"><span>1</span><span class="tick-line-white"></span></div>
+            </div>
+            <div class="led-col-wrap">
+              <span class="led-label">S</span>
+              <div id="sBarFay" class="led-bar"></div>
+              <span class="led-label">S</span>
+            </div>
+            <div class="led-col-wrap">
+              <span class="led-label">ALC</span>
+              <div id="alcBarFay" class="led-bar"></div>
+              <span class="led-label">ALC</span>
+            </div>
+          </div>
+
+          <div class="rig-main">
+            <div class="rig-top-bar">
+              <div class="rig-status">
+                <span class="status-led"></span>
+                <span id="stDotFay">QRT · EA5FAY</span>
+              </div>
+              <span id="bandFay" class="rig-band-pill">-- CW</span>
+            </div>
+
+            <div class="rig-lcd">
+              <div id="freqFay" class="rig-freq">---.-- kHz CW</div>
+              <div class="rig-display-body">
+                <div class="rig-indicators">
+                  <span class="ind-on">S-Meter</span><span class="ind-sub">Comp</span><span class="ind-sub">RST</span>
+                  <span class="ind-sub">AGC-S</span><span class="ind-sub">AGC</span><span class="ind-sub">CW-R</span>
+                  <span class="ind-sub">SWR</span><span class="ind-sub">ATT</span><span class="ind-sub">NB</span>
+                </div>
+                <div class="waterfall-wrap"><canvas id="wfFay"></canvas></div>
+              </div>
+            </div>
+
+            <div class="rig-footer-meta">
+              <span id="lblOtgFay">EA5FAY (Otorgante)</span>
+              <span id="updFay">Sin actividad reciente · N1MM CAT</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="rigCardJvm" class="rig-panel qrt">
+          <div class="smeter-section">
+            <div class="smeter-scale">
+              <div class="scale-spine"></div>
+              <div class="scale-tick over9"><span>+60</span><span class="tick-line-red"></span></div>
+              <div class="scale-tick over9"><span class="tick-line-red"></span></div>
+              <div class="scale-tick over9"><span class="tick-line-red"></span></div>
+              <div class="scale-tick normal"><span>9</span><span class="tick-line-white"></span></div>
+              <div class="scale-tick normal"><span class="tick-line-white"></span></div>
+              <div class="scale-tick normal"><span>5</span><span class="tick-line-white"></span></div>
+              <div class="scale-tick normal"><span class="tick-line-white"></span></div>
+              <div class="scale-tick normal"><span>1</span><span class="tick-line-white"></span></div>
+            </div>
+            <div class="led-col-wrap">
+              <span class="led-label">S</span>
+              <div id="sBarJvm" class="led-bar"></div>
+              <span class="led-label">S</span>
+            </div>
+            <div class="led-col-wrap">
+              <span class="led-label">ALC</span>
+              <div id="alcBarJvm" class="led-bar"></div>
+              <span class="led-label">ALC</span>
+            </div>
+          </div>
+
+          <div class="rig-main">
+            <div class="rig-top-bar">
+              <div class="rig-status">
+                <span class="status-led"></span>
+                <span id="stDotJvm">QRT · EA5JVM</span>
+              </div>
+              <span id="bandJvm" class="rig-band-pill">-- CW</span>
+            </div>
+
+            <div class="rig-lcd">
+              <div id="freqJvm" class="rig-freq">---.-- kHz CW</div>
+              <div class="rig-display-body">
+                <div class="rig-indicators">
+                  <span class="ind-on">S-Meter</span><span class="ind-sub">Comp</span><span class="ind-sub">RST</span>
+                  <span class="ind-sub">AGC-S</span><span class="ind-sub">AGC</span><span class="ind-sub">CW-R</span>
+                  <span class="ind-sub">SWR</span><span class="ind-sub">ATT</span><span class="ind-sub">NB</span>
+                </div>
+                <div class="waterfall-wrap"><canvas id="wfJvm"></canvas></div>
+              </div>
+            </div>
+
+            <div class="rig-footer-meta">
+              <span id="lblOtgJvm">EA5JVM (Otorgante)</span>
+              <span id="updJvm">Sin actividad reciente · N1MM CAT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="vistaRegistros">
+      <div id="estadoCarga" style="text-align:center; margin-bottom:14px; font-weight:600; color:#fbbf24;"></div>
+
+      <div id="resultado">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <h2 id="tituloCall" style="margin:0; font-size:1.5rem;"></h2>
-            <span id="contadorTexto" style="font-size:1.15rem; font-weight:800; color:#16a34a;"></span>
+            <h2 id="tituloCall" style="margin:0; font-size:1.45rem;"></h2>
+            <span id="contadorTexto" style="font-size:1.15rem; font-weight:800; color:#4ade80;"></span>
           </div>
           <div class="progress-wrap"><div class="progress-bar" id="barraProgreso"></div></div>
           <div class="diplomas-grid">
@@ -200,16 +404,18 @@
             <button id="btnOro"      class="btn-diploma btn-oro"      disabled>🥇 Diploma Oro (50)</button>
             <button id="btnDiamante" class="btn-diploma btn-diamante" disabled>💎 Diploma Diamante (60)</button>
           </div>
-          <div style="text-align:right; margin-top:12px;">
-            <label style="font-size:0.92rem; font-weight:600; color:#334155; cursor:pointer;">
-              <input type="checkbox" id="modoPdf"> <span id="lblPdf">🖨️ Abrir en modo impresión / Guardar como PDF A4</span>
+          <div style="text-align:right; margin-top:14px;">
+            <label style="font-size:0.9rem; font-weight:600; color:#cbd5e1; cursor:pointer;">
+              <input type="checkbox" id="modoPdf" style="accent-color:#f59e0b;"> <span id="lblPdf">🖨️ Abrir en modo impresión / Guardar como PDF A4</span>
             </label>
           </div>
         </div>
+
         <div class="card">
           <h3 id="titPanel" style="margin-top:0;">📜 Panel de Refranes Conseguidos (01 – 60)</h3>
           <div class="grid-refranes" id="gridRefranes"></div>
         </div>
+
         <div class="card">
           <h3 id="titHist" style="margin-top:0;">📋 Historial de Contactos Registrados</h3>
           <div style="overflow-x:auto;">
@@ -229,28 +435,29 @@
           </div>
         </div>
       </div>
-         
-            <div id="bloqueStats" class="card" style="margin-top:20px;">
+
+      <div id="bloqueStats" class="card">
         <h3 id="titStats" style="margin-top:0;">📊 Estadísticas en Vivo del Concurso</h3>
-        <div class="diplomas-grid" style="margin-top:10px;">
-          <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:14px;text-align:center;">
-            <div id="stQso" style="font-size:1.7rem;font-weight:800;color:#1e3a8a;">-</div>
-            <div id="lblStQso" style="font-size:0.85rem;font-weight:700;color:#475569;">QSOs Válidos</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="stQso" class="stat-val">-</div>
+            <div id="lblStQso" class="stat-lbl">QSOs Válidos</div>
           </div>
-          <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:14px;text-align:center;">
-            <div id="stCalls" style="font-size:1.7rem;font-weight:800;color:#166534;">-</div>
-            <div id="lblStCalls" style="font-size:0.85rem;font-weight:700;color:#475569;">Estaciones Participantes</div>
+          <div class="stat-box">
+            <div id="stCalls" class="stat-val" style="color:#4ade80;">-</div>
+            <div id="lblStCalls" class="stat-lbl">Estaciones Participantes</div>
           </div>
-          <div style="background:#fefce8;border:1px solid #fde047;border-radius:10px;padding:14px;text-align:center;">
-            <div id="stDipl" style="font-size:1.7rem;font-weight:800;color:#854d0e;">-</div>
-            <div id="lblStDipl" style="font-size:0.85rem;font-weight:700;color:#475569;">Diplomas Conseguidos</div>
+          <div class="stat-box">
+            <div id="stDipl" class="stat-val" style="color:#fbbf24;">-</div>
+            <div id="lblStDipl" class="stat-lbl">Diplomas Conseguidos</div>
           </div>
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px;text-align:center;">
-            <div id="stOtg" style="font-size:1.15rem;font-weight:800;color:#0f172a;padding-top:6px;">-</div>
-            <div id="lblStOtg" style="font-size:0.85rem;font-weight:700;color:#475569;margin-top:4px;">Por Otorgante</div>
+          <div class="stat-box">
+            <div id="stOtg" class="stat-val" style="font-size:1.1rem; color:#f8fafc; padding-top:8px;">-</div>
+            <div id="lblStOtg" class="stat-lbl" style="margin-top:6px;">Por Otorgante</div>
           </div>
         </div>
-        <h4 id="titTop10" style="margin:20px 0 8px;color:#1e3a8a;">🏆 Ranking Top 10 Participantes</h4>
+
+        <h4 id="titTop10" style="margin:22px 0 8px; color:#fbbf24;">🏆 Ranking Top 10 Participantes</h4>
         <div style="overflow-x:auto;">
           <table>
             <thead><tr><th>#</th><th id="thTopCall">Indicativo</th><th id="thTopRef">Refranes (01–60)</th><th id="thTopCat">Categoría</th></tr></thead>
@@ -258,21 +465,19 @@
           </table>
         </div>
       </div>
-      </div>
-    
-    <!-- SUBSECCION 2B: BASES DEL CONCURSO -->
+    </div>
+
     <div id="vistaBases" style="display:none;">
       <div class="card" id="contenidoBases"></div>
     </div>
   </div>
-  <!-- ==================== SECCION 3: CONFIGURACION Y CATALOGO CW ==================== -->
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzXGp97bwgSvawjSQB9ijkp2P4a5vC3Zsl8Azo7WIzrmXPeq3XK9_kDZM2vdL2TwPd8aQ/exec";
     let idiomaActual = "es";
     let ultimoData = null;
     let ultimasStats = null;
     let fechaConcurso = { es: "POR DETERMINAR", en: "TO BE DETERMINED" };
-
 
     const CATALOGO_CW = [
       ["01", "A CABALLO REGALADO =", "NO LE MIRES EL DIENTE"],
@@ -337,7 +542,7 @@
       ["60", "PERRO VIEJO =", "NO APRENDE TRUCOS NUEVOS"]
     ];
 
-           function crearTablaCatalogo(lang) {
+    function crearTablaCatalogo(lang) {
       const es = lang === "es";
       const h1 = es ? "Nº / NR" : "NR";
       const h2 = es ? "Secuencia Otorgante (Envía Otorgante)" : "Awarding Station Sequence (Sends)";
@@ -345,16 +550,18 @@
       let filas = "";
       for (let i = 0; i < CATALOGO_CW.length; i++) {
         const item = CATALOGO_CW.at(i);
-        filas += '<tr>' +
-          '<td><strong>' + item.at(0) + '</strong></td>' +
-          '<td style="color:#64748b;font-style:italic;">5NN NR ' + item.at(0) + ' ' + item.at(1) + ' =</td>' +
-          '<td style="background:#fefce8;color:#0f172a;font-weight:700;">5NN ' + item.at(2) + '</td>' +
-          '</tr>';
+        filas += '<tr><td><strong>' + item.at(0) + '</strong></td>' +
+          '<td style="color:#94a3b8;font-style:italic;">5NN NR ' + item.at(0) + ' ' + item.at(1) + ' =</td>' +
+          '<td style="background:rgba(250,204,21,0.12);color:#fef08a;font-weight:700;">5NN ' + item.at(2) + '</td></tr>';
       }
-      return '<div style="overflow-x:auto;"><table><thead><tr><th style="width:70px;">' + h1 + '</th><th>' + h2 + '</th><th style="background:#fef08a;color:#0f172a;">' + h3 + '</th></tr></thead><tbody>' + filas + '</tbody></table></div>';
+      return '<div style="overflow-x:auto;"><table><thead><tr><th style="width:70px;">' + h1 + '</th><th>' + h2 + '</th><th style="color:#fbbf24;">' + h3 + '</th></tr></thead><tbody>' + filas + '</tbody></table></div>';
     }
 
-    /* ==================== SECCION 4: TEXTOS Y BASES EN ESPAÑOL ==================== */
+    const PDF_LINK_ES = '<a href="./Guia_Macros_SP_y_Refranero_CW.pdf" target="_blank" style="padding:9px 16px;background:#1e3a8a;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;border:1px solid #3b82f6;">📥 Guía Macros S&amp;P + Catálogo (PDF)</a>';
+    const PDF_LINK_EN = '<a href="./Guia_Macros_SP_y_Refranero_CW.pdf" target="_blank" style="padding:9px 16px;background:#1e3a8a;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;border:1px solid #3b82f6;">📥 S&amp;P Macros Guide + Catalog (PDF)</a>';
+    const PRINT_BTN_ES = '<button class="no-print" onclick="window.print()" style="padding:9px 16px;background:#f59e0b;color:#0f172a;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ Imprimir / PDF</button>';
+    const PRINT_BTN_EN = '<button class="no-print" onclick="window.print()" style="padding:9px 16px;background:#f59e0b;color:#0f172a;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ Print / PDF</button>';
+
     const TEXTOS = {
       es: {
         hdrTitle: "📻 Concurso y Diploma «Refranero Español en CW»",
@@ -384,7 +591,7 @@
         valido: "VÁLIDO",
         nulo: "NULO",
         generando: "Generando Diploma ",
-                titStats: "📊 Estadísticas en Vivo del Concurso",
+        titStats: "📊 Estadísticas en Vivo del Concurso",
         lblStQso: "QSOs Válidos",
         lblStCalls: "Estaciones Participantes",
         lblStDipl: "Diplomas Conseguidos",
@@ -397,46 +604,49 @@
         badgeLive: "EN VIVO",
         lblOtgFay: "EA5FAY (Otorgante)",
         lblOtgJvm: "EA5JVM (Otorgante)",
-        enElAire: "🟢 EN EL AIRE",
-        enEspera: "⚪ EN ESPERA / QRT",
+        enElAire: "ON AIR · ",
+        enEspera: "QRT · ",
         sinAct: "Sin actividad reciente · N1MM CAT",
 
-               bases: '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">' +
-          '<div><h2 style="margin:0 0 4px;color:#0f172a;">Bases Oficiales — Concurso y Diploma «Refranero Español en CW»</h2>' +
-          '<p style="margin:0;color:#475569;font-size:0.95rem;">Completa el refrán con las 2 estaciones otorgantes (<strong>EA5FAY</strong> y <strong>EA5JVM</strong>) y consigue los diplomas Bronce, Plata, Oro y Diamante</p></div>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;"><a href="./Guia_Macros_SP_y_Refranero_CW.pdf" target="_blank" style="padding:9px 16px;background:#1e3a8a;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;">📥 Guía Macros S&amp;P + Catálogo (PDF)</a><button class="no-print" onclick="window.print()" style="padding:9px 16px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ Imprimir / PDF</button></div></div>' +
-          '<h3 style="color:#1e3a8a;margin-top:20px;">1. Objetivo, Participantes y Estaciones Otorgantes</h3>' +
-          '<p style="line-height:1.6;color:#334155;">Fomentar la práctica de la telegrafía (CW) mediante el acervo cultural del refranero español. Podrán participar todos los radioaficionados con licencia oficial en vigor. La actividad estará atendida simultáneamente por <strong>2 estaciones otorgantes oficiales (EA5FAY y EA5JVM)</strong> repartidas en distintas bandas.</p>' +
-          '<h3 style="color:#1e3a8a;margin-top:20px;">2. Fechas, Plan de Bandas y Horarios (Sábado y Domingo)</h3>' +
-          '<div style="background:#fef3c7;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:6px;margin-bottom:10px;color:#92400e;font-weight:700;">📅 Próxima fecha de concurso: <span class="din-fecha-es">POR DETERMINAR</span></div>' +
-          '<ul class="rules-list"><li><strong>Modo exclusivo:</strong> CW (Telegrafía) en las bandas de <strong>80, 40, 20, 15 y 10 metros</strong> (segmentos IARU).</li>' +
-          '<li><strong>Alternancia de bandas (08:00 – 22:30 UTC):</strong> Las 2 estaciones otorgantes rotarán bandas cada hora para cubrir todo el espectro (con 80 m atendida en exclusiva por la Otorgante 2), pudiendo coincidir ambas en una misma banda si la propagación lo aconseja:</li></ul>' +
-          '<div style="overflow-x:auto;"><table><thead><tr><th>Horario UTC</th><th>Otorgante 1</th><th>Otorgante 2</th><th>Propagación y bandas recomendadas</th></tr></thead><tbody>' +
-          '<tr><td><strong>08:00 – 10:30</strong></td><td><strong>40 m / 20 m</strong></td><td><strong>80 m / 40 m</strong></td><td>Apertura matinal EA en 80/40 m (sin zona de salto) y primeros saltos EU en 20 m.</td></tr>' +
-          '<tr><td><strong>10:30 – 13:00</strong></td><td><strong>20 m / 15 m / 10 m</strong></td><td><strong>15 m / 20 m</strong></td><td>Apertura de bandas altas hacia Europa, África y Asia.</td></tr>' +
-          '<tr style="background:#f8fafc;color:#64748b;"><td>13:00 – 15:00</td><td colspan="2">Descanso Comida</td><td>Pausa oficial de las estaciones otorgantes (sin actividad en el aire).</td></tr>' +
-          '<tr><td><strong>15:00 – 17:30</strong></td><td><strong>20 m / 15 m / 10 m</strong></td><td><strong>15 m / 10 m / 20 m</strong></td><td>Pico máximo de propagación DX en bandas altas (América y Europa).</td></tr>' +
-          '<tr><td><strong>17:30 – 19:30</strong></td><td><strong>20 m / 40 m</strong></td><td><strong>40 m / 20 m</strong></td><td>Transición vespertina y refuerzo en 40 m.</td></tr>' +
-          '<tr style="background:#f8fafc;color:#64748b;"><td>19:30 – 21:00</td><td colspan="2">Descanso Cena</td><td>Pausa oficial de las estaciones otorgantes (sin actividad en el aire).</td></tr>' +
-          '<tr><td><strong>21:00 – 22:30</strong></td><td><strong>40 m</strong></td><td><strong>80 m</strong></td><td>Sesión nocturna de alcance peninsular (80 m) y europeo (40 m).</td></tr></tbody></table></div>' +
-          '<h3 style="color:#1e3a8a;margin-top:22px;">3. Mecánica del Contacto (QSO)</h3>' +
-          '<p style="line-height:1.6;color:#334155;">El catálogo oficial consta de <strong>60 refranes numerados del 01 al 60</strong>, divididos en <em>Inicio</em> y <em>Final</em> (adaptados sin letra Ñ ni tildes).</p>' +
-          '<ul class="rules-list"><li><strong>Petición de número:</strong> El participante indicará al llamar el número de dos cifras que necesita (ej. <code>NR 24</code>), o enviará <code>00</code> / <code>ANY</code> para recibir uno libre al azar.</li>' +
-          '<li><strong>Intercambio CW:</strong> La estación otorgante transmitirá siempre el número asignado junto con el inicio: <code>5NN NR XX + primera mitad del refrán + =</code> (<code>-···-</code>), tanto si fue solicitado como si fue asignado al azar. El participante responderá con <code>5NN + segunda mitad exacta del refrán</code>.</li></ul>' +
-          '<div style="background:#eff6ff;border-left:4px solid #2563eb;padding:12px 16px;border-radius:6px;font-size:0.92rem;color:#1e3a8a;"><strong>Ejemplo de QSO válido (Refrán #24):</strong> Otorgante: <code>CQ REF EA5FAY</code> &rarr; Participante: <code>EA1ABC NR 24</code> &rarr; Otorgante: <code>EA1ABC 5NN NR 24 GENIO Y FIGURA =</code> &rarr; Participante: <code>5NN HASTA LA SEPULTURA</code> &rarr; Otorgante: <code>TU EA5FAY</code></div>' +
-          '<h3 style="color:#1e3a8a;margin-top:22px;">4. Categorías de Diplomas, Intervalo de Repetición y Consulta Web</h3>' +
-          '<table><thead><tr><th>Categoría</th><th>Refranes distintos</th><th>Requisito de obtención</th></tr></thead><tbody>' +
-          '<tr><td><strong>🥉 Diploma Bronce</strong></td><td><strong>15 refranes</strong> (01–60)</td><td>Completar 15 refranes diferentes con cualquiera de las 2 estaciones otorgantes.</td></tr>' +
-          '<tr><td><strong>🥈 Diploma Plata</strong></td><td><strong>30 refranes</strong> (01–60)</td><td>Alcanzar el 50 % del catálogo oficial sin repeticiones.</td></tr>' +
-          '<tr><td><strong>🥇 Diploma Oro</strong></td><td><strong>50 refranes</strong> (01–60)</td><td>Completar 50 refranes distintos del catálogo oficial.</td></tr>' +
-          '<tr><td><strong>💎 Diploma Diamante</strong></td><td><strong>60 refranes</strong> (100 %)</td><td>Distinción especial para quienes completen la totalidad del refranero.</td></tr></tbody></table>' +
-          '<ul class="rules-list" style="margin-top:14px;"><li><strong>Intervalo de 25 minutos:</strong> Deberán transcurrir al menos <strong>25 minutos</strong> entre dos contactos consecutivos con la misma estación otorgante y en la misma banda (las estaciones otorgantes permanecerán aproximadamente 60 minutos por banda). Los refranes repetidos serán anulados automáticamente.</li>' +
-          '<li><strong>Validación instantánea en tiempo real (Sin Cabrillo):</strong> No es necesario enviar logs por correo. Ambas estaciones otorgantes publicarán sus contactos en tiempo real en la web oficial del diploma, donde cada participante podrá consultar con su indicativo los refranes validados (01–60) y descargar su diploma en JPG o PDF.</li></ul>' +
-          '<p style="font-size:0.85rem;color:#64748b;"><strong>Nota CW:</strong> Los refranes con «Ñ» se han sustituido por equivalentes tradicionales sin dicho carácter y se han omitido las tildes ortográficas.</p>' +
-          '<h3 style="color:#1e3a8a;margin-top:24px;">5. Catálogo Oficial del Refranero Español en CW (01 al 60)</h3>' + crearTablaCatalogo("es")
+        bases: [
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #1e293b;padding-bottom:12px;">',
+          '<div><h2 style="margin:0 0 4px;">Bases Oficiales — Concurso y Diploma «Refranero Español en CW»</h2>',
+          '<p style="margin:0;color:#94a3b8;font-size:0.95rem;">Completa el refrán con las 2 estaciones otorgantes (<strong>EA5FAY</strong> y <strong>EA5JVM</strong>) y consigue los diplomas Bronce, Plata, Oro y Diamante</p></div>',
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">', PDF_LINK_ES, PRINT_BTN_ES, '</div></div>',
+          '<h3 style="color:#38bdf8;margin-top:20px;">1. Objetivo, Participantes y Estaciones Otorgantes</h3>',
+          '<p style="line-height:1.6;color:#cbd5e1;">Fomentar la práctica de la telegrafía (CW) mediante el acervo cultural del refranero español. Podrán participar todos los radioaficionados con licencia oficial en vigor. La actividad estará atendida simultáneamente por <strong>2 estaciones otorgantes oficiales (EA5FAY y EA5JVM)</strong> repartidas en distintas bandas.</p>',
+          '<h3 style="color:#38bdf8;margin-top:20px;">2. Fechas, Plan de Bandas y Horarios (Sábado y Domingo)</h3>',
+          '<div style="background:rgba(245,158,11,0.12);border-left:4px solid #f59e0b;padding:10px 14px;border-radius:6px;margin-bottom:10px;color:#fbbf24;font-weight:700;">📅 Próxima fecha de concurso: <span class="din-fecha-es">POR DETERMINAR</span></div>',
+          '<ul class="rules-list"><li><strong>Modo exclusivo:</strong> CW (Telegrafía) en las bandas de <strong>80, 40, 20, 15 y 10 metros</strong> (segmentos IARU).</li>',
+          '<li><strong>Alternancia de bandas (08:00 – 22:30 UTC):</strong> Las 2 estaciones otorgantes rotarán bandas cada hora para cubrir todo el espectro (con 80 m atendida en exclusiva por la Otorgante 2), pudiendo coincidir ambas en una misma banda si la propagación lo aconseja:</li></ul>',
+          '<div style="overflow-x:auto;"><table><thead><tr><th>Horario UTC</th><th>Otorgante 1</th><th>Otorgante 2</th><th>Propagación y bandas recomendadas</th></tr></thead><tbody>',
+          '<tr><td><strong>08:00 – 10:30</strong></td><td><strong>40 m / 20 m</strong></td><td><strong>80 m / 40 m</strong></td><td>Apertura matinal EA en 80/40 m (sin zona de salto) y primeros saltos EU en 20 m.</td></tr>',
+          '<tr><td><strong>10:30 – 13:00</strong></td><td><strong>20 m / 15 m / 10 m</strong></td><td><strong>15 m / 20 m</strong></td><td>Apertura de bandas altas hacia Europa, África y Asia.</td></tr>',
+          '<tr style="background:rgba(255,255,255,0.03);color:#94a3b8;"><td>13:00 – 15:00</td><td colspan="2">Descanso Comida</td><td>Pausa oficial de las estaciones otorgantes (sin actividad en el aire).</td></tr>',
+          '<tr><td><strong>15:00 – 17:30</strong></td><td><strong>20 m / 15 m / 10 m</strong></td><td><strong>15 m / 10 m / 20 m</strong></td><td>Pico máximo de propagación DX en bandas altas (América y Europa).</td></tr>',
+          '<tr><td><strong>17:30 – 19:30</strong></td><td><strong>20 m / 40 m</strong></td><td><strong>40 m / 20 m</strong></td><td>Transición vespertina y refuerzo en 40 m.</td></tr>',
+          '<tr style="background:rgba(255,255,255,0.03);color:#94a3b8;"><td>19:30 – 21:00</td><td colspan="2">Descanso Cena</td><td>Pausa oficial de las estaciones otorgantes (sin actividad en el aire).</td></tr>',
+          '<tr><td><strong>21:00 – 22:30</strong></td><td><strong>40 m</strong></td><td><strong>80 m</strong></td><td>Sesión nocturna de alcance peninsular (80 m) y europeo (40 m).</td></tr></tbody></table></div>',
+
+          '<h3 style="color:#38bdf8;margin-top:22px;">3. Mecánica del Contacto (QSO)</h3>',
+          '<p style="line-height:1.6;color:#cbd5e1;">El catálogo oficial consta de <strong>60 refranes numerados del 01 al 60</strong>, divididos en <em>Inicio</em> y <em>Final</em> (adaptados sin letra Ñ ni tildes).</p>',
+          '<ul class="rules-list"><li><strong>Petición de número:</strong> El participante indicará al llamar el número de dos cifras que necesita (ej. <code>NR 24</code>), o enviará <code>00</code> / <code>ANY</code> para recibir uno libre al azar.</li>',
+          '<li><strong>Intercambio CW:</strong> La estación otorgante transmitirá siempre el número asignado junto con el inicio: <code>5NN NR XX + primera mitad del refrán + =</code> (<code>-···-</code>), tanto si fue solicitado como si fue asignado al azar. El participante responderá con <code>5NN + segunda mitad exacta del refrán</code>.</li></ul>',
+          '<div style="background:rgba(56,189,248,0.1);border-left:4px solid #38bdf8;padding:12px 16px;border-radius:6px;font-size:0.92rem;color:#e0f2fe;"><strong>Ejemplo de QSO válido (Refrán #24):</strong> Otorgante: <code class="bases-code">CQ REF EA5FAY</code> &rarr; Participante: <code class="bases-code">EA1ABC NR 24</code> &rarr; Otorgante: <code class="bases-code">EA1ABC 5NN NR 24 GENIO Y FIGURA =</code> &rarr; Participante: <code class="bases-code">5NN HASTA LA SEPULTURA</code> &rarr; Otorgante: <code class="bases-code">TU EA5FAY</code></div>',
+          '<h3 style="color:#38bdf8;margin-top:22px;">4. Categorías de Diplomas, Intervalo de Repetición y Consulta Web</h3>',
+          '<table><thead><tr><th>Categoría</th><th>Refranes distintos</th><th>Requisito de obtención</th></tr></thead><tbody>',
+          '<tr><td><strong>🥉 Diploma Bronce</strong></td><td><strong>15 refranes</strong> (01–60)</td><td>Completar 15 refranes diferentes con cualquiera de las 2 estaciones otorgantes.</td></tr>',
+          '<tr><td><strong>🥈 Diploma Plata</strong></td><td><strong>30 refranes</strong> (01–60)</td><td>Alcanzar el 50 % del catálogo oficial sin repeticiones.</td></tr>',
+          '<tr><td><strong>🥇 Diploma Oro</strong></td><td><strong>50 refranes</strong> (01–60)</td><td>Completar 50 refranes distintos del catálogo oficial.</td></tr>',
+          '<tr><td><strong>💎 Diploma Diamante</strong></td><td><strong>60 refranes</strong> (100 %)</td><td>Distinción especial para quienes completen la totalidad del refranero.</td></tr></tbody></table>',
+          '<ul class="rules-list" style="margin-top:14px;"><li><strong>Intervalo de 25 minutos:</strong> Deberán transcurrir al menos <strong>25 minutos</strong> entre dos contactos consecutivos con la misma estación otorgante y en la misma banda (las estaciones otorgantes permanecerán aproximadamente 60 minutos por banda). Los refranes repetidos serán anulados automáticamente.</li>',
+          '<li><strong>Validación instantánea en tiempo real (Sin Cabrillo):</strong> No es necesario enviar logs por correo. Ambas estaciones otorgantes publicarán sus contactos en tiempo real en la web oficial del diploma, donde cada participante podrá consultar con su indicativo los refranes validados (01–60) y descargar su diploma en JPG o PDF.</li></ul>',
+          '<p style="font-size:0.85rem;color:#94a3b8;"><strong>Nota CW:</strong> Los refranes con «Ñ» se han sustituido por equivalentes tradicionales sin dicho carácter y se han omitido las tildes ortográficas.</p>',
+          '<h3 style="color:#38bdf8;margin-top:24px;">5. Catálogo Oficial del Refranero Español en CW (01 al 60)</h3>',
+          crearTablaCatalogo("es")
+        ].join("")
       },
 
-      /* ==================== SECCION 5: TEXTOS Y BASES EN INGLES ==================== */
       en: {
         hdrTitle: "📻 «Spanish Proverbs in CW» Contest & Award",
         hdrSub: "International CW Activity · Morse Code · Awarding Stations: EA5FAY & EA5JVM",
@@ -465,7 +675,7 @@
         valido: "VALID",
         nulo: "INVALID",
         generando: "Generating Award ",
-                titStats: "📊 Live Contest Statistics",
+        titStats: "📊 Live Contest Statistics",
         lblStQso: "Valid QSOs",
         lblStCalls: "Participating Stations",
         lblStDipl: "Awards Earned",
@@ -478,47 +688,175 @@
         badgeLive: "LIVE",
         lblOtgFay: "EA5FAY (Award Station)",
         lblOtgJvm: "EA5JVM (Award Station)",
-        enElAire: "🟢 ON AIR",
-        enEspera: "⚪ STANDBY / QRT",
+        enElAire: "ON AIR · ",
+        enEspera: "QRT · ",
         sinAct: "No recent activity · N1MM CAT",
 
-               bases: '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">' +
-          '<div><h2 style="margin:0 0 4px;color:#0f172a;">Official Rules — «Spanish Proverbs in CW» Contest &amp; Award</h2>' +
-          '<p style="margin:0;color:#475569;font-size:0.95rem;">Complete the Spanish proverb in CW with our 2 special stations (<strong>EA5FAY</strong> &amp; <strong>EA5JVM</strong>) and earn Bronze, Silver, Gold &amp; Diamond Awards</p></div>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;"><a href="./Guia_Macros_SP_y_Refranero_CW.pdf" target="_blank" style="padding:9px 16px;background:#1e3a8a;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;">📥 S&amp;P Macros Guide + Catalog (PDF)</a><button class="no-print" onclick="window.print()" style="padding:9px 16px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ Print / PDF</button></div></div>' +
-          '<h3 style="color:#1e3a8a;margin-top:20px;">1. Objective, Participants &amp; Awarding Stations</h3>' +
-          '<p style="line-height:1.6;color:#334155;">To promote CW (Morse code) operating skills through traditional Spanish proverbs. Open to all licensed radio amateurs worldwide. Two (<strong>2</strong>) official awarding stations (<strong>EA5FAY &amp; EA5JVM</strong>) will be simultaneously active on different bands.</p>' +
-          '<h3 style="color:#1e3a8a;margin-top:20px;">2. Dates, Band Rotation &amp; Schedule (Saturday &amp; Sunday)</h3>' +
-          '<div style="background:#fef3c7;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:6px;margin-bottom:10px;color:#92400e;font-weight:700;">📅 Next contest date: <span class="din-fecha-en">TO BE DETERMINED</span></div>' +
-          '<ul class="rules-list"><li><strong>Mode:</strong> CW only on <strong>80, 40, 20, 15, and 10 meters</strong> (IARU band plans).</li>' +
-          '<li><strong>Band Rotation (08:00 – 22:30 UTC):</strong> Both awarding stations will rotate bands hourly to cover all propagation paths (with 80 m operated exclusively by Station 2), and may share the same band if propagation requires:</li></ul>' +
-          '<div style="overflow-x:auto;"><table><thead><tr><th>UTC Time</th><th>Station 1</th><th>Station 2</th><th>Propagation &amp; Recommended Bands</th></tr></thead><tbody>' +
-          '<tr><td><strong>08:00 – 10:30</strong></td><td><strong>40 m / 20 m</strong></td><td><strong>80 m / 40 m</strong></td><td>Morning regional NVIS opening on 80/40 m and early EU on 20 m.</td></tr>' +
-          '<tr><td><strong>10:30 – 13:00</strong></td><td><strong>20 m / 15 m / 10 m</strong></td><td><strong>15 m / 20 m</strong></td><td>High-band opening into Europe, África, and Asia.</td></tr>' +
-          '<tr style="background:#f8fafc;color:#64748b;"><td>13:00 – 15:00</td><td colspan="2">Lunch Break</td><td>Scheduled break for awarding stations (no on-air activity).</td></tr>' +
-          '<tr><td><strong>15:00 – 17:30</strong></td><td><strong>20 m / 15 m / 10 m</strong></td><td><strong>15 m / 10 m / 20 m</strong></td><td>Peak high-band DX propagation (Americas &amp; Europe).</td></tr>' +
-          '<tr><td><strong>17:30 – 19:30</strong></td><td><strong>20 m / 40 m</strong></td><td><strong>40 m / 20 m</strong></td><td>Afternoon transition and reinforcement on 40 m.</td></tr>' +
-          '<tr style="background:#f8fafc;color:#64748b;"><td>19:30 – 21:00</td><td colspan="2">Dinner Break</td><td>Scheduled break for awarding stations (no on-air activity).</td></tr>' +
-          '<tr><td><strong>21:00 – 22:30</strong></td><td><strong>40 m</strong></td><td><strong>80 m</strong></td><td>Night session for regional (80 m) and European (40 m) coverage.</td></tr></tbody></table></div>' +
-          '<h3 style="color:#1e3a8a;margin-top:22px;">3. QSO Procedure (Proverbs Kept in Original Spanish)</h3>' +
-          '<p style="line-height:1.6;color:#334155;">The official catalog consists of <strong>60 Spanish proverbs numbered 01 to 60</strong>, split into <em>Opening</em> and <em>Ending</em> (adapted for international Morse without the letter Ñ or accents).</p>' +
-          '<ul class="rules-list"><li><strong>Proverb Request:</strong> When calling, send the two-digit number you need (e.g., <code>NR 24</code>), or send <code>00</code> / <code>ANY</code> to receive a free random proverb.</li>' +
-          '<li><strong>CW Exchange:</strong> The awarding station always transmits the assigned number along with the opening: <code>5NN NR XX + first half of the proverb + =</code> (<code>-···-</code>), whether specifically requested or randomly assigned. The participant must reply with <code>5NN + the exact second half in Spanish</code>.</li></ul>' +
-          '<div style="background:#eff6ff;border-left:4px solid #2563eb;padding:12px 16px;border-radius:6px;font-size:0.92rem;color:#1e3a8a;"><strong>Valid QSO Example (Proverb #24):</strong> Awarding Stn: <code>CQ REF EA5FAY</code> &rarr; Participant: <code>EA1ABC NR 24</code> &rarr; Awarding Stn: <code>EA1ABC 5NN NR 24 GENIO Y FIGURA =</code> &rarr; Participant: <code>5NN HASTA LA SEPULTURA</code> &rarr; Awarding Stn: <code>TU EA5FAY</code></div>' +
-          '<h3 style="color:#1e3a8a;margin-top:22px;">4. Award Categories, 1-Hour Cooldown &amp; Live Web Log</h3>' +
-          '<table><thead><tr><th>Award Tier</th><th>Different Proverbs</th><th>Qualification Requirement</th></tr></thead><tbody>' +
-          '<tr><td><strong>🥉 Bronze Award</strong></td><td><strong>15 proverbs</strong> (01–60)</td><td>Complete 15 different proverbs with either of the 2 awarding stations.</td></tr>' +
-          '<tr><td><strong>🥈 Silver Award</strong></td><td><strong>30 proverbs</strong> (01–60)</td><td>Complete 50% of the official catalog without duplicates.</td></tr>' +
-          '<tr><td><strong>🥇 Gold Award</strong></td><td><strong>50 proverbs</strong> (01–60)</td><td>Complete 50 different proverbs from the official catalog.</td></tr>' +
-          '<tr><td><strong>💎 Diamond Award</strong></td><td><strong>60 proverbs</strong> (100%)</td><td>Special distinction for completing all 60 proverbs in the catalog.</td></tr></tbody></table>' +
-          '<ul class="rules-list" style="margin-top:14px;"><li><strong>25-Minute Cooldown:</strong> At least <strong>25 minutes</strong> must elapse between two consecutive QSOs with the same award station on the same band (award stations remain approx. 60 minutes per band). Duplicate proverbs are automatically voided.</li>' +
-          '<li><strong>Live Real-Time Tracking (No Cabrillo Required):</strong> Do not send logs by email. Both awarding stations upload QSOs in real time to the official website, where participants can enter their callsign to check validated proverbs (01–60) and download their JPG/PDF award immediately.</li></ul>' +
-          '<p style="font-size:0.85rem;color:#64748b;"><strong>CW Note:</strong> Proverbs containing the Spanish letter «Ñ» have been replaced by traditional equivalents without that character, and accent marks have been omitted for clean Morse decoding.</p>' +
-          '<h3 style="color:#1e3a8a;margin-top:24px;">5. Official Spanish Proverbs CW Catalog (01 to 60)</h3>' + crearTablaCatalogo("en")
+        bases: [
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #1e293b;padding-bottom:12px;">',
+          '<div><h2 style="margin:0 0 4px;">Official Rules — «Spanish Proverbs in CW» Contest &amp; Award</h2>',
+          '<p style="margin:0;color:#94a3b8;font-size:0.95rem;">Complete the Spanish proverb in CW with our 2 special stations (<strong>EA5FAY</strong> &amp; <strong>EA5JVM</strong>) and earn Bronze, Silver, Gold &amp; Diamond Awards</p></div>',
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">', PDF_LINK_EN, PRINT_BTN_EN, '</div></div>',
+          '<h3 style="color:#38bdf8;margin-top:20px;">1. Objective, Participants &amp; Awarding Stations</h3>',
+          '<p style="line-height:1.6;color:#cbd5e1;">To promote CW (Morse code) operating skills through traditional Spanish proverbs. Open to all licensed radio amateurs worldwide. Two (<strong>2</strong>) official awarding stations (<strong>EA5FAY &amp; EA5JVM</strong>) will be simultaneously active on different bands.</p>',
+          '<h3 style="color:#38bdf8;margin-top:20px;">2. Dates, Band Rotation &amp; Schedule (Saturday &amp; Sunday)</h3>',
+          '<div style="background:rgba(245,158,11,0.12);border-left:4px solid #f59e0b;padding:10px 14px;border-radius:6px;margin-bottom:10px;color:#fbbf24;font-weight:700;">📅 Next contest date: <span class="din-fecha-en">TO BE DETERMINED</span></div>',
+          '<ul class="rules-list"><li><strong>Mode:</strong> CW only on <strong>80, 40, 20, 15, and 10 meters</strong> (IARU band plans).</li>',
+          '<li><strong>Band Rotation (08:00 – 22:30 UTC):</strong> Both awarding stations will rotate bands hourly to cover all propagation paths (with 80 m operated exclusively by Station 2), and may share the same band if propagation requires:</li></ul>',
+          '<div style="overflow-x:auto;"><table><thead><tr><th>UTC Time</th><th>Station 1</th><th>Station 2</th><th>Propagation &amp; Recommended Bands</th></tr></thead><tbody>',
+          '<tr><td><strong>08:00 – 10:30</strong></td><td><strong>40 m / 20 m</strong></td><td><strong>80 m / 40 m</strong></td><td>Morning regional NVIS opening on 80/40 m and early EU on 20 m.</td></tr>',
+          '<tr><td><strong>10:30 – 13:00</strong></td><td><strong>20 m / 15 m / 10 m</strong></td><td><strong>15 m / 20 m</strong></td><td>High-band opening into Europe, Africa, and Asia.</td></tr>',
+          '<tr style="background:rgba(255,255,255,0.03);color:#94a3b8;"><td>13:00 – 15:00</td><td colspan="2">Lunch Break</td><td>Scheduled break for awarding stations (no on-air activity).</td></tr>',
+          '<tr><td><strong>15:00 – 17:30</strong></td><td><strong>20 m / 15 m / 10 m</strong></td><td><strong>15 m / 10 m / 20 m</strong></td><td>Peak high-band DX propagation (Americas &amp; Europe).</td></tr>',
+          '<tr><td><strong>17:30 – 19:30</strong></td><td><strong>20 m / 40 m</strong></td><td><strong>40 m / 20 m</strong></td><td>Afternoon transition and reinforcement on 40 m.</td></tr>',
+          '<tr style="background:rgba(255,255,255,0.03);color:#94a3b8;"><td>19:30 – 21:00</td><td colspan="2">Dinner Break</td><td>Scheduled break for awarding stations (no on-air activity).</td></tr>',
+          '<tr><td><strong>21:00 – 22:30</strong></td><td><strong>40 m</strong></td><td><strong>80 m</strong></td><td>Night session for regional (80 m) and European (40 m) coverage.</td></tr></tbody></table></div>',
+          '<h3 style="color:#38bdf8;margin-top:22px;">3. QSO Procedure (Proverbs Kept in Original Spanish)</h3>',
+          '<p style="line-height:1.6;color:#cbd5e1;">The official catalog consists of <strong>60 Spanish proverbs numbered 01 to 60</strong>, split into <em>Opening</em> and <em>Ending</em> (adapted for international Morse without the letter Ñ or accents).</p>',
+          '<ul class="rules-list"><li><strong>Proverb Request:</strong> When calling, send the two-digit number you need (e.g., <code>NR 24</code>), or send <code>00</code> / <code>ANY</code> to receive a free random proverb.</li>',
+          '<li><strong>CW Exchange:</strong> The awarding station always transmits the assigned number along with the opening: <code>5NN NR XX + first half of the proverb + =</code> (<code>-···-</code>), whether specifically requested or randomly assigned. The participant must reply with <code>5NN + the exact second half in Spanish</code>.</li></ul>',
+          '<div style="background:rgba(56,189,248,0.1);border-left:4px solid #38bdf8;padding:12px 16px;border-radius:6px;font-size:0.92rem;color:#e0f2fe;"><strong>Valid QSO Example (Proverb #24):</strong> Awarding Stn: <code class="bases-code">CQ REF EA5FAY</code> &rarr; Participant: <code class="bases-code">EA1ABC NR 24</code> &rarr; Awarding Stn: <code class="bases-code">EA1ABC 5NN NR 24 GENIO Y FIGURA =</code> &rarr; Participant: <code class="bases-code">5NN HASTA LA SEPULTURA</code> &rarr; Awarding Stn: <code class="bases-code">TU EA5FAY</code></div>',
+          '<h3 style="color:#38bdf8;margin-top:22px;">4. Award Categories, 25-Minute Cooldown &amp; Live Web Log</h3>',
+          '<table><thead><tr><th>Award Tier</th><th>Different Proverbs</th><th>Qualification Requirement</th></tr></thead><tbody>',
+          '<tr><td><strong>🥉 Bronze Award</strong></td><td><strong>15 proverbs</strong> (01–60)</td><td>Complete 15 different proverbs with either of the 2 awarding stations.</td></tr>',
+          '<tr><td><strong>🥈 Silver Award</strong></td><td><strong>30 proverbs</strong> (01–60)</td><td>Complete 50% of the official catalog without duplicates.</td></tr>',
+          '<tr><td><strong>🥇 Gold Award</strong></td><td><strong>50 proverbs</strong> (01–60)</td><td>Complete 50 different proverbs from the official catalog.</td></tr>',
+          '<tr><td><strong>💎 Diamond Award</strong></td><td><strong>60 proverbs</strong> (100%)</td><td>Special distinction for completing all 60 proverbs in the catalog.</td></tr></tbody></table>',
+          '<ul class="rules-list" style="margin-top:14px;"><li><strong>25-Minute Cooldown:</strong> At least <strong>25 minutes</strong> must elapse between two consecutive QSOs with the same award station on the same band (award stations remain approx. 60 minutes per band). Duplicate proverbs are automatically voided.</li>',
+          '<li><strong>Live Real-Time Tracking (No Cabrillo Required):</strong> Do not send logs by email. Both awarding stations upload QSOs in real time to the official website, where participants can enter their callsign to check validated proverbs (01–60) and download their JPG/PDF award immediately.</li></ul>',
+          '<p style="font-size:0.85rem;color:#94a3b8;"><strong>CW Note:</strong> Proverbs containing the Spanish letter «Ñ» have been replaced by traditional equivalents without that character, and accent marks have been omitted for clean Morse decoding.</p>',
+          '<h3 style="color:#38bdf8;margin-top:24px;">5. Official Spanish Proverbs CW Catalog (01 to 60)</h3>',
+          crearTablaCatalogo("en")
+        ].join("")
       }
     };
 
-    /* ==================== SECCION 6: LOGICA DE NAVEGACION, BUSQUEDA Y DIPLOMAS ==================== */
+    const estadoRigs = {
+      Fay: { activa: false, wfBuffer: [] },
+      Jvm: { activa: false, wfBuffer: [] }
+    };
+
+    function inicializarBarrasLed() {
+      ["sBarFay", "alcBarFay", "sBarJvm", "alcBarJvm"].forEach(id => {
+        const cont = document.getElementById(id);
+        if (!cont) return;
+        cont.innerHTML = "";
+        for (let i = 0; i < 16; i++) {
+          const seg = document.createElement("div");
+          seg.className = "led-seg";
+          cont.appendChild(seg);
+        }
+      });
+    }
+
+    function pintarColumnaLed(idCont, nivel, esSignal) {
+      const cont = document.getElementById(idCont);
+      if (!cont) return;
+      const segs = cont.children;
+      for (let i = 0; i < segs.length; i++) {
+        segs[i].className = "led-seg";
+        if (i < nivel) {
+          if (esSignal) {
+            if (i >= 11) segs[i].classList.add("on-red");
+            else segs[i].classList.add("on-green");
+          } else {
+            if (i >= 12) segs[i].classList.add("on-red");
+            else if (i >= 9) segs[i].classList.add("on-yellow");
+            else segs[i].classList.add("on-green");
+          }
+        }
+      }
+    }
+
+    function animarTransceptores() {
+      const t = Date.now() / 1000;
+      ["Fay", "Jvm"].forEach((key, idx) => {
+        const activa = estadoRigs[key].activa;
+        const canvas = document.getElementById("wf" + key);
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(120, Math.floor(rect.width));
+        const h = Math.max(80, Math.floor(rect.height));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const ctx = canvas.getContext("2d");
+
+        if (!activa) {
+          pintarColumnaLed("sBar" + key, 0, true);
+          pintarColumnaLed("alcBar" + key, 0, false);
+          ctx.fillStyle = "#03060c";
+          ctx.fillRect(0, 0, w, h);
+          return;
+        }
+
+        const cwKeying = Math.sin(t * (7 + idx * 1.5)) > -0.15 ? 1 : 0.25;
+        const sLevel = Math.round(9 + cwKeying * 4 + Math.sin(t * 3.1 + idx) * 1.5);
+        const alcLevel = cwKeying > 0.5 ? Math.round(7 + Math.cos(t * 5 + idx) * 2) : 0;
+        pintarColumnaLed("sBar" + key, sLevel, true);
+        pintarColumnaLed("alcBar" + key, alcLevel, false);
+
+        const specH = Math.floor(h * 0.36);
+        const wfH = h - specH;
+        const center = Math.floor(w * 0.5);
+        const row = new Uint8ClampedArray(w * 4);
+        const points = [];
+
+        for (let x = 0; x < w; x++) {
+          const dist = Math.abs(x - center);
+          const carrier = cwKeying * Math.exp(-(dist * dist) / 42) * 0.92;
+          const sideLobe = Math.exp(-((dist - 26) * (dist - 26)) / 90) * 0.22;
+          const noise = Math.random() * 0.16;
+          const val = Math.min(1, carrier + sideLobe + noise);
+          points.push(val);
+
+          let r = 4, g = 18, b = 45;
+          if (val > 0.72) { r = 250; g = 240; b = 120; }
+          else if (val > 0.45) { r = 34; g = 211; b = 238; }
+          else if (val > 0.22) { r = 14; g = 116; b = 144; }
+          const p = x * 4;
+          row[p] = r; row[p + 1] = g; row[p + 2] = b; row[p + 3] = 255;
+        }
+
+        estadoRigs[key].wfBuffer.unshift(row);
+        if (estadoRigs[key].wfBuffer.length > wfH) {
+          estadoRigs[key].wfBuffer.length = wfH;
+        }
+
+        ctx.fillStyle = "#040914";
+        ctx.fillRect(0, 0, w, specH);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.12)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(center, 0);
+        ctx.lineTo(center, specH);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const y = specH - 3 - points[x] * (specH - 8);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        const imgData = ctx.createImageData(w, wfH);
+        for (let y = 0; y < estadoRigs[key].wfBuffer.length; y++) {
+          const src = estadoRigs[key].wfBuffer[y];
+          if (src && src.length === w * 4) {
+            imgData.data.set(src, y * w * 4);
+          }
+        }
+        ctx.putImageData(imgData, 0, specH);
+      });
+    }
+
+    inicializarBarrasLed();
+    setInterval(animarTransceptores, 95);
+
     function mostrarVista(vista) {
       const esReg = vista === "registros";
       document.getElementById("vistaRegistros").style.display = esReg ? "block" : "none";
@@ -526,6 +864,7 @@
       document.getElementById("tabRegistros").classList.toggle("active", esReg);
       document.getElementById("tabBases").classList.toggle("active", !esReg);
     }
+
     function actualizarFechasEnPantalla() {
       const txt = idiomaActual === "es"
         ? "📅 Próxima fecha de concurso: " + fechaConcurso.es
@@ -574,7 +913,6 @@
       document.getElementById("contenidoBases").innerHTML = t.bases;
       actualizarFechasEnPantalla();
 
-
       if (ultimoData) mostrarResultados(ultimoData);
       if (ultimasStats) renderizarTablaTop10(ultimasStats);
       document.getElementById("titCluster").textContent = t.titCluster;
@@ -586,7 +924,7 @@
 
     document.getElementById("contenidoBases").innerHTML = TEXTOS.es.bases;
 
-                async function buscarCall() {
+    async function buscarCall() {
       const call = document.getElementById("inputCall").value.trim().toUpperCase();
       if (!call) {
         ultimoData = null;
@@ -614,7 +952,7 @@
       }
     }
 
-        function traducirObs(obs, lang) {
+    function traducirObs(obs, lang) {
       const txt = String(obs || "");
       if (lang !== "en") return txt;
       if (txt === "Simulacion diploma") return "Award simulation";
@@ -655,8 +993,8 @@
         const div = document.createElement("div");
         div.className = "refran-item" + (info ? " conseguido" : "");
         div.innerHTML = info
-          ? '<div class="refran-num">#' + num + '</div><div class="refran-meta">' + info.banda + '<br>' + info.otorgante + '</div>'
-          : '<div class="refran-num">#' + num + '</div><div class="refran-pend">' + t.pendiente + '</div>';
+          ? '<div class="refran-num">' + num + '</div><div class="refran-meta">' + info.otorgante + ' · ' + info.banda + '</div>'
+          : '<div class="refran-num">' + num + '</div><div class="refran-pend">' + t.pendiente + '</div>';
         grid.appendChild(div);
       }
 
@@ -677,7 +1015,8 @@
 
       document.getElementById("resultado").style.display = "block";
     }
-            function refrescarBusquedaSilenciosa() {
+
+    function refrescarBusquedaSilenciosa() {
       const panel = document.getElementById("resultado");
       if (!panel || panel.style.display === "none") return;
       const call = (ultimoData && ultimoData.call) ? ultimoData.call : document.getElementById("inputCall").value.trim().toUpperCase();
@@ -726,30 +1065,27 @@
 
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-                      ctx.save();
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.font = "bold 116px Georgia, 'Times New Roman', serif";
-            ctx.letterSpacing = "5px";
+          ctx.save();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "bold 116px Georgia, 'Times New Roman', serif";
+          ctx.letterSpacing = "5px";
 
-            const x = canvas.width / 2;
-            const y = canvas.height * 0.538;
+          const x = canvas.width / 2;
+          const y = canvas.height * 0.538;
 
-            // 1. Sombra proyectada suave sobre el papel
-            ctx.shadowColor = "rgba(15, 23, 42, 0.35)";
-            ctx.shadowBlur = 12;
-            ctx.shadowOffsetX = 6;
-            ctx.shadowOffsetY = 8;
+          ctx.shadowColor = "rgba(15, 23, 42, 0.35)";
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetX = 6;
+          ctx.shadowOffsetY = 8;
 
-            // 2. Canto 3D inferior derecho en tono bronce/dorado oscuro
-            ctx.fillStyle = "#92400e";
-            ctx.fillText(indicativo, x + 4, y + 5);
+          ctx.fillStyle = "#92400e";
+          ctx.fillText(indicativo, x + 4, y + 5);
 
-            // 3. Cara frontal principal en azul marino tinta (sin sombra ni borde)
-            ctx.shadowColor = "transparent";
-            ctx.fillStyle = "#14284b";
-            ctx.fillText(indicativo, x, y);
-            ctx.restore();
+          ctx.shadowColor = "transparent";
+          ctx.fillStyle = "#14284b";
+          ctx.fillText(indicativo, x, y);
+          ctx.restore();
 
           const imgFinal = canvas.toDataURL("image/jpeg", 0.95);
           const esPdf = document.getElementById("modoPdf") && document.getElementById("modoPdf").checked;
@@ -778,7 +1114,7 @@
       }
     }
 
-           function renderizarTablaTop10(st) {
+    function renderizarTablaTop10(st) {
       if (!st || !st.ok) return;
       const tbody = document.getElementById("tablaTop10");
       tbody.innerHTML = "";
@@ -799,30 +1135,38 @@
       if (!spots) return;
       const t = TEXTOS[idiomaActual];
       const es = idiomaActual === "es";
-      const pintarOtg = (sp, idDot, idFreq, idBand, idUpd) => {
+
+      const pintarOtg = (sp, rigKey, callsign, idCard, idDot, idFreq, idBand, idUpd) => {
         if (!sp) return;
+        const card = document.getElementById(idCard);
         const dot = document.getElementById(idDot);
         const freqEl = document.getElementById(idFreq);
         const bandEl = document.getElementById(idBand);
         const updEl = document.getElementById(idUpd);
+
+        estadoRigs[rigKey].activa = Boolean(sp.activa);
+
         if (sp.activa) {
-          dot.textContent = t.enElAire;
-          dot.style.color = "#15803d";
-          freqEl.textContent = sp.freq + " kHz";
+          card.classList.remove("qrt");
+          card.classList.add("active");
+          dot.textContent = t.enElAire + callsign;
+          freqEl.textContent = sp.freq + " kHz CW";
           bandEl.textContent = (sp.band || "--").toLowerCase() + " CW";
           updEl.textContent = es
             ? ("Actualizado hace " + sp.mins + " min · N1MM CAT")
             : ("Updated " + sp.mins + " min ago · N1MM CAT");
         } else {
-          dot.textContent = t.enEspera;
-          dot.style.color = "#64748b";
-          freqEl.textContent = sp.freq ? (sp.freq + " kHz") : "---.-- kHz";
+          card.classList.remove("active");
+          card.classList.add("qrt");
+          dot.textContent = t.enEspera + callsign;
+          freqEl.textContent = sp.freq ? (sp.freq + " kHz CW") : "---.-- kHz CW";
           bandEl.textContent = sp.band ? (sp.band.toLowerCase() + " CW") : "-- CW";
           updEl.textContent = t.sinAct;
         }
       };
-      pintarOtg(spots.EA5FAY, "stDotFay", "freqFay", "bandFay", "updFay");
-      pintarOtg(spots.EA5JVM, "stDotJvm", "freqJvm", "bandJvm", "updJvm");
+
+      pintarOtg(spots.EA5FAY, "Fay", "EA5FAY", "rigCardFay", "stDotFay", "freqFay", "bandFay", "updFay");
+      pintarOtg(spots.EA5JVM, "Jvm", "EA5JVM", "rigCardJvm", "stDotJvm", "freqJvm", "bandJvm", "updJvm");
     }
 
     async function cargarEstadisticas() {
@@ -861,3 +1205,4 @@
   </script>
 </body>
 </html>
+
