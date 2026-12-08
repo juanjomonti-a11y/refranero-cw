@@ -1227,7 +1227,28 @@
       document.getElementById("inputCall").value = callParam.toUpperCase().trim();
       buscarCall();
     }
-  </script>
+      
+    const paramsUrl = new URLSearchParams(window.location.search);
+    const langParam = paramsUrl.get("lang");
+    if (langParam === "en" || langParam === "es") cambiarIdioma(langParam);
+    if (paramsUrl.get("tab") === "bases") mostrarVista("bases");
+    if (paramsUrl.get("dl") === "ahk") {
+      setTimeout(() => {
+        const a = document.createElement("a");
+        a.href = "./N1MM_CW_Sender.ahk";
+        a.download = "N1MM_CW_Sender.ahk";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }, 400);
+    }
+    const callParam = paramsUrl.get("call");
+    if (callParam) {
+      document.getElementById("inputCall").value = callParam.toUpperCase().trim();
+      buscarCall();
+    }
+  
+ </script>
 </body>
 </html>
 
