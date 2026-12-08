@@ -1222,7 +1222,7 @@
     const langParam = paramsUrl.get("lang");
     if (langParam === "en" || langParam === "es") cambiarIdioma(langParam);
     if (paramsUrl.get("tab") === "bases") mostrarVista("bases");
-    if (paramsUrl.get("dl") === "ahk") {
+        if (paramsUrl.get("dl") === "ahk") {
       setTimeout(() => {
         const a = document.createElement("a");
         a.href = "./N1MM_CW_Sender.ahk";
@@ -1230,8 +1230,15 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
+
+        // Limpiar el parametro dl=ahk de la URL para que no se repita al recargar
+        paramsUrl.delete("dl");
+        const nuevaQuery = paramsUrl.toString();
+        const nuevaUrl = window.location.pathname + (nuevaQuery ? "?" + nuevaQuery : "") + window.location.hash;
+        window.history.replaceState({}, "", nuevaUrl);
       }, 400);
     }
+
     const callParam = paramsUrl.get("call");
     if (callParam) {
       document.getElementById("inputCall").value = callParam.toUpperCase().trim();
