@@ -1,6 +1,4 @@
-#Requires AutoHotkey v2.0
-#SingleInstance Force
-#Requires AutoHotkey v2.0
+;#Requires AutoHotkey v2.0
 #SingleInstance Force
 if !A_IsAdmin
     Run('*RunAs "' A_ScriptFullPath '"')
@@ -10,6 +8,7 @@ if !A_IsAdmin
 ; - Localiza la Entry Window exacta de N1MM (nunca escribe en indicativo/reporte)
 ; - Verifica que Ctrl+K se ha abierto antes de teclear una sola letra
 ; - Envía cada carácter al ritmo real de los WPM de N1MM
+; - Permite transmitir pulsando ENTER directamente (incluso sin activar la ventana)
 ; ==============================================================================
 
 IniFile := A_ScriptDir . "\N1MM_CW_Sender.ini"
@@ -22,8 +21,8 @@ MyGui := Gui("+AlwaysOnTop", "Enviar CW a N1MM")
 MyGui.SetFont("s10", "Segoe UI")
 MyGui.Add("Text",, "Copia cualquier texto (o pulsa Pegar) y pulsa ENTER para transmitir:")
 
-; Cuadro de texto multilínea
-EditBox := MyGui.Add("Edit", "w540 h110 vTextoCW WantReturn")
+; Cuadro de texto multilínea (sin WantReturn para que Enter active el botón Default)
+EditBox := MyGui.Add("Edit", "w540 h110 vTextoCW")
 
 ; 1er botón (izquierda): Transmitir (captura ENTER)
 BtnEnviar := MyGui.Add("Button", "Default w135", "Transmitir (Enter)")
@@ -69,6 +68,14 @@ OnMessage(0x0232, (*) => GuardarConfig())
     EditBox.Focus()
 }
 
+; Atajo directo con Enter / Intro numérico cuando la ventana está activa
+#HotIf WinActive("ahk_id " . MyGui.Hwnd)
+Enter::
+NumpadEnter:: {
+    ProcesarYEnviar()
+}
+#HotIf
+
 MostrarEnPosicionGuardada()
 EditBox.Focus()
 
@@ -79,7 +86,6 @@ ObtenerEntryWindowN1MM() {
     ventanas := WinGetList("ahk_exe N1MMLogger.net.exe")
     for hwnd in ventanas {
         try {
-            ; La Entry Window siempre tiene botones de macros (F1, F2...) o múltiples cuadros Edit
             controles := WinGetControls("ahk_id " . hwnd)
             numEdits := 0
             for c in controles {
@@ -217,16 +223,18 @@ MostrarEnPosicionGuardada(opciones := "") {
 }
 
 ; ==============================================================================
-; AUTO-PEGAR AL COPIAR TEXTO EN WINDOWS
+; AUTO-PEGAR AL COPIAR TEXTO EN WINDOWS (Y ACTIVAR VENTANA PARA PULSAR ENTER)
 ; ==============================================================================
 AlCambiarPortapapeles(DataType) {
     if (DataType = 1 && ChkAutoPegar.Value = 1) {
         textoCopiado := A_Clipboard
         if (Trim(textoCopiado) != "") {
             EditBox.Value := textoCopiado
-            MostrarEnPosicionGuardada("NoActivate")
+            MostrarEnPosicionGuardada()
+            WinActivate("ahk_id " . MyGui.Hwnd)
             EditBox.Focus()
             Send("^{End}")
+            TxtProgreso.Text := "Listo: pulsa ENTER para transmitir."
         }
     }
 }
@@ -268,7 +276,6 @@ ProcesarYEnviar(*) {
     ventanaAbierta := false
     for hwnd in WinGetList("ahk_exe N1MMLogger.net.exe") {
         if (hwnd != hwndEntry) {
-            ; Detectar la ventana pequeña de teclado manual CW Send (tiene solo 1 Edit y altura < 160 px)
             WinGetPos(,, &w, &h, "ahk_id " . hwnd)
             if (w > 150 && w < 600 && h > 50 && h < 180) {
                 hwndCtrlK := hwnd
@@ -290,19 +297,16 @@ ProcesarYEnviar(*) {
         }
         Sleep(120)
 
-        ; Enviar Ctrl+K explícito (Ctrl abajo + k + Ctrl arriba)
         Send("{LCtrl down}k{LCtrl up}")
         Sleep(250)
 
         hwndActivo := WinGetID("A")
         if (hwndActivo = hwndEntry) {
-            ; Reintento único por si N1MM estaba ocupado
             Send("{LCtrl down}k{LCtrl up}")
             Sleep(250)
             hwndActivo := WinGetID("A")
         }
 
-        ; Seguridad: si sigue en la Entry Window, abortar antes de escribir en la casilla de indicativo
         if (hwndActivo = hwndEntry) {
             TxtProgreso.Text := "No se pudo abrir Ctrl+K (revisa modo CW)."
             MostrarEnPosicionGuardada()
@@ -348,7 +352,7 @@ ProcesarYEnviar(*) {
     ; 7. Volver a nuestra ventana dejando el texto intacto para poder repetir con Enter
     TxtProgreso.Text := "Enviado OK."
     MostrarEnPosicionGuardada()
-    WinActivate("Enviar CW a N1MM")
+    WinActivate("ahk_id " . MyGui.Hwnd)
     EditBox.Focus()
 }
 
