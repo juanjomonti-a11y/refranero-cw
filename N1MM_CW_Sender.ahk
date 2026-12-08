@@ -1,5 +1,9 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+if !A_IsAdmin
+    Run('*RunAs "' A_ScriptFullPath '"')
 
 ; ==============================================================================
 ; ENVÍO CONTINUO Y REPETIBLE DE TEXTO LARGO A N1MM (CTRL+K)
