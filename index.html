@@ -1092,6 +1092,20 @@
           ctx.fillText(indicativo, x, y);
           ctx.restore();
 
+          // --- TEXTO DE EMISIÓN EDITABLE + AÑO AUTOMÁTICO (CALIBRADO A PLANTILLA) ---
+          const matchAnio = (fechaConcurso.es || "").match(/\b(20\d{2})\b/);
+          const anioAuto = matchAnio ? matchAnio[1] : new Date().getFullYear();
+          const textoPieDiploma = "Fecha de Emisión: " + anioAuto + "  ·  Estaciones Otorgantes Oficiales";
+
+          ctx.save();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "500 33px 'Segoe UI', Arial, sans-serif";
+          ctx.letterSpacing = "1px";
+          ctx.fillStyle = "#5c6672";
+          ctx.fillText(textoPieDiploma, canvas.width / 2, canvas.height * 0.888);
+          ctx.restore();
+
           const imgFinal = canvas.toDataURL("image/jpeg", 0.95);
           const esPdf = document.getElementById("modoPdf") && document.getElementById("modoPdf").checked;
 
