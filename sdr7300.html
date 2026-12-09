@@ -204,25 +204,24 @@
 </head>
 <!-- ===================================================================== -->
 <!-- TERCERA PARTE: ESTRUCTURA HTML, LISTA DE SERVIDORES SDR Y BOTONES     -->
-<!-- (Aquí puedes añadir o cambiar las URLs de tus receptores SDR online)  -->
 <!-- ===================================================================== -->
 <body>
 
   <div class="sdr-toolbar">
-       <select id="sdrSelector">
-      <option value="julussdalen">🇳🇴 Julussdalen1 (KiwiSDR · 0–30 MHz)</option>
-      <option value="ea5jgn">🇪🇸 EA5JGN Hondón, Alicante (KiwiSDR · HF)</option>
-      <option value="ea5rq">🇪🇸 EA5RQ Llíria, Valencia (KiwiSDR · HF)</option>
-      <option value="ea4fvq">🇪🇸 EA4FVQ Tres Cantos, Madrid (OpenWebRX)</option>
-      <option value="ea3rke">🇪🇸 EA3RKE Barcelona (OpenWebRX · 144/432 MHz)</option>
+    <select id="sdrSelector" onchange="cargarPresetGuardado()">
+      <option value="slot1">📡 Slot 1 · KiwiSDR HF (Pega URL)</option>
+      <option value="slot2">📡 Slot 2 · España HF (Pega URL)</option>
+      <option value="slot3">📡 Slot 3 · OpenWebRX+ Multibanda</option>
     </select>
-
+    <input type="text" id="sdrCustomUrl" placeholder="Pega aquí la URL de un SDR activo (ej. https://...)" style="background:#0a0d12;color:#00d2ff;border:1px solid #2a3444;padding:6px 10px;border-radius:5px;flex:2;min-width:240px;user-select:text;" onkeydown="if(event.key==='Enter') guardarSdrSlot()">
+    <button class="btn-open-sdr" onclick="guardarSdrSlot()">💾 Guardar</button>
     <button class="btn-open-sdr" onclick="toggleEmbedSDR()">📺 Incrustar SDR aquí</button>
     <button class="btn-open-sdr" onclick="openExternalSDR()">↗ Abrir SDR directo</button>
+    <a href="http://kiwisdr.com" target="_blank" class="btn-open-sdr" style="text-decoration:none;background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</a>
   </div>
 
   <div class="radio-wrapper">
-               <!-- Botón POWER centrado al milímetro -->
+    <!-- Botón POWER centrado al milímetro -->
     <button class="active-ctrl btn-power is-on" id="btnPower" onclick="togglePower()" title="Encender/Apagar" style="top: 11.8%; left: 4.4%; width: 6.1%; height: 6.2%; border-radius: 5px;">POWER</button>
 
     <!-- Botones activos P.AMP/ATT, NB, NR -->
@@ -315,9 +314,9 @@
   <div class="sdr-frame-container" id="sdrFrameBox">
     <iframe id="sdrIframe" src=""></iframe>
   </div>
+
 <!-- ===================================================================== -->
 <!-- CUARTA PARTE: LÓGICA JAVASCRIPT (ILUMINACIÓN DE INDICADORES Y SDR)    -->
-<!-- (Controla la iluminación en azul neón en pantalla y la sintonía)      -->
 <!-- ===================================================================== -->
 <script>
   let freqHz = 7073000;
@@ -335,6 +334,12 @@
   let vfoAngle = 0;
   let isPowered = true;
   let syncTimer = null;
+
+  let sdrSlots = JSON.parse(localStorage.getItem('ic7300_slots') || 'null') || {
+    slot1: '',
+    slot2: '',
+    slot3: ''
+  };
 
   function formatFreq(hz) {
     let khz = (hz / 1000).toFixed(2);
@@ -354,10 +359,13 @@
 
     const box = document.getElementById('sdrFrameBox');
     if (syncSdr && box && box.style.display === 'block') {
-      clearTimeout(syncTimer);
-      syncTimer = setTimeout(() => {
-        document.getElementById('sdrIframe').src = getSdrUrl();
-      }, 450);
+      const url = getSdrUrl();
+      if (url) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          document.getElementById('sdrIframe').src = url;
+        }, 450);
+      }
     }
   }
 
@@ -441,24 +449,46 @@
     }
   }
 
-  function getSdrUrl() {
+  function cargarPresetGuardado() {
     const id = document.getElementById('sdrSelector').value;
-    const khz = (freqHz / 1000).toFixed(2);
-    const mode = modes[modeIdx].toLowerCase();
-
-    const servidores = {
-      julussdalen: 'https://' + 'julussdalen1' + '.proxy.' + 'kiwisdr' + '.com:8073/',
-      ea5jgn:      'https://' + 'ea5jgn' + '.proxy.' + 'kiwisdr' + '.com:8073/',
-      ea5rq:       'https://' + 'ea5rq' + '.proxy.' + 'kiwisdr' + '.com:8073/',
-      ea4fvq:      'https://' + 'ea4fvq' + '.' + 'ddns' + '.net:8073/',
-      ea3rke:      'https://' + 'ea3rke' + '.' + 'ddns' + '.net:8073/'
-    };
-
-    const baseUrl = servidores[id];
-    return baseUrl.includes('kiwisdr') ? `${baseUrl}?f=${khz}${mode}` : baseUrl;
+    document.getElementById('sdrCustomUrl').value = sdrSlots[id] || '';
+    const box = document.getElementById('sdrFrameBox');
+    if (box && box.style.display === 'block' && sdrSlots[id]) {
+      document.getElementById('sdrIframe').src = getSdrUrl();
+    }
   }
 
-  function openExternalSDR() { window.open(getSdrUrl(), '_blank'); }
+  function guardarSdrSlot() {
+    const id = document.getElementById('sdrSelector').value;
+    let url = document.getElementById('sdrCustomUrl').value.trim().replace(/\/+$/, '');
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    sdrSlots[id] = url;
+    localStorage.setItem('ic7300_slots', JSON.stringify(sdrSlots));
+    document.getElementById('sdrCustomUrl').value = url;
+
+    const box = document.getElementById('sdrFrameBox');
+    if (box && box.style.display === 'block') {
+      document.getElementById('sdrIframe').src = getSdrUrl();
+    }
+  }
+
+  function getSdrUrl() {
+    const id = document.getElementById('sdrSelector').value;
+    let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
+    if (!baseUrl) return '';
+    if (!/^https?:\/\//i.test(baseUrl)) baseUrl = 'https://' + baseUrl;
+
+    const khz = (freqHz / 1000).toFixed(2);
+    const mode = modes[modeIdx].toLowerCase();
+    return /kiwisdr|:8073|:8075|888/i.test(baseUrl) ? `${baseUrl}/?f=${khz}${mode}` : `${baseUrl}/#freq=${freqHz},mod=${mode}`;
+  }
+
+  function openExternalSDR() {
+    const url = getSdrUrl();
+    if (!url) { alert('Pega primero la URL de un receptor SDR desde el botón 🌍 Mapa KiwiSDR.'); return; }
+    window.open(url, '_blank');
+  }
 
   function toggleEmbedSDR() {
     const box = document.getElementById('sdrFrameBox');
@@ -467,18 +497,14 @@
       box.style.display = 'none';
       iframe.src = '';
     } else {
-      iframe.src = getSdrUrl();
+      const url = getSdrUrl();
+      if (!url) { alert('Pega primero la URL de un receptor SDR desde el botón 🌍 Mapa KiwiSDR.'); return; }
+      iframe.src = url;
       box.style.display = 'block';
     }
   }
 
-  document.getElementById('sdrSelector').addEventListener('change', () => {
-    const box = document.getElementById('sdrFrameBox');
-    if (box && box.style.display === 'block') {
-      document.getElementById('sdrIframe').src = getSdrUrl();
-    }
-  });
-
+  cargarPresetGuardado();
   updateDisplay(false);
 </script>
 </body>
