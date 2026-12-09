@@ -251,7 +251,7 @@
     <div class="nav-tabs">
       <button id="tabRegistros" class="tab-btn active" onclick="mostrarVista('registros')">🔍 Registros y Diplomas</button>
       <button id="tabBases"     class="tab-btn"        onclick="mostrarVista('bases')">📜 Bases del Concurso</button>
-      <a id="btnTabSdr" href="./sdr7300.html" target="_blank" class="tab-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; border-color:rgba(0,210,255,0.45); color:#7ee8fa;">📻 Receptor SDR ↗</a>
+      <a id="btnTabSdr" href="./sdr7300.html" target="_blank" class="tab-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; border-color:rgba(0,210,255,0.45); color:#7ee8fa;">📻 Rx SDR ↗</a>
 
     </div>
   </nav>
