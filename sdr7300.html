@@ -525,7 +525,7 @@
     window.open(url, '_blank');
   }
 
-  function toggleEmbedSDR() {
+    function toggleEmbedSDR() {
     const box = document.getElementById('sdrFrameBox');
     const iframe = document.getElementById('sdrIframe');
     if (box.style.display === 'block') {
@@ -533,9 +533,8 @@
       iframe.src = '';
     } else {
       const url = getSdrUrl();
-      if (!url) { alert('Pega primero la URL de un receptor SDR desde el botón 🌍 Mapa KiwiSDR.'); return; }
-      if (window.location.protocol === 'https:' && url.startsWith('http://')) {
-        alert('Este receptor usa HTTP sin cifrar y el navegador bloquea incrustarlo dentro de GitHub Pages (HTTPS).\n\nPulsa "↗ Abrir SDR directo" para escucharlo en otra pestaña, o pega un receptor que empiece por https://');
+      if (!url) {
+        alert('Pega primero la URL de un receptor SDR desde el botón 🌍 Mapa KiwiSDR.');
         return;
       }
       iframe.src = url;
