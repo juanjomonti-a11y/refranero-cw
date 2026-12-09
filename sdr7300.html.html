@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICOM IC-7300MK2+ · Frontal Real SDR</title>
+<style>
+  :root {
+    --neon-blue: #00d2ff;
+    --neon-glow: 0 0 10px rgba(0, 210, 255, 0.85), inset 0 0 6px rgba(0, 210, 255, 0.5);
+    --bg-dark: #0a0d12;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 15px;
+    background-color: var(--bg-dark);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sdr-toolbar {
+    width: 100%;
+    max-width: 1200px;
+    background: #141922;
+    border: 1px solid #2a3444;
+    border-radius: 8px;
+    padding: 10px 15px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sdr-toolbar select {
+    background: #0a0d12;
+    color: var(--neon-blue);
+    border: 1px solid var(--neon-blue);
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-weight: bold;
+    flex: 1;
+    min-width: 260px;
+    cursor: pointer;
+  }
+
+  .btn-open-sdr {
+    background: var(--neon-blue);
+    color: #000;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .btn-open-sdr:hover {
+    background: #7ae8ff;
+    box-shadow: var(--neon-glow);
+  }
+
+  /* Contenedor principal calibrado a la imagen con pantalla ampliada */
+  .radio-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    aspect-ratio: 1600 / 710;
+    background-image: url('chasis_7300.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+  /* Estilo de controles activos con borde azul */
+  .active-ctrl {
+    position: absolute;
+    border: 2px solid var(--neon-blue);
+    box-shadow: var(--neon-glow);
+    background: rgba(0, 18, 32, 0.55);
+    color: #e6f9ff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(9px, 0.95vw, 13px);
+    font-weight: bold;
+    text-shadow: 0 0 4px #000;
+    padding: 0;
+  }
+
+  .active-ctrl:hover { background: rgba(0, 210, 255, 0.28); }
+  .active-ctrl.is-on {
+    background: rgba(0, 210, 255, 0.5);
+    color: #fff;
+    box-shadow: 0 0 14px #00d2ff, inset 0 0 8px #ffffff;
+  }
+  /* ===================================================================== */
+  /* SEGUNDA PARTE: COORDENADAS CALIBRADAS AL MILÍMETRO                    */
+  /* ===================================================================== */
+  .btn-power   { top: 11.8%; left: 4.4%;  width: 6.1%; height: 6.2%; border-radius: 5px; }
+
+
+  /* Botones izquierda bajo TWIN PBT */
+  .btn-pamp    { top: 36.2%; left: 13.0%; width: 5.0%; height: 5.0%; border-radius: 4px; font-size: clamp(8px, 0.8vw, 11px); }
+  .btn-nb      { top: 43.3%; left: 13.0%; width: 5.0%; height: 5.0%; border-radius: 4px; }
+  .btn-nr      { top: 43.3%; left: 18.6%; width: 5.0%; height: 5.0%; border-radius: 4px; }
+
+  /* 5 Botones inferiores bajo la pantalla */
+  .btn-f1      { top: 78.2%; left: 26.8%; width: 7.5%; height: 7.0%; border-radius: 5px; }
+  .btn-f2      { top: 78.2%; left: 35.3%; width: 7.5%; height: 7.0%; border-radius: 5px; }
+  .btn-f3      { top: 78.2%; left: 43.8%; width: 7.5%; height: 7.0%; border-radius: 5px; }
+  .btn-f4      { top: 78.2%; left: 52.3%; width: 7.5%; height: 7.0%; border-radius: 5px; }
+  .btn-f5      { top: 78.2%; left: 60.8%; width: 7.5%; height: 7.0%; border-radius: 5px; }
+
+  /* Botones derecha superior (RIT, A/B, V/M ajustados) */
+  .btn-rit     { top: 10.6%; left: 78.2%; width: 5.8%; height: 5.6%; border-radius: 4px; }
+  .btn-ab      { top: 18.1%; left: 83.6%; width: 5.8%; height: 5.6%; border-radius: 4px; }
+  .btn-vm      { top: 18.1%; left: 90.2%; width: 5.8%; height: 5.6%; border-radius: 4px; }
+
+  /* Diales giratorios clavados al milímetro */
+  .knob-pbt    { top: 14.1%; left: 14.1%; width: 8.0%; aspect-ratio: 1/1; border-radius: 50%; }
+  .knob-af     { top: 54.6%; left: 14.1%; width: 8.0%; aspect-ratio: 1/1; border-radius: 50%; }
+  .knob-multi  { top: 14.8%; left: 70.0%; width: 5.2%; aspect-ratio: 1/1; border-radius: 50%; font-size: clamp(8px, 0.8vw, 11px); }
+  .knob-vfo    {
+    top: 38.7%; left: 75.3%; width: 19.3%; aspect-ratio: 1/1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,210,255,0.12) 0%, rgba(0,20,35,0.45) 100%);
+  }
+
+  .vfo-dimple  {
+    position: absolute; width: 17%; height: 17%; border-radius: 50%;
+    border: 1px solid var(--neon-blue); top: 14%; left: 41.5%;
+    background: rgba(0, 210, 255, 0.3);
+  }
+
+  /* Pantalla TFT LCD Central Ampliada */
+  .lcd-screen {
+    position: absolute;
+    top: 15.8%;
+    left: 26.7%;
+    width: 41.8%;
+    height: 59.5%;
+    background: #030810;
+    border: 2px solid var(--neon-blue);
+    box-shadow: inset 0 0 22px rgba(0, 210, 255, 0.35);
+    border-radius: 4px;
+    padding: 2% 2.5%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .lcd-screen.powered-off { filter: brightness(0.06); pointer-events: none; }
+  .lcd-top-bar, .lcd-freq-row { display: flex; justify-content: space-between; align-items: center; }
+  .lcd-top-bar { font-size: clamp(9px, 1vw, 13px); }
+
+  .badge {
+    background: #0b2948;
+    border: 1px solid #1d5b96;
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: #6c8eb5;
+    font-weight: bold;
+    transition: all 0.15s;
+  }
+
+  .badge.active-tag {
+    background: var(--neon-blue);
+    border-color: #ffffff;
+    color: #000;
+    box-shadow: 0 0 10px var(--neon-blue);
+  }
+
+  .s-meter { font-size: clamp(8px, 0.85vw, 11px); color: #7ee8fa; }
+  .s-bar { height: 7px; width: 120px; background: #132238; border-radius: 2px; overflow: hidden; margin-top: 3px; }
+  .s-bar-fill { height: 100%; width: 65%; background: linear-gradient(90deg, #00d2ff 0%, #00ff88 75%, #ff3b3b 100%); transition: width 0.2s; }
+  .freq-display { font-family: 'Courier New', monospace; font-size: clamp(20px, 3vw, 40px); font-weight: bold; color: #fff; letter-spacing: 1px; text-shadow: 0 0 10px rgba(0, 210, 255, 0.8); }
+
+  .waterfall-box { position: relative; width: 100%; height: 46%; background: linear-gradient(180deg, #061529 0%, #0a2a52 40%, #004e92 75%, #00d2ff 100%); border-top: 1px solid #1e4d7b; border-bottom: 1px solid #1e4d7b; overflow: hidden; }
+  .spectrum-line { position: absolute; bottom: 52%; width: 100%; height: 45%; background: repeating-linear-gradient(90deg, transparent 0px, transparent 4px, rgba(0, 210, 255, 0.65) 5px, transparent 6px); clip-path: polygon(0% 100%, 10% 70%, 22% 85%, 35% 40%, 48% 80%, 50% 15%, 52% 80%, 68% 60%, 82% 88%, 94% 55%, 100% 100%); }
+  .center-cursor { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255, 60, 60, 0.9); }
+
+  .band-overlay { position: absolute; inset: 0; background: rgba(4, 12, 24, 0.96); z-index: 10; display: none; flex-direction: column; justify-content: space-between; padding: 3%; }
+  .band-overlay.open { display: flex; }
+  .band-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .band-btn { background: #0d2137; border: 1px solid var(--neon-blue); color: #fff; padding: 6px 2px; border-radius: 4px; font-size: clamp(9px, 0.95vw, 13px); cursor: pointer; font-weight: bold; }
+  .band-btn:hover { background: var(--neon-blue); color: #000; }
+
+  .sdr-frame-container { width: 100%; max-width: 1200px; margin-top: 15px; border: 1px solid var(--neon-blue); border-radius: 8px; overflow: hidden; display: none; }
+  .sdr-frame-container iframe { width: 100%; height: 480px; border: none; }
+</style>
+</head>
+<!-- ===================================================================== -->
+<!-- TERCERA PARTE: ESTRUCTURA HTML, LISTA DE SERVIDORES SDR Y BOTONES     -->
+<!-- (Aquí puedes añadir o cambiar las URLs de tus receptores SDR online)  -->
+<!-- ===================================================================== -->
+<body>
+
+  <div class="sdr-toolbar">
+       <select id="sdrSelector">
+      <option value="julussdalen">🇳🇴 Julussdalen1 (KiwiSDR · 0–30 MHz)</option>
+      <option value="ea5jgn">🇪🇸 EA5JGN Hondón, Alicante (KiwiSDR · HF)</option>
+      <option value="ea5rq">🇪🇸 EA5RQ Llíria, Valencia (KiwiSDR · HF)</option>
+      <option value="ea4fvq">🇪🇸 EA4FVQ Tres Cantos, Madrid (OpenWebRX)</option>
+      <option value="ea3rke">🇪🇸 EA3RKE Barcelona (OpenWebRX · 144/432 MHz)</option>
+    </select>
+
+    <button class="btn-open-sdr" onclick="toggleEmbedSDR()">📺 Incrustar SDR aquí</button>
+    <button class="btn-open-sdr" onclick="openExternalSDR()">↗ Abrir SDR directo</button>
+  </div>
+
+  <div class="radio-wrapper">
+               <!-- Botón POWER centrado al milímetro -->
+    <button class="active-ctrl btn-power is-on" id="btnPower" onclick="togglePower()" title="Encender/Apagar" style="top: 11.8%; left: 4.4%; width: 6.1%; height: 6.2%; border-radius: 5px;">POWER</button>
+
+    <!-- Botones activos P.AMP/ATT, NB, NR -->
+    <button class="active-ctrl btn-pamp" id="btnPamp" onclick="cyclePreamp(this)" title="Clic: OFF -> P.AMP1 -> ATT">P.AMP</button>
+    <button class="active-ctrl btn-nb" id="btnNb" onclick="toggleIndicator('tagNb', this)" title="Noise Blanker">NB</button>
+    <button class="active-ctrl btn-nr" id="btnNr" onclick="toggleIndicator('tagNr', this)" title="Noise Reduction">NR</button>
+
+    <!-- Diales activos -->
+    <div class="active-ctrl knob-pbt" id="knobPbt" onwheel="cycleFilter()" onclick="cycleFilter()" title="Rueda o clic: Filtro"><span id="pbtLabel">500Hz</span></div>
+    <div class="active-ctrl knob-af" id="knobAf" onwheel="adjustGain(event)" title="Rueda ratón: Volumen AF"><span id="afLabel">AF 85%</span></div>
+    <div class="active-ctrl knob-multi" id="knobMulti" onclick="cycleStep()" title="Clic: Cambiar STEP">STEP</div>
+
+    <!-- 5 Botones inferiores bajo pantalla -->
+    <button class="active-ctrl btn-f1" onclick="toggleBandMenu()">BAND</button>
+    <button class="active-ctrl btn-f2" onclick="cycleMode()">MODE</button>
+    <button class="active-ctrl btn-f3" onclick="cycleFilter()">FIL</button>
+    <button class="active-ctrl btn-f4" onclick="cycleStep()">STEP</button>
+    <button class="active-ctrl btn-f5" onclick="promptFreq()">FREQ</button>
+
+    <!-- Botones derecha -->
+    <button class="active-ctrl btn-rit" id="btnRit" onclick="toggleIndicator('tagRit', this)">RIT</button>
+    <button class="active-ctrl btn-ab" onclick="swapVfo()">A/B</button>
+    <button class="active-ctrl btn-vm" onclick="promptFreq()">V/M</button>
+
+    <!-- Dial VFO Principal -->
+    <div class="active-ctrl knob-vfo" id="knobVfo" onwheel="tuneVfo(event)" title="Rueda ratón: Sintonizar VFO">
+      <div class="vfo-dimple"></div>
+      <span style="font-size:10px;opacity:0.8;">MAIN VFO</span>
+    </div>
+
+    <!-- Pantalla TFT LCD -->
+    <div class="lcd-screen" id="lcdScreen">
+      <div class="lcd-top-bar">
+        <div>
+          <span class="badge active-tag" id="modeTag">LSB</span>
+          <span class="badge active-tag" id="filTag">FIL3 · 500Hz</span>
+        </div>
+        <div style="color:#7ee8fa;font-weight:bold;">
+          <span id="vfoTag">VFO A</span> · <span id="stepTag">STEP 100Hz</span>
+        </div>
+      </div>
+
+      <div class="lcd-freq-row">
+        <div class="s-meter">
+          S 1 3 5 7 9 +20 +40 +60
+          <div class="s-bar"><div class="s-bar-fill" id="sBarFill"></div></div>
+        </div>
+        <div class="freq-display" id="freqDisplay">7.073.00</div>
+      </div>
+
+      <div class="waterfall-box">
+        <div class="spectrum-line"></div>
+        <div class="center-cursor"></div>
+      </div>
+
+      <!-- Indicadores iluminables en pantalla -->
+      <div class="lcd-top-bar" style="font-size:clamp(9px, 0.9vw, 12px);">
+        <div style="display:flex; gap:5px;">
+          <span class="badge" id="tagPreamp">PRE OFF</span>
+          <span class="badge" id="tagNb">NB</span>
+          <span class="badge" id="tagNr">NR</span>
+        </div>
+        <span class="badge" id="tagRit">RIT 0Hz</span>
+      </div>
+
+      <!-- Menú Band Stacking Register -->
+      <div class="band-overlay" id="bandOverlay">
+        <div class="lcd-top-bar">
+          <strong style="color:var(--neon-blue);">BAND STACKING REGISTER (160M – 1296 MHz)</strong>
+          <button class="band-btn" style="padding:2px 8px;" onclick="toggleBandMenu()">CERRAR</button>
+        </div>
+        <div class="band-grid">
+          <button class="band-btn" onclick="setBand(1840000,'LSB')">1.8 (160M)</button>
+          <button class="band-btn" onclick="setBand(3700000,'LSB')">3.5 (80M)</button>
+          <button class="band-btn" onclick="setBand(7073000,'LSB')">7 (40M)</button>
+          <button class="band-btn" onclick="setBand(10136000,'USB')">10 (30M)</button>
+          <button class="band-btn" onclick="setBand(14200000,'USB')">14 (20M)</button>
+          <button class="band-btn" onclick="setBand(18100000,'USB')">18 (17M)</button>
+          <button class="band-btn" onclick="setBand(21250000,'USB')">21 (15M)</button>
+          <button class="band-btn" onclick="setBand(28450000,'USB')">28 (10M)</button>
+          <button class="band-btn" onclick="setBand(50150000,'USB')">50 MHz</button>
+          <button class="band-btn" onclick="setBand(144300000,'USB')">144 MHz</button>
+          <button class="band-btn" onclick="setBand(432200000,'USB')">432 MHz</button>
+          <button class="band-btn" onclick="setBand(1296200000,'USB')">1296 MHz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sdr-frame-container" id="sdrFrameBox">
+    <iframe id="sdrIframe" src=""></iframe>
+  </div>
+<!-- ===================================================================== -->
+<!-- CUARTA PARTE: LÓGICA JAVASCRIPT (ILUMINACIÓN DE INDICADORES Y SDR)    -->
+<!-- (Controla la iluminación en azul neón en pantalla y la sintonía)      -->
+<!-- ===================================================================== -->
+<script>
+  let freqHz = 7073000;
+  let vfoBHz = 14200000;
+  let activeVfo = 'A';
+  const modes = ['LSB', 'USB', 'CW', 'AM', 'FM'];
+  let modeIdx = 0;
+  const steps = new Array(10, 100, 1000, 5000);
+  let stepIdx = 1;
+  const filters = ['FIL1 · 2.4k', 'FIL2 · 1.8k', 'FIL3 · 500Hz'];
+  const pbtShort = ['2.4k', '1.8k', '500Hz'];
+  let filIdx = 2;
+  let preampState = 0;
+  let afGain = 85;
+  let vfoAngle = 0;
+  let isPowered = true;
+  let syncTimer = null;
+
+  function formatFreq(hz) {
+    let khz = (hz / 1000).toFixed(2);
+    let parts = khz.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return parts.join('.');
+  }
+
+  function updateDisplay(syncSdr = true) {
+    document.getElementById('freqDisplay').textContent = formatFreq(freqHz);
+    document.getElementById('modeTag').textContent = modes[modeIdx];
+    document.getElementById('stepTag').textContent = 'STEP ' + steps[stepIdx] + 'Hz';
+    document.getElementById('filTag').textContent = filters[filIdx];
+    document.getElementById('pbtLabel').textContent = pbtShort[filIdx];
+    document.getElementById('vfoTag').textContent = 'VFO ' + activeVfo;
+    document.getElementById('sBarFill').style.width = (45 + Math.floor(Math.random() * 35)) + '%';
+
+    const box = document.getElementById('sdrFrameBox');
+    if (syncSdr && box && box.style.display === 'block') {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        document.getElementById('sdrIframe').src = getSdrUrl();
+      }, 450);
+    }
+  }
+
+  function tuneVfo(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    const dir = e.deltaY < 0 ? 1 : -1;
+    freqHz = Math.max(100000, freqHz + dir * steps[stepIdx]);
+    vfoAngle = (vfoAngle + dir * 15) % 360;
+    document.getElementById('knobVfo').style.transform = `rotate(${vfoAngle}deg)`;
+    updateDisplay(true);
+  }
+
+  function adjustGain(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    afGain = Math.min(100, Math.max(0, afGain + (e.deltaY < 0 ? 5 : -5)));
+    document.getElementById('afLabel').textContent = `AF ${afGain}%`;
+  }
+
+  function cycleMode() { if (isPowered) { modeIdx = (modeIdx + 1) % modes.length; updateDisplay(true); } }
+  function cycleStep() { if (isPowered) { stepIdx = (stepIdx + 1) % steps.length; updateDisplay(false); } }
+  function cycleFilter() { if (isPowered) { filIdx = (filIdx + 1) % filters.length; updateDisplay(true); } }
+
+  function toggleBandMenu() { if (isPowered) document.getElementById('bandOverlay').classList.toggle('open'); }
+  function setBand(newHz, newMode) {
+    freqHz = newHz;
+    modeIdx = modes.indexOf(newMode);
+    document.getElementById('bandOverlay').classList.remove('open');
+    updateDisplay(true);
+  }
+
+  function swapVfo() {
+    if (!isPowered) return;
+    [freqHz, vfoBHz] = [vfoBHz, freqHz];
+    activeVfo = activeVfo === 'A' ? 'B' : 'A';
+    updateDisplay(true);
+  }
+
+  function promptFreq() {
+    if (!isPowered) return;
+    let input = prompt("Introduce frecuencia en kHz (ej. 7073 o 14200):", (freqHz / 1000));
+    if (input && !isNaN(input)) { freqHz = Math.round(parseFloat(input) * 1000); updateDisplay(true); }
+  }
+
+  function cyclePreamp(btn) {
+    if (!isPowered) return;
+    preampState = (preampState + 1) % 3;
+    const tag = document.getElementById('tagPreamp');
+    if (preampState === 0) {
+      btn.classList.remove('is-on');
+      btn.textContent = 'P.AMP';
+      tag.textContent = 'PRE OFF';
+      tag.classList.remove('active-tag');
+    } else if (preampState === 1) {
+      btn.classList.add('is-on');
+      btn.textContent = 'P.AMP1';
+      tag.textContent = 'P.AMP1';
+      tag.classList.add('active-tag');
+    } else {
+      btn.classList.add('is-on');
+      btn.textContent = 'ATT';
+      tag.textContent = 'ATT ON';
+      tag.classList.add('active-tag');
+    }
+  }
+
+  function toggleIndicator(tagId, btn) {
+    if (!isPowered) return;
+    btn.classList.toggle('is-on');
+    document.getElementById(tagId).classList.toggle('active-tag', btn.classList.contains('is-on'));
+  }
+
+  function togglePower() {
+    isPowered = !isPowered;
+    document.getElementById('btnPower').classList.toggle('is-on', isPowered);
+    document.getElementById('lcdScreen').classList.toggle('powered-off', !isPowered);
+    if (!isPowered) {
+      document.getElementById('sdrFrameBox').style.display = 'none';
+      document.getElementById('sdrIframe').src = '';
+    }
+  }
+
+  function getSdrUrl() {
+    const id = document.getElementById('sdrSelector').value;
+    const khz = (freqHz / 1000).toFixed(2);
+    const mode = modes[modeIdx].toLowerCase();
+
+    const servidores = {
+      julussdalen: 'https://' + 'julussdalen1' + '.proxy.' + 'kiwisdr' + '.com:8073/',
+      ea5jgn:      'https://' + 'ea5jgn' + '.proxy.' + 'kiwisdr' + '.com:8073/',
+      ea5rq:       'https://' + 'ea5rq' + '.proxy.' + 'kiwisdr' + '.com:8073/',
+      ea4fvq:      'https://' + 'ea4fvq' + '.' + 'ddns' + '.net:8073/',
+      ea3rke:      'https://' + 'ea3rke' + '.' + 'ddns' + '.net:8073/'
+    };
+
+    const baseUrl = servidores[id];
+    return baseUrl.includes('kiwisdr') ? `${baseUrl}?f=${khz}${mode}` : baseUrl;
+  }
+
+  function openExternalSDR() { window.open(getSdrUrl(), '_blank'); }
+
+  function toggleEmbedSDR() {
+    const box = document.getElementById('sdrFrameBox');
+    const iframe = document.getElementById('sdrIframe');
+    if (box.style.display === 'block') {
+      box.style.display = 'none';
+      iframe.src = '';
+    } else {
+      iframe.src = getSdrUrl();
+      box.style.display = 'block';
+    }
+  }
+
+  document.getElementById('sdrSelector').addEventListener('change', () => {
+    const box = document.getElementById('sdrFrameBox');
+    if (box && box.style.display === 'block') {
+      document.getElementById('sdrIframe').src = getSdrUrl();
+    }
+  });
+
+  updateDisplay(false);
+</script>
+</body>
+</html>
