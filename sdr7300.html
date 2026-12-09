@@ -105,11 +105,10 @@
     color: #fff;
     box-shadow: 0 0 14px #00d2ff, inset 0 0 8px #ffffff;
   }
-  /* ===================================================================== */
-  /* SEGUNDA PARTE: COORDENADAS CALIBRADAS AL MILÍMETRO                    */
+   /* ===================================================================== */
+  /* SEGUNDA PARTE: COORDENADAS CALIBRADAS + ESPECTRO Y CASCADA            */
   /* ===================================================================== */
   .btn-power   { top: 11.8%; left: 4.4%;  width: 6.1%; height: 6.2%; border-radius: 5px; }
-
 
   /* Botones izquierda bajo TWIN PBT */
   .btn-pamp    { top: 36.2%; left: 13.0%; width: 5.0%; height: 5.0%; border-radius: 4px; font-size: clamp(8px, 0.8vw, 11px); }
@@ -123,12 +122,11 @@
   .btn-f4      { top: 78.2%; left: 52.3%; width: 7.5%; height: 7.0%; border-radius: 5px; }
   .btn-f5      { top: 78.2%; left: 60.8%; width: 7.5%; height: 7.0%; border-radius: 5px; }
 
-  /* Botones derecha superior (RIT, A/B, V/M ajustados) */
+  /* Botones derecha superior (RIT, A/B, V/M y A=B) */
   .btn-rit     { top: 10.6%; left: 78.2%; width: 5.8%; height: 5.6%; border-radius: 4px; }
   .btn-ab      { top: 18.1%; left: 83.6%; width: 5.8%; height: 5.6%; border-radius: 4px; }
   .btn-vm      { top: 18.1%; left: 90.2%; width: 5.8%; height: 5.6%; border-radius: 4px; }
   .btn-sync    { top: 33.2%; left: 70.0%; width: 4.8%; aspect-ratio: 1/1; border-radius: 50%; font-size: clamp(8px, 0.75vw, 10px); }
-
 
   /* Diales giratorios clavados al milímetro */
   .knob-pbt    { top: 14.1%; left: 14.1%; width: 8.0%; aspect-ratio: 1/1; border-radius: 50%; }
@@ -150,13 +148,13 @@
   .lcd-screen {
     position: absolute;
     top: 15.8%;
-    left: 26.7%;
-    width: 41.8%;
-    height: 59.5%;
+    left: 25.2%;
+    width: 43.5%;
+    height: 57.0%;
+    border-radius: 6px 6px 18px 18px;
     background: #030810;
     border: 2px solid var(--neon-blue);
     box-shadow: inset 0 0 22px rgba(0, 210, 255, 0.35);
-    border-radius: 4px;
     padding: 2% 2.5%;
     display: flex;
     flex-direction: column;
@@ -187,12 +185,33 @@
 
   .s-meter { font-size: clamp(8px, 0.85vw, 11px); color: #7ee8fa; }
   .s-bar { height: 7px; width: 120px; background: #132238; border-radius: 2px; overflow: hidden; margin-top: 3px; }
-  .s-bar-fill { height: 100%; width: 65%; background: linear-gradient(90deg, #00d2ff 0%, #00ff88 75%, #ff3b3b 100%); transition: width 0.2s; }
+  .s-bar-fill { height: 100%; width: 65%; background: linear-gradient(90deg, #00d2ff 0%, #00ff88 75%, #ff3b3b 100%); transition: width 0.08s linear; }
   .freq-display { font-family: 'Courier New', monospace; font-size: clamp(20px, 3vw, 40px); font-weight: bold; color: #fff; letter-spacing: 1px; text-shadow: 0 0 10px rgba(0, 210, 255, 0.8); }
 
-  .waterfall-box { position: relative; width: 100%; height: 46%; background: linear-gradient(180deg, #061529 0%, #0a2a52 40%, #004e92 75%, #00d2ff 100%); border-top: 1px solid #1e4d7b; border-bottom: 1px solid #1e4d7b; overflow: hidden; }
-  .spectrum-line { position: absolute; bottom: 52%; width: 100%; height: 45%; background: repeating-linear-gradient(90deg, transparent 0px, transparent 4px, rgba(0, 210, 255, 0.65) 5px, transparent 6px); clip-path: polygon(0% 100%, 10% 70%, 22% 85%, 35% 40%, 48% 80%, 50% 15%, 52% 80%, 68% 60%, 82% 88%, 94% 55%, 100% 100%); }
-  .center-cursor { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255, 60, 60, 0.9); }
+  /* Contenedor Espectro + Cascada en Tiempo Real */
+  .waterfall-box {
+    position: relative;
+    width: 100%;
+    height: 48%;
+    background: #030a16;
+    border-top: 1px solid #1e4d7b;
+    border-bottom: 1px solid #1e4d7b;
+    overflow: hidden;
+  }
+  #scopeCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .center-cursor {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(255, 60, 60, 0.85);
+    pointer-events: none;
+  }
 
   .band-overlay { position: absolute; inset: 0; background: rgba(4, 12, 24, 0.96); z-index: 10; display: none; flex-direction: column; justify-content: space-between; padding: 3%; }
   .band-overlay.open { display: flex; }
@@ -202,26 +221,94 @@
 
   .sdr-frame-container { width: 100%; max-width: 1200px; margin-top: 15px; border: 1px solid var(--neon-blue); border-radius: 8px; overflow: hidden; display: none; }
   .sdr-frame-container iframe { width: 100%; height: 480px; border: none; }
+
+  /* VENTANA MODAL MANUAL DE USUARIO */
+  .info-modal-backdrop {
+    position: fixed; inset: 0; background: rgba(3, 7, 14, 0.88); z-index: 1000;
+    display: none; justify-content: center; align-items: center; padding: 16px;
+  }
+  .info-modal-backdrop.open { display: flex; }
+  .info-modal-box {
+    background: #111622; border: 2px solid var(--neon-blue); border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 18px rgba(0,210,255,0.3);
+    max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto;
+    padding: 20px 24px; color: #e2e8f0; line-height: 1.55; user-select: text;
+  }
+  .info-modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #2a3444; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  .info-modal-header h3 { margin: 0; color: var(--neon-blue); font-size: 1.15rem; }
+  .info-modal-box h4 { color: #7ee8fa; margin: 14px 0 6px; font-size: 0.95rem; }
+  .info-modal-box ul { margin: 0 0 10px 18px; padding: 0; font-size: 0.88rem; color: #cbd5e1; }
+  .info-modal-box li { margin-bottom: 6px; }
+  .info-modal-box code { background: #0a0d12; color: #38bdf8; padding: 1px 5px; border-radius: 3px; }
 </style>
 </head>
+
 <!-- ===================================================================== -->
-<!-- TERCERA PARTE: ESTRUCTURA HTML, LISTA DE SERVIDORES SDR Y BOTONES     -->
+<!-- TERCERA PARTE (TRAMO A): BARRA SDR Y MANUAL DE USUARIO                -->
 <!-- ===================================================================== -->
 <body>
 
+  <div style="width:100%; max-width:1200px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <span style="font-size:0.85rem; font-weight:bold; color:#7ee8fa; letter-spacing:0.5px;">📻 ICOM IC-7300MK2+ · RECEPTOR VIRTUAL HF / VHF / UHF</span>
+    <button class="btn-open-sdr" onclick="toggleManualModal(true)" style="background:#f59e0b; color:#000; padding:5px 12px;">ℹ️ Manual de Usuario</button>
+  </div>
+
   <div class="sdr-toolbar">
     <select id="sdrSelector" onchange="cargarPresetGuardado()">
-      <option value="slot1">📡 Slot 1 · KiwiSDR HF (Pega URL)</option>
-      <option value="slot2">📡 Slot 2 · España HF (Pega URL)</option>
-      <option value="slot3">📡 Slot 3 · OpenWebRX+ Multibanda</option>
+      <option value="slot1">📡 Slot 1 · 770net.de (HTTPS · Listo)</option>
+      <option value="slot2">📡 Slot 2 · DB0NAS (HTTPS · Listo)</option>
+      <option value="slot3">📡 Slot 3 · Personalizado 1 (Pega URL)</option>
+      <option value="slot4">📡 Slot 4 · Personalizado 2 (Pega URL)</option>
+      <option value="slot5">📡 Slot 5 · Personalizado 3 (Pega URL)</option>
+      <option value="slot6">📡 Slot 6 · Personalizado 4 (Pega URL)</option>
     </select>
-    <input type="text" id="sdrCustomUrl" placeholder="Pega aquí la URL de un SDR activo (ej. https://...)" style="background:#0a0d12;color:#00d2ff;border:1px solid #2a3444;padding:6px 10px;border-radius:5px;flex:2;min-width:240px;user-select:text;" onkeydown="if(event.key==='Enter') guardarSdrSlot()">
+    <input type="text" id="sdrCustomUrl" placeholder="Pega aquí la URL de un SDR activo (ej. https://...)" style="background:#0a0d12;color:#00d2ff;border:1px solid #2a3444;padding:6px 10px;border-radius:5px;flex:2;min-width:220px;user-select:text;" onkeydown="if(event.key==='Enter') guardarSdrSlot()">
     <button class="btn-open-sdr" onclick="guardarSdrSlot()">💾 Guardar</button>
     <button class="btn-open-sdr" onclick="toggleEmbedSDR()">📺 Incrustar SDR aquí</button>
     <button class="btn-open-sdr" onclick="openExternalSDR()">↗ Abrir SDR directo</button>
-    <a href="http://kiwisdr.com/public/" target="_blank" class="btn-open-sdr" style="text-decoration:none;background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</a>
+    <button class="btn-open-sdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
   </div>
 
+  <!-- VENTANA MODAL MANUAL DE USUARIO -->
+  <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+    <div class="info-modal-box">
+      <div class="info-modal-header">
+        <h3>📖 Manual de Usuario · Receptor Virtual IC-7300MK2+</h3>
+        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar</button>
+      </div>
+
+      <h4>1. Uso rápido con los Slots preconfigurados (HTTPS)</h4>
+      <ul>
+        <li>Al entrar por primera vez, <strong>Slot 1</strong> y <strong>Slot 2</strong> ya tienen memorizados por defecto dos receptores KiwiSDR con cifrado <strong>HTTPS</strong> listos para usar.</li>
+        <li>Pulsa <strong>📺 Incrustar SDR aquí</strong> para abrir la cascada y el audio debajo del equipo, o <strong>↗ Abrir SDR directo</strong> para abrirlo en una pestaña independiente.</li>
+        <li><strong>Nota sobre memorias:</strong> Si pegas una URL nueva en el cuadro superior y pulsas <strong>💾 Guardar</strong>, esa dirección queda guardada únicamente en la memoria local de tu propio navegador.</li>
+      </ul>
+
+      <h4>2. Cómo habilitar receptores HTTP sin cifrar (España / Europa)</h4>
+      <ul>
+        <li>Como esta web está alojada en <strong>GitHub Pages (HTTPS)</strong>, los navegadores bloquean por defecto incrustar receptores que empiezan por <code>http://</code>.</li>
+        <li><strong>Opción A (Sin tocar ajustes):</strong> Pega la URL <code>http://</code> y pulsa <strong>↗ Abrir SDR directo</strong> (se abrirá en una pestaña nueva sin restricciones).</li>
+        <li><strong>Opción B (Permitir incrustarlos abajo en Chrome/Edge):</strong> Haz clic en el icono del <strong>candado / ajustes</strong> a la izquierda de la barra de direcciones → <strong>Configuración de sitios</strong> → busca <strong>Contenido no seguro (Insecure content)</strong> → cámbialo a <strong>Permitir</strong> y recarga la página (<code>F5</code>).</li>
+      </ul>
+
+      <h4>3. Botones superiores y funcionamiento del frontal IC-7300</h4>
+      <ul>
+        <li><strong>🌍 Mapa KiwiSDR:</strong> Abre el directorio público mundial en vivo para buscar receptores libres (usa <code>Ctrl+F</code> y busca <code>https://</code>, <code>Spain</code> o <code>EA</code>).</li>
+        <li><strong>Sincronización Unidireccional (Carátula → SDR):</strong> Girar la rueda <strong>MAIN VFO</strong>, pulsar <strong>BAND</strong> o cambiar de <strong>MODE</strong> envía la nueva frecuencia y modo al SDR inferior tras 450 ms.</li>
+        <li><strong>Limitaciones técnicas del navegador:</strong> Por seguridad web, el frontal no puede iniciar automáticamente el sonido del receptor (debes hacer clic dentro del visor SDR inferior para activar el audio) ni leer los clics que hagas directamente dentro de la cascada del KiwiSDR.</li>
+      </ul>
+
+      <div style="text-align:right; margin-top:16px;">
+        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar Manual y volver al equipo</button>
+      </div>
+    </div>
+  </div>
+<!-- ===================================================================== -->
+<!-- TERCERA PARTE (TRAMO B): CONTROLES DEL CHASIS Y PANTALLA LCD          -->
+<!-- ===================================================================== -->
   <div class="radio-wrapper">
     <!-- Botón POWER centrado al milímetro -->
     <button class="active-ctrl btn-power is-on" id="btnPower" onclick="togglePower()" title="Encender/Apagar" style="top: 11.8%; left: 4.4%; width: 6.1%; height: 6.2%; border-radius: 5px;">POWER</button>
@@ -275,8 +362,9 @@
         <div class="freq-display" id="freqDisplay">7.073.00</div>
       </div>
 
+      <!-- Lienzo Espectro + Cascada en Tiempo Real -->
       <div class="waterfall-box">
-        <div class="spectrum-line"></div>
+        <canvas id="scopeCanvas"></canvas>
         <div class="center-cursor"></div>
       </div>
 
@@ -320,7 +408,7 @@
 
 
 <!-- ===================================================================== -->
-<!-- CUARTA PARTE: LÓGICA JAVASCRIPT (ILUMINACIÓN DE INDICADORES Y SDR)    -->
+<!-- CUARTA PARTE (TRAMO A): CONTROLES DE RADIO Y SLOTS DE MEMORIA         -->
 <!-- ===================================================================== -->
 <script>
   let freqHz = 7073000;
@@ -339,11 +427,18 @@
   let isPowered = true;
   let syncTimer = null;
 
-  let sdrSlots = JSON.parse(localStorage.getItem('ic7300_slots') || 'null') || {
-    slot1: '',
-    slot2: '',
-    slot3: ''
+  const SLOTS_DEFECTO = {
+    slot1: 'https://' + 'kiwi.' + '770net' + '.de:8073',
+    slot2: 'https://' + 'kwsdr.' + 'db0nas' + '.de',
+    slot3: '',
+    slot4: '',
+    slot5: '',
+    slot6: ''
   };
+
+  let sdrSlots = Object.assign({}, SLOTS_DEFECTO, JSON.parse(localStorage.getItem('ic7300_slots') || '{}'));
+  if (!sdrSlots.slot1) sdrSlots.slot1 = SLOTS_DEFECTO.slot1;
+  if (!sdrSlots.slot2) sdrSlots.slot2 = SLOTS_DEFECTO.slot2;
 
   function formatFreq(hz) {
     let khz = (hz / 1000).toFixed(2);
@@ -352,34 +447,25 @@
     return parts.join('.');
   }
 
-   function updateDisplay(syncSdr = true) {
+  function updateDisplay(syncSdr = true) {
     document.getElementById('freqDisplay').textContent = formatFreq(freqHz);
     document.getElementById('modeTag').textContent = modes[modeIdx];
     document.getElementById('stepTag').textContent = 'STEP ' + steps[stepIdx] + 'Hz';
     document.getElementById('filTag').textContent = filters[filIdx];
     document.getElementById('pbtLabel').textContent = pbtShort[filIdx];
     document.getElementById('vfoTag').textContent = 'VFO ' + activeVfo;
-    document.getElementById('sBarFill').style.width = (45 + Math.floor(Math.random() * 35)) + '%';
 
-    const box = document.getElementById('sdrFrameBox');
-    if (syncSdr && box && box.style.display === 'block') {
-      const url = getSdrUrl();
-      if (url) {
+    if (syncSdr) {
+      const box = document.getElementById('sdrFrameBox');
+      if (box && box.style.display === 'block') {
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => {
-          const scrollActual = window.scrollY;
-          const ifr = document.getElementById('sdrIframe');
-          ifr.onload = () => {
-            window.scrollTo({ top: scrollActual, behavior: 'instant' });
-            setTimeout(() => window.scrollTo({ top: scrollActual, behavior: 'instant' }), 150);
-          };
-          ifr.src = url;
-          window.scrollTo({ top: scrollActual, behavior: 'instant' });
+          const url = getSdrUrl();
+          if (url) document.getElementById('sdrIframe').src = url;
         }, 450);
       }
     }
   }
-
 
   function tuneVfo(e) {
     e.preventDefault();
@@ -400,7 +486,7 @@
 
   function cycleMode() { if (isPowered) { modeIdx = (modeIdx + 1) % modes.length; updateDisplay(true); } }
   function cycleStep() { if (isPowered) { stepIdx = (stepIdx + 1) % steps.length; updateDisplay(false); } }
-  function cycleFilter() { if (isPowered) { filIdx = (filIdx + 1) % filters.length; updateDisplay(true); } }
+  function cycleFilter() { if (isPowered) { filIdx = (filIdx + 1) % filters.length; updateDisplay(false); } }
 
   function toggleBandMenu() { if (isPowered) document.getElementById('bandOverlay').classList.toggle('open'); }
   function setBand(newHz, newMode) {
@@ -417,19 +503,19 @@
     updateDisplay(true);
   }
 
-  /* Copia la frecuencia actual al otro VFO (A->B) con un clic */
   function syncDisplayOnly() {
     if (!isPowered) return;
     vfoBHz = freqHz;
-    const tag = document.getElementById('vfoTag');
-    tag.textContent = 'VFO A=B';
-    setTimeout(() => { tag.textContent = 'VFO ' + activeVfo; }, 900);
+    updateDisplay(true);
   }
 
   function promptFreq() {
     if (!isPowered) return;
     let input = prompt("Introduce frecuencia en kHz (ej. 7073 o 14200):", (freqHz / 1000));
-    if (input && !isNaN(input)) { freqHz = Math.round(parseFloat(input) * 1000); updateDisplay(true); }
+    if (input && !isNaN(input)) {
+      freqHz = Math.round(parseFloat(input) * 1000);
+      updateDisplay(true);
+    }
   }
 
   function cyclePreamp(btn) {
@@ -465,9 +551,19 @@
     document.getElementById('btnPower').classList.toggle('is-on', isPowered);
     document.getElementById('lcdScreen').classList.toggle('powered-off', !isPowered);
     if (!isPowered) {
-      document.getElementById('sdrFrameBox').style.display = 'none';
-      document.getElementById('sdrIframe').src = '';
+      document.getElementById('sBarFill').style.width = '0%';
     }
+  }
+  /* ===================================================================== */
+  /* CUARTA PARTE (TRAMO B): ENLACES SDR + MOTOR DE CASCADA EN VIVO        */
+  /* ===================================================================== */
+  function toggleManualModal(abrir) {
+    const modal = document.getElementById('manualModal');
+    if (modal) modal.classList.toggle('open', abrir);
+  }
+
+    function abrirMapaKiwi() {
+    window.open('http://' + 'kiwisdr' + '.com/public/', '_blank');
   }
 
   function cargarPresetGuardado() {
@@ -494,17 +590,7 @@
     }
   }
 
-  /* Calcula el rango real low_cut,high_cut en Hz según Modo y Filtro DSP */
-  function getKiwiPassband(mode, fIdx) {
-    const bw = (fIdx === 0) ? 2400 : (fIdx === 1) ? 1800 : 500;
-    if (mode === 'lsb') return `p-${300 + bw},-300`;
-    if (mode === 'usb') return `p300,${300 + bw}`;
-    if (mode === 'cw')  return (fIdx === 2) ? 'p300,800' : (fIdx === 1) ? 'p250,1250' : 'p200,2200';
-    if (mode === 'am')  return 'p-4000,4000';
-    return 'p-6000,6000';
-  }
-
-      function getSdrUrl() {
+  function getSdrUrl() {
     const id = document.getElementById('sdrSelector').value;
     let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
     if (!baseUrl) return '';
@@ -518,14 +604,13 @@
       : `${baseUrl}/#freq=${freqHz},mod=${mode}`;
   }
 
-
   function openExternalSDR() {
     const url = getSdrUrl();
     if (!url) { alert('Pega primero la URL de un receptor SDR desde el botón 🌍 Mapa KiwiSDR.'); return; }
     window.open(url, '_blank');
   }
 
-    function toggleEmbedSDR() {
+  function toggleEmbedSDR() {
     const box = document.getElementById('sdrFrameBox');
     const iframe = document.getElementById('sdrIframe');
     if (box.style.display === 'block') {
@@ -542,9 +627,124 @@
     }
   }
 
+  /* MOTOR DE SEÑAL EN S-METER, ESPECTRO Y CASCADA (CANVAS) */
+  const scopeCanvas = document.getElementById('scopeCanvas');
+  const scopeCtx = scopeCanvas.getContext('2d', { willReadFrequently: true });
+  let wfBuffer = null;
+
+  function resizeScope() {
+    const rect = scopeCanvas.parentElement.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      scopeCanvas.width = Math.floor(rect.width);
+      scopeCanvas.height = Math.floor(rect.height);
+      wfBuffer = document.createElement('canvas');
+      wfBuffer.width = scopeCanvas.width;
+      wfBuffer.height = Math.floor(scopeCanvas.height * 0.55);
+      const bCtx = wfBuffer.getContext('2d');
+      bCtx.fillStyle = '#041226';
+      bCtx.fillRect(0, 0, wfBuffer.width, wfBuffer.height);
+    }
+  }
+  window.addEventListener('resize', resizeScope);
+
+  function renderScopeLoop() {
+    if (!wfBuffer || scopeCanvas.width !== Math.floor(scopeCanvas.parentElement.getBoundingClientRect().width)) {
+      resizeScope();
+    }
+
+    if (isPowered && wfBuffer && scopeCanvas.width > 0) {
+      const w = scopeCanvas.width;
+      const h = scopeCanvas.height;
+      const specH = Math.floor(h * 0.45);
+      const wfH = h - specH;
+      const now = Date.now() * 0.004;
+
+      const signal = new Float32Array(w);
+      const preampBoost = preampState === 1 ? 0.16 : (preampState === 2 ? -0.18 : 0);
+      const nrSmooth = document.getElementById('btnNr').classList.contains('is-on') ? 0.45 : 1.0;
+
+      for (let x = 0; x < w; x++) {
+        const normX = x / w;
+        const distCenter = Math.abs(normX - 0.5);
+        let val = (0.14 + Math.random() * 0.14 * nrSmooth) + preampBoost;
+        const modCenter = 0.42 + 0.25 * Math.sin(now * 2.3) + 0.15 * Math.cos(now * 5.7);
+        val += modCenter * Math.exp(-(distCenter * distCenter) / 0.00045);
+        val += (0.28 + 0.12 * Math.sin(now * 1.4)) * Math.exp(-Math.pow(normX - 0.24, 2) / 0.0003);
+        val += (0.34 + 0.15 * Math.cos(now * 1.9)) * Math.exp(-Math.pow(normX - 0.77, 2) / 0.00035);
+        signal[x] = Math.max(0.03, Math.min(0.98, val));
+      }
+
+      const centerLevel = signal[Math.floor(w * 0.5)];
+      const sPercent = Math.min(98, Math.max(12, Math.round(centerLevel * 105)));
+      document.getElementById('sBarFill').style.width = sPercent + '%';
+
+      scopeCtx.fillStyle = '#030b18';
+      scopeCtx.fillRect(0, 0, w, specH);
+
+      scopeCtx.strokeStyle = 'rgba(0, 210, 255, 0.14)';
+      scopeCtx.lineWidth = 1;
+      scopeCtx.beginPath();
+      scopeCtx.moveTo(0, specH * 0.5);
+      scopeCtx.lineTo(w, specH * 0.5);
+      scopeCtx.stroke();
+
+      const grad = scopeCtx.createLinearGradient(0, 0, 0, specH);
+      grad.addColorStop(0, 'rgba(0, 235, 255, 0.85)');
+      grad.addColorStop(1, 'rgba(0, 90, 180, 0.15)');
+
+      scopeCtx.beginPath();
+      scopeCtx.moveTo(0, specH);
+      for (let x = 0; x < w; x++) {
+        scopeCtx.lineTo(x, specH - signal[x] * (specH - 3));
+      }
+      scopeCtx.lineTo(w, specH);
+      scopeCtx.closePath();
+      scopeCtx.fillStyle = grad;
+      scopeCtx.fill();
+
+      scopeCtx.beginPath();
+      for (let x = 0; x < w; x++) {
+        const y = specH - signal[x] * (specH - 3);
+        if (x === 0) scopeCtx.moveTo(x, y);
+        else scopeCtx.lineTo(x, y);
+      }
+      scopeCtx.strokeStyle = '#66f0ff';
+      scopeCtx.lineWidth = 1.3;
+      scopeCtx.stroke();
+
+      const bCtx = wfBuffer.getContext('2d');
+      bCtx.drawImage(wfBuffer, 0, 1);
+
+      const rowImg = bCtx.createImageData(w, 1);
+      for (let x = 0; x < w; x++) {
+        const v = signal[x];
+        const idx = x * 4;
+        if (v < 0.35) {
+          rowImg.data[idx] = 4;
+          rowImg.data[idx + 1] = Math.round(35 + v * 260);
+          rowImg.data[idx + 2] = Math.round(95 + v * 380);
+        } else if (v < 0.72) {
+          rowImg.data[idx] = Math.round((v - 0.35) * 650);
+          rowImg.data[idx + 1] = Math.round(140 + (v - 0.35) * 300);
+          rowImg.data[idx + 2] = 255;
+        } else {
+          rowImg.data[idx] = 255;
+          rowImg.data[idx + 1] = Math.round(255 - (v - 0.72) * 550);
+          rowImg.data[idx + 2] = Math.round(180 - (v - 0.72) * 600);
+        }
+        rowImg.data[idx + 3] = 255;
+      }
+      bCtx.putImageData(rowImg, 0, 0);
+      scopeCtx.drawImage(wfBuffer, 0, specH, w, wfH);
+    }
+
+    setTimeout(() => requestAnimationFrame(renderScopeLoop), 55);
+  }
+
   cargarPresetGuardado();
   updateDisplay(false);
+  resizeScope();
+  renderScopeLoop();
 </script>
 </body>
 </html>
-
