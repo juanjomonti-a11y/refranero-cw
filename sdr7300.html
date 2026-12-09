@@ -219,8 +219,8 @@
     <button class="btn-open-sdr" onclick="guardarSdrSlot()">💾 Guardar</button>
     <button class="btn-open-sdr" onclick="toggleEmbedSDR()">📺 Incrustar SDR aquí</button>
     <button class="btn-open-sdr" onclick="openExternalSDR()">↗ Abrir SDR directo</button>
-    <a href="http://kiwisdr.com/public/" target="_blank" class="btn-open-sdr" style="text-decoration:none;background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</a>
-
+    <a href="http://kiwisdr.com" target="_blank" class="btn-open-sdr" style="text-decoration:none;background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</a>
+  </div>
 
   <div class="radio-wrapper">
     <!-- Botón POWER centrado al milímetro -->
@@ -247,8 +247,7 @@
     <button class="active-ctrl btn-rit" id="btnRit" onclick="toggleIndicator('tagRit', this)">RIT</button>
     <button class="active-ctrl btn-ab" onclick="swapVfo()">A/B</button>
     <button class="active-ctrl btn-vm" onclick="promptFreq()">V/M</button>
-    <button class="active-ctrl btn-sync" onclick="syncDisplayOnly()" title="Igualar display IC-7300 sin recargar el SDR">SYNC</button>
-
+    <button class="active-ctrl btn-sync" onclick="syncDisplayOnly()" title="Igualar VFO B a la frecuencia actual del VFO A">A=B</button>
 
     <!-- Dial VFO Principal -->
     <div class="active-ctrl knob-vfo" id="knobVfo" onwheel="tuneVfo(event)" title="Rueda ratón: Sintonizar VFO">
@@ -318,6 +317,7 @@
   <div class="sdr-frame-container" id="sdrFrameBox">
     <iframe id="sdrIframe" src=""></iframe>
   </div>
+
 
 <!-- ===================================================================== -->
 <!-- CUARTA PARTE: LÓGICA JAVASCRIPT (ILUMINACIÓN DE INDICADORES Y SDR)    -->
@@ -409,19 +409,19 @@
     updateDisplay(true);
   }
 
+  /* Copia la frecuencia actual al otro VFO (A->B) con un clic */
+  function syncDisplayOnly() {
+    if (!isPowered) return;
+    vfoBHz = freqHz;
+    const tag = document.getElementById('vfoTag');
+    tag.textContent = 'VFO A=B';
+    setTimeout(() => { tag.textContent = 'VFO ' + activeVfo; }, 900);
+  }
+
   function promptFreq() {
     if (!isPowered) return;
     let input = prompt("Introduce frecuencia en kHz (ej. 7073 o 14200):", (freqHz / 1000));
     if (input && !isNaN(input)) { freqHz = Math.round(parseFloat(input) * 1000); updateDisplay(true); }
-  }
-
-  function syncDisplayOnly() {
-    if (!isPowered) return;
-    let input = prompt("Escribe la frecuencia actual del SDR en kHz (ej. 7074.50) para igualar el display sin cortar el audio:", (freqHz / 1000).toFixed(2));
-    if (input && !isNaN(input)) {
-      freqHz = Math.round(parseFloat(input) * 1000);
-      updateDisplay(false);
-    }
   }
 
   function cyclePreamp(btn) {
@@ -486,6 +486,16 @@
     }
   }
 
+  /* Calcula el rango real low_cut,high_cut en Hz según Modo y Filtro DSP */
+  function getKiwiPassband(mode, fIdx) {
+    const bw = (fIdx === 0) ? 2400 : (fIdx === 1) ? 1800 : 500;
+    if (mode === 'lsb') return `p-${300 + bw},-300`;
+    if (mode === 'usb') return `p300,${300 + bw}`;
+    if (mode === 'cw')  return (fIdx === 2) ? 'p300,800' : (fIdx === 1) ? 'p250,1250' : 'p200,2200';
+    if (mode === 'am')  return 'p-4000,4000';
+    return 'p-6000,6000';
+  }
+
   function getSdrUrl() {
     const id = document.getElementById('sdrSelector').value;
     let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
@@ -494,11 +504,10 @@
 
     const khz = (freqHz / 1000).toFixed(2);
     const mode = modes[modeIdx].toLowerCase();
-    const bwList = new Array(2400, 1800, 500);
-    const bw = bwList[filIdx];
+    const pb = getKiwiPassband(mode, filIdx);
 
     return /kiwisdr|:8073|:8075|888/i.test(baseUrl)
-      ? `${baseUrl}/?f=${khz}${mode}p${bw}`
+      ? `${baseUrl}/?f=${khz}${mode}${pb}`
       : `${baseUrl}/#freq=${freqHz},mod=${mode}`;
   }
 
