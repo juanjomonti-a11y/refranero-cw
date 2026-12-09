@@ -247,65 +247,96 @@
 </head>
 
 <!-- ===================================================================== -->
-<!-- TERCERA PARTE (TRAMO A): BARRA SDR Y MANUAL DE USUARIO                -->
+<!-- TERCERA PARTE (TRAMO A): BARRA SDR Y MANUAL DE USUARIO BILINGÜE       -->
 <!-- ===================================================================== -->
 <body>
 
-  <div style="width:100%; max-width:1200px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-    <span style="font-size:0.85rem; font-weight:bold; color:#7ee8fa; letter-spacing:0.5px;">📻 ICOM IC-7300MK2+ · RECEPTOR VIRTUAL HF / VHF / UHF</span>
-    <button class="btn-open-sdr" onclick="toggleManualModal(true)" style="background:#f59e0b; color:#000; padding:5px 12px;">ℹ️ Manual de Usuario</button>
+  <div style="width:100%; max-width:1200px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+    <span id="topBannerTitle" style="font-size:0.85rem; font-weight:bold; color:#7ee8fa; letter-spacing:0.5px;">📻 ICOM IC-7300MK2+ · RECEPTOR VIRTUAL HF / VHF / UHF</span>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button class="btn-open-sdr" onclick="setUiLang('es')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;" title="Cambiar interfaz a Español">ES</button>
+      <button class="btn-open-sdr" onclick="setUiLang('en')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;" title="Switch interface to English">EN</button>
+      <button class="btn-open-sdr" onclick="abrirManualIdioma('es')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇪🇸 Manual de Usuario</button>
+      <button class="btn-open-sdr" onclick="abrirManualIdioma('en')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇬🇧 User Manual</button>
+    </div>
   </div>
 
   <div class="sdr-toolbar">
     <select id="sdrSelector" onchange="cargarPresetGuardado()">
-      <option value="slot1">📡 Slot 1 · 770net.de (HTTPS · Listo)</option>
-      <option value="slot2">📡 Slot 2 · DB0NAS (HTTPS · Listo)</option>
-      <option value="slot3">📡 Slot 3 · Personalizado 1 (Pega URL)</option>
-      <option value="slot4">📡 Slot 4 · Personalizado 2 (Pega URL)</option>
-      <option value="slot5">📡 Slot 5 · Personalizado 3 (Pega URL)</option>
-      <option value="slot6">📡 Slot 6 · Personalizado 4 (Pega URL)</option>
+      <option id="optSlot1" value="slot1">📡 Slot 1 · 770net.de (HTTPS · Listo)</option>
+      <option id="optSlot2" value="slot2">📡 Slot 2 · DB0NAS (HTTPS · Listo)</option>
+      <option id="optSlot3" value="slot3">📡 Slot 3 · Personalizado 1 (Pega URL)</option>
+      <option id="optSlot4" value="slot4">📡 Slot 4 · Personalizado 2 (Pega URL)</option>
+      <option id="optSlot5" value="slot5">📡 Slot 5 · Personalizado 3 (Pega URL)</option>
+      <option id="optSlot6" value="slot6">📡 Slot 6 · Personalizado 4 (Pega URL)</option>
     </select>
     <input type="text" id="sdrCustomUrl" placeholder="Pega aquí la URL de un SDR activo (ej. https://...)" style="background:#0a0d12;color:#00d2ff;border:1px solid #2a3444;padding:6px 10px;border-radius:5px;flex:2;min-width:220px;user-select:text;" onkeydown="if(event.key==='Enter') guardarSdrSlot()">
-    <button class="btn-open-sdr" onclick="guardarSdrSlot()">💾 Guardar</button>
-    <button class="btn-open-sdr" onclick="toggleEmbedSDR()">📺 Incrustar SDR aquí</button>
-    <button class="btn-open-sdr" onclick="openExternalSDR()">↗ Abrir SDR directo</button>
-    <button class="btn-open-sdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
+    <button class="btn-open-sdr" id="btnSaveSdr" onclick="guardarSdrSlot()">💾 Guardar</button>
+    <button class="btn-open-sdr" id="btnEmbedSdr" onclick="toggleEmbedSDR()">📺 Incrustar SDR aquí</button>
+    <button class="btn-open-sdr" id="btnExtSdr" onclick="openExternalSDR()">↗ Abrir SDR directo</button>
+    <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
   </div>
 
-  <!-- VENTANA MODAL MANUAL DE USUARIO -->
+  <!-- VENTANA MODAL MANUAL DE USUARIO BILINGÜE -->
   <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
     <div class="info-modal-box">
       <div class="info-modal-header">
-        <h3>📖 Manual de Usuario · Receptor Virtual IC-7300MK2+</h3>
-        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar</button>
+        <h3 id="manualTitle">📖 Manual de Usuario · Receptor Virtual IC-7300MK2+</h3>
+        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
       </div>
 
-      <h4>1. Uso rápido con los Slots preconfigurados (HTTPS)</h4>
-      <ul>
-        <li>Al entrar por primera vez, <strong>Slot 1</strong> y <strong>Slot 2</strong> ya tienen memorizados por defecto dos receptores KiwiSDR con cifrado <strong>HTTPS</strong> listos para usar.</li>
-        <li>Pulsa <strong>📺 Incrustar SDR aquí</strong> para abrir la cascada y el audio debajo del equipo, o <strong>↗ Abrir SDR directo</strong> para abrirlo en una pestaña independiente.</li>
-        <li><strong>Nota sobre memorias:</strong> Si pegas una URL nueva en el cuadro superior y pulsas <strong>💾 Guardar</strong>, esa dirección queda guardada únicamente en la memoria local de tu propio navegador.</li>
-      </ul>
+      <div id="manualContentEs">
+        <h4>1. Uso rápido con los Slots preconfigurados (HTTPS)</h4>
+        <ul>
+          <li>Al entrar por primera vez, <strong>Slot 1</strong> y <strong>Slot 2</strong> ya tienen memorizados por defecto dos receptores KiwiSDR con cifrado <strong>HTTPS</strong> listos para usar.</li>
+          <li>Pulsa <strong>📺 Incrustar SDR aquí</strong> para abrir la cascada y el audio debajo del equipo, o <strong>↗ Abrir SDR directo</strong> para abrirlo en una pestaña independiente.</li>
+          <li><strong>Nota sobre memorias:</strong> Si pegas una URL nueva en el cuadro superior y pulsas <strong>💾 Guardar</strong>, esa dirección queda guardada únicamente en la memoria local de tu propio navegador.</li>
+        </ul>
 
-      <h4>2. Cómo habilitar receptores HTTP sin cifrar (España / Europa)</h4>
-      <ul>
-        <li>Como esta web está alojada en <strong>GitHub Pages (HTTPS)</strong>, los navegadores bloquean por defecto incrustar receptores que empiezan por <code>http://</code>.</li>
-        <li><strong>Opción A (Sin tocar ajustes):</strong> Pega la URL <code>http://</code> y pulsa <strong>↗ Abrir SDR directo</strong> (se abrirá en una pestaña nueva sin restricciones).</li>
-        <li><strong>Opción B (Permitir incrustarlos abajo en Chrome/Edge):</strong> Haz clic en el icono del <strong>candado / ajustes</strong> a la izquierda de la barra de direcciones → <strong>Configuración de sitios</strong> → busca <strong>Contenido no seguro (Insecure content)</strong> → cámbialo a <strong>Permitir</strong> y recarga la página (<code>F5</code>).</li>
-      </ul>
+        <h4>2. Cómo habilitar receptores HTTP sin cifrar (España / Europa)</h4>
+        <ul>
+          <li>Como esta web está alojada en <strong>GitHub Pages (HTTPS)</strong>, los navegadores bloquean por defecto incrustar receptores que empiezan por <code>http://</code>.</li>
+          <li><strong>Opción A (Sin tocar ajustes):</strong> Pega la URL <code>http://</code> y pulsa <strong>↗ Abrir SDR directo</strong> (se abrirá en una pestaña nueva sin restricciones).</li>
+          <li><strong>Opción B (Permitir incrustarlos abajo en Chrome/Edge):</strong> Haz clic en el icono del <strong>candado / ajustes</strong> a la izquierda de la barra de direcciones → <strong>Configuración de sitios</strong> → busca <strong>Contenido no seguro (Insecure content)</strong> → cámbialo a <strong>Permitir</strong> y recarga la página (<code>F5</code>).</li>
+        </ul>
 
-      <h4>3. Botones superiores y funcionamiento del frontal IC-7300</h4>
-      <ul>
-        <li><strong>🌍 Mapa KiwiSDR:</strong> Abre el directorio público mundial en vivo para buscar receptores libres (usa <code>Ctrl+F</code> y busca <code>https://</code>, <code>Spain</code> o <code>EA</code>).</li>
-        <li><strong>Sincronización Unidireccional (Carátula → SDR):</strong> Girar la rueda <strong>MAIN VFO</strong>, pulsar <strong>BAND</strong> o cambiar de <strong>MODE</strong> envía la nueva frecuencia y modo al SDR inferior tras 450 ms.</li>
-        <li><strong>Limitaciones técnicas del navegador:</strong> Por seguridad web, el frontal no puede iniciar automáticamente el sonido del receptor (debes hacer clic dentro del visor SDR inferior para activar el audio) ni leer los clics que hagas directamente dentro de la cascada del KiwiSDR.</li>
-      </ul>
+        <h4>3. Botones superiores y funcionamiento del frontal IC-7300</h4>
+        <ul>
+          <li><strong>🌍 Mapa KiwiSDR:</strong> Abre el directorio público mundial en vivo para buscar receptores libres (usa <code>Ctrl+F</code> y busca <code>https://</code>, <code>Spain</code> o <code>EA</code>).</li>
+          <li><strong>Sincronización Unidireccional (Carátula → SDR):</strong> Girar la rueda <strong>MAIN VFO</strong>, pulsar <strong>BAND</strong> o cambiar de <strong>MODE</strong> envía la nueva frecuencia y modo al SDR inferior tras 450 ms.</li>
+          <li><strong>Limitaciones técnicas del navegador:</strong> Por seguridad web, el frontal no puede iniciar automáticamente el sonido del receptor (debes hacer clic dentro del visor SDR inferior para activar el audio) ni leer los clics que hagas directamente dentro de la cascada del KiwiSDR.</li>
+        </ul>
+      </div>
+
+      <div id="manualContentEn" style="display:none;">
+        <h4>1. Quick start with preconfigured HTTPS Slots</h4>
+        <ul>
+          <li>When you first open the page, <strong>Slot 1</strong> and <strong>Slot 2</strong> are already preloaded with two <strong>HTTPS</strong> encrypted KiwiSDR receivers ready to use.</li>
+          <li>Click <strong>📺 Embed SDR here</strong> to display the waterfall and audio below the transceiver, or <strong>↗ Open SDR directly</strong> to launch it in a separate browser tab.</li>
+          <li><strong>Note on saved slots:</strong> If you paste a new URL into the top input box and click <strong>💾 Save</strong>, that address is stored exclusively in your browser's local storage (<code>localStorage</code>).</li>
+        </ul>
+
+        <h4>2. How to enable unencrypted HTTP receivers (Spain / Europe)</h4>
+        <ul>
+          <li>Because this page is hosted on <strong>GitHub Pages (HTTPS)</strong>, browsers block embedding <code>http://</code> receivers inside an iframe by default (Mixed Content restriction).</li>
+          <li><strong>Option A (No settings required):</strong> Paste the <code>http://</code> URL and click <strong>↗ Open SDR directly</strong> (it will open in a new tab with no restrictions).</li>
+          <li><strong>Option B (Allow embedding below in Chrome/Edge):</strong> Click the <strong>lock / site settings</strong> icon to the left of the address bar → <strong>Site settings</strong> → find <strong>Insecure content</strong> → set it to <strong>Allow</strong> and reload the page (<code>F5</code>).</li>
+        </ul>
+
+        <h4>3. Top buttons and IC-7300 front panel operation</h4>
+        <ul>
+          <li><strong>🌍 KiwiSDR Map:</strong> Opens the live worldwide public directory to find available receivers (press <code>Ctrl+F</code> and search for <code>https://</code>, <code>Spain</code>, or <code>EA</code>).</li>
+          <li><strong>One-Way Synchronization (Front Panel → SDR):</strong> Rotating the <strong>MAIN VFO</strong> dial, pressing <strong>BAND</strong>, or switching <strong>MODE</strong> sends the updated frequency and mode to the embedded SDR below after a 450 ms delay.</li>
+          <li><strong>Browser technical limitations:</strong> Due to web security policies, the front panel cannot automatically start receiver audio (you must click inside the embedded SDR viewer below to enable sound) nor read clicks made directly inside the KiwiSDR waterfall.</li>
+        </ul>
+      </div>
 
       <div style="text-align:right; margin-top:16px;">
-        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar Manual y volver al equipo</button>
+        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
       </div>
     </div>
   </div>
+
 <!-- ===================================================================== -->
 <!-- TERCERA PARTE (TRAMO B): CONTROLES DEL CHASIS Y PANTALLA LCD          -->
 <!-- ===================================================================== -->
@@ -554,16 +585,53 @@
       document.getElementById('sBarFill').style.width = '0%';
     }
   }
-  /* ===================================================================== */
-  /* CUARTA PARTE (TRAMO B): ENLACES SDR + MOTOR DE CASCADA EN VIVO        */
+   /* ===================================================================== */
+  /* CUARTA PARTE (TRAMO B): ENLACES SDR + MANUAL BILINGÜE + CASCADA       */
   /* ===================================================================== */
   function toggleManualModal(abrir) {
     const modal = document.getElementById('manualModal');
     if (modal) modal.classList.toggle('open', abrir);
   }
 
-    function abrirMapaKiwi() {
-    window.open('http://' + 'kiwisdr' + '.com/public/', '_blank');
+  function setUiLang(lang) {
+    const isEn = lang === 'en';
+    document.getElementById('topBannerTitle').textContent = isEn
+      ? '📻 ICOM IC-7300MK2+ · VIRTUAL HF / VHF / UHF TRANSCEIVER'
+      : '📻 ICOM IC-7300MK2+ · RECEPTOR VIRTUAL HF / VHF / UHF';
+
+    document.getElementById('optSlot1').textContent = isEn ? '📡 Slot 1 · 770net.de (HTTPS · Ready)' : '📡 Slot 1 · 770net.de (HTTPS · Listo)';
+    document.getElementById('optSlot2').textContent = isEn ? '📡 Slot 2 · DB0NAS (HTTPS · Ready)' : '📡 Slot 2 · DB0NAS (HTTPS · Listo)';
+    document.getElementById('optSlot3').textContent = isEn ? '📡 Slot 3 · Custom 1 (Paste URL)' : '📡 Slot 3 · Personalizado 1 (Pega URL)';
+    document.getElementById('optSlot4').textContent = isEn ? '📡 Slot 4 · Custom 2 (Paste URL)' : '📡 Slot 4 · Personalizado 2 (Pega URL)';
+    document.getElementById('optSlot5').textContent = isEn ? '📡 Slot 5 · Custom 3 (Paste URL)' : '📡 Slot 5 · Personalizado 3 (Pega URL)';
+    document.getElementById('optSlot6').textContent = isEn ? '📡 Slot 6 · Custom 4 (Paste URL)' : '📡 Slot 6 · Personalizado 4 (Pega URL)';
+
+    document.getElementById('sdrCustomUrl').placeholder = isEn
+      ? 'Paste an active SDR URL here (e.g. https://...)'
+      : 'Pega aquí la URL de un SDR activo (ej. https://...)';
+
+    document.getElementById('btnSaveSdr').textContent = isEn ? '💾 Save' : '💾 Guardar';
+    document.getElementById('btnEmbedSdr').textContent = isEn ? '📺 Embed SDR here' : '📺 Incrustar SDR aquí';
+    document.getElementById('btnExtSdr').textContent = isEn ? '↗ Open SDR directly' : '↗ Abrir SDR directo';
+    document.getElementById('btnMapSdr').textContent = isEn ? '🌍 KiwiSDR Map' : '🌍 Mapa KiwiSDR';
+  }
+
+  function abrirManualIdioma(lang) {
+    setUiLang(lang);
+    const isEn = lang === 'en';
+    document.getElementById('manualContentEs').style.display = isEn ? 'none' : 'block';
+    document.getElementById('manualContentEn').style.display = isEn ? 'block' : 'none';
+    document.getElementById('manualTitle').textContent = isEn
+      ? '📖 User Manual · Virtual Receiver IC-7300MK2+'
+      : '📖 Manual de Usuario · Receptor Virtual IC-7300MK2+';
+    toggleManualModal(true);
+  }
+
+  function abrirMapaKiwi() {
+    const proto = 'http://';
+    const dom = 'kiwisdr' + '.com';
+    const ruta = '/pub' + 'lic/';
+    window.open(proto + dom + ruta, '_blank');
   }
 
   function cargarPresetGuardado() {
@@ -748,3 +816,4 @@
 </script>
 </body>
 </html>
+
