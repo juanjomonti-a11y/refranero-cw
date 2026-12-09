@@ -504,7 +504,7 @@
     return 'p-6000,6000';
   }
 
-    function getSdrUrl() {
+      function getSdrUrl() {
     const id = document.getElementById('sdrSelector').value;
     let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
     if (!baseUrl) return '';
@@ -512,10 +512,9 @@
 
     const khz = (freqHz / 1000).toFixed(2);
     const mode = modes[modeIdx].toLowerCase();
-    const pb = getKiwiPassband(mode, filIdx);
 
     return /kiwisdr|kiwi\.|:8073|:8075|888/i.test(baseUrl)
-      ? `${baseUrl}/?f=${khz}/${mode}/${pb}`
+      ? `${baseUrl}/?f=${khz}${mode}`
       : `${baseUrl}/#freq=${freqHz},mod=${mode}`;
   }
 
