@@ -1,54 +1,111 @@
-;#Requires AutoHotkey v2.0
+#Requires AutoHotkey v2.0
 #SingleInstance Force
 if !A_IsAdmin
     Run('*RunAs "' A_ScriptFullPath '"')
 
 ; ==============================================================================
-; ENVÍO CONTINUO Y REPETIBLE DE TEXTO LARGO A N1MM (CTRL+K)
+; ENVÍO CONTINUO Y REPETIBLE DE TEXTO LARGO A N1MM (CTRL+K) - BILINGÜE ES / EN
 ; - Localiza la Entry Window exacta de N1MM (nunca escribe en indicativo/reporte)
 ; - Verifica que Ctrl+K se ha abierto antes de teclear una sola letra
 ; - Envía cada carácter al ritmo real de los WPM de N1MM
 ; - Permite transmitir pulsando ENTER directamente (incluso sin activar la ventana)
+; - Conmutador de idioma Español / English guardado en N1MM_CW_Sender.ini
 ; ==============================================================================
 
 IniFile := A_ScriptDir . "\N1MM_CW_Sender.ini"
 wpmActual := Integer(IniRead(IniFile, "Config", "WPM", "22"))
+idioma := IniRead(IniFile, "Config", "Idioma", "ES")
 abortarEnvio := false
 hwndCtrlK := 0
 
+; Diccionario de textos ES / EN
+T := Map(
+    "ES", Map(
+        "titulo",      "Enviar CW a N1MM",
+        "instruc",     "Copia cualquier texto (o pulsa Pegar) y pulsa ENTER para transmitir:",
+        "btn_tx",      "Transmitir (Enter)",
+        "btn_pegar",   "Pegar",
+        "btn_limpiar", "Limpiar",
+        "btn_parar",   "Parar TX",
+        "chk_auto",    "Auto-pegar al copiar",
+        "listo",       "Listo.",
+        "pegado",      "Texto pegado del portapapeles.",
+        "vacio",       "El portapapeles está vacío.",
+        "abortado",    "Transmisión abortada.",
+        "no_n1mm",     "(No N1MM)",
+        "manual",      "(Manual)",
+        "listo_enter", "Listo: pulsa ENTER para transmitir.",
+        "err_n1mm",    "No se encuentra la ventana principal de N1MM Logger+.",
+        "err_foco",    "Error: N1MM no respondió al foco.",
+        "err_ctrlk",   "No se pudo abrir Ctrl+K (revisa modo CW).",
+        "tx_prog",     "Transmitiendo ({1}/{2})...",
+        "tx_ok",       "Enviado OK."
+    ),
+    "EN", Map(
+        "titulo",      "Send CW to N1MM",
+        "instruc",     "Copy any text (or click Paste) and press ENTER to transmit:",
+        "btn_tx",      "Transmit (Enter)",
+        "btn_pegar",   "Paste",
+        "btn_limpiar", "Clear",
+        "btn_parar",   "Stop TX",
+        "chk_auto",    "Auto-paste on copy",
+        "listo",       "Ready.",
+        "pegado",      "Text pasted from clipboard.",
+        "vacio",       "Clipboard is empty.",
+        "abortado",    "Transmission aborted.",
+        "no_n1mm",     "(No N1MM)",
+        "manual",      "(Manual)",
+        "listo_enter", "Ready: press ENTER to transmit.",
+        "err_n1mm",    "N1MM Logger+ main Entry Window not found.",
+        "err_foco",    "Error: N1MM did not respond to focus.",
+        "err_ctrlk",   "Could not open Ctrl+K (check CW mode).",
+        "tx_prog",     "Transmitting ({1}/{2})...",
+        "tx_ok",       "Sent OK."
+    )
+)
+
+Txt(clave) {
+    global T, idioma
+    return T[idioma][clave]
+}
+
 ; Crear la interfaz gráfica
-MyGui := Gui("+AlwaysOnTop", "Enviar CW a N1MM")
+MyGui := Gui("+AlwaysOnTop", Txt("titulo"))
 MyGui.SetFont("s10", "Segoe UI")
-MyGui.Add("Text",, "Copia cualquier texto (o pulsa Pegar) y pulsa ENTER para transmitir:")
+
+; Fila superior: Instrucciones + Botón conmutador de idioma
+TxtInstruc := MyGui.Add("Text", "w470", Txt("instruc"))
+BtnIdioma := MyGui.Add("Button", "x+10 yp-3 w60", (idioma = "ES") ? "🌐 EN" : "🌐 ES")
+BtnIdioma.OnEvent("Click", AlternarIdioma)
 
 ; Cuadro de texto multilínea (sin WantReturn para que Enter active el botón Default)
-EditBox := MyGui.Add("Edit", "w540 h110 vTextoCW")
+EditBox := MyGui.Add("Edit", "xm y+8 w540 h110 vTextoCW")
 
 ; 1er botón (izquierda): Transmitir (captura ENTER)
-BtnEnviar := MyGui.Add("Button", "Default w135", "Transmitir (Enter)")
+BtnEnviar := MyGui.Add("Button", "Default w135", Txt("btn_tx"))
 BtnEnviar.OnEvent("Click", ProcesarYEnviar)
 
 ; 2do botón: Pegar manualmente desde el portapapeles
-BtnPegar := MyGui.Add("Button", "x+6 w65", "Pegar")
+BtnPegar := MyGui.Add("Button", "x+6 w65", Txt("btn_pegar"))
 BtnPegar.OnEvent("Click", PegarDesdePortapapeles)
 
 ; 3er botón: Limpiar texto
-BtnLimpiar := MyGui.Add("Button", "x+6 w68", "Limpiar")
+BtnLimpiar := MyGui.Add("Button", "x+6 w68", Txt("btn_limpiar"))
 BtnLimpiar.OnEvent("Click", (*) => (EditBox.Value := "", EditBox.Focus()))
 
 ; 4to botón: Abortar TX inmediatamente
-BtnAbortar := MyGui.Add("Button", "x+6 w75", "Parar TX")
+BtnAbortar := MyGui.Add("Button", "x+6 w75", Txt("btn_parar"))
 BtnAbortar.OnEvent("Click", AbortarTransmision)
 
 ; Indicador / Control de velocidad WPM
 MyGui.Add("Text", "x+10 yp+5", "WPM:")
 EditWPM := MyGui.Add("Edit", "x+4 yp-4 w42 Number Center", wpmActual)
 MyGui.Add("UpDown", "Range5-80", wpmActual)
-TxtEstadoWPM := MyGui.Add("Text", "x+4 yp+4 w55 cGreen", "(Auto)")
+TxtEstadoWPM := MyGui.Add("Text", "x+4 yp+4 w65 cGreen", "(Auto)")
 
 ; Fila inferior: Casilla auto-pegar y barra de estado
-ChkAutoPegar := MyGui.Add("Checkbox", "xm y+12 Checked", "Auto-pegar al copiar")
-TxtProgreso := MyGui.Add("Text", "x+20 w340 cBlue", "Listo.")
+ChkAutoPegar := MyGui.Add("Checkbox", "xm y+12 Checked", Txt("chk_auto"))
+TxtProgreso := MyGui.Add("Text", "x+20 w340 cBlue", Txt("listo"))
 
 ; Temporizador para leer WPM de N1MM en segundo plano
 SetTimer(LeerWPMdeN1MM, 500)
@@ -80,6 +137,26 @@ MostrarEnPosicionGuardada()
 EditBox.Focus()
 
 ; ==============================================================================
+; CONMUTAR IDIOMA ESPAÑOL / INGLÉS
+; ==============================================================================
+AlternarIdioma(*) {
+    global idioma, IniFile
+    idioma := (idioma = "ES") ? "EN" : "ES"
+    IniWrite(idioma, IniFile, "Config", "Idioma")
+
+    MyGui.Title          := Txt("titulo")
+    TxtInstruc.Text      := Txt("instruc")
+    BtnIdioma.Text       := (idioma = "ES") ? "🌐 EN" : "🌐 ES"
+    BtnEnviar.Text       := Txt("btn_tx")
+    BtnPegar.Text        := Txt("btn_pegar")
+    BtnLimpiar.Text      := Txt("btn_limpiar")
+    BtnAbortar.Text      := Txt("btn_parar")
+    ChkAutoPegar.Text    := Txt("chk_auto")
+    TxtProgreso.Text     := Txt("listo")
+    EditBox.Focus()
+}
+
+; ==============================================================================
 ; LOCALIZAR LA VENTANA PRINCIPAL (ENTRY WINDOW) DE N1MM
 ; ==============================================================================
 ObtenerEntryWindowN1MM() {
@@ -108,10 +185,10 @@ PegarDesdePortapapeles(*) {
         EditBox.Value := A_Clipboard
         EditBox.Focus()
         Send("^{End}")
-        TxtProgreso.Text := "Texto pegado del portapapeles."
+        TxtProgreso.Text := Txt("pegado")
     } else {
         EditBox.Focus()
-        TxtProgreso.Text := "El portapapeles está vacío."
+        TxtProgreso.Text := Txt("vacio")
     }
 }
 
@@ -133,7 +210,7 @@ AbortarTransmision(*) {
         Send("{Esc}")
     }
     hwndCtrlK := 0
-    TxtProgreso.Text := "Transmisión abortada."
+    TxtProgreso.Text := Txt("abortado")
     MostrarEnPosicionGuardada()
     EditBox.Focus()
 }
@@ -145,7 +222,7 @@ LeerWPMdeN1MM() {
     global wpmActual
     hwndEntry := ObtenerEntryWindowN1MM()
     if (hwndEntry = 0) {
-        TxtEstadoWPM.Text := "(No N1MM)"
+        TxtEstadoWPM.Text := Txt("no_n1mm")
         TxtEstadoWPM.Opt("cRed")
         return
     }
@@ -179,19 +256,20 @@ LeerWPMdeN1MM() {
                 IniWrite(wpmActual, IniFile, "Config", "WPM")
             }
         } else {
-            TxtEstadoWPM.Text := "(Manual)"
+            TxtEstadoWPM.Text := Txt("manual")
             TxtEstadoWPM.Opt("cGray")
         }
     } catch {
-        TxtEstadoWPM.Text := "(Manual)"
+        TxtEstadoWPM.Text := Txt("manual")
         TxtEstadoWPM.Opt("cGray")
     }
 }
 
 ; ==============================================================================
-; GUARDAR Y RESTAURAR POSICIÓN Y WPM
+; GUARDAR Y RESTAURAR POSICIÓN, WPM E IDIOMA
 ; ==============================================================================
 GuardarConfig() {
+    global idioma
     if WinExist("ahk_id " . MyGui.Hwnd) {
         WinGetPos(&x, &y,,, "ahk_id " . MyGui.Hwnd)
         if (x > -10000 && y > -10000) {
@@ -202,6 +280,7 @@ GuardarConfig() {
     if (EditWPM.Value != "" && Integer(EditWPM.Value) >= 5) {
         IniWrite(EditWPM.Value, IniFile, "Config", "WPM")
     }
+    IniWrite(idioma, IniFile, "Config", "Idioma")
 }
 
 MostrarEnPosicionGuardada(opciones := "") {
@@ -234,7 +313,7 @@ AlCambiarPortapapeles(DataType) {
             WinActivate("ahk_id " . MyGui.Hwnd)
             EditBox.Focus()
             Send("^{End}")
-            TxtProgreso.Text := "Listo: pulsa ENTER para transmitir."
+            TxtProgreso.Text := Txt("listo_enter")
         }
     }
 }
@@ -266,7 +345,7 @@ ProcesarYEnviar(*) {
     ; 2. Localizar la ventana principal (Entry Window) de N1MM
     hwndEntry := ObtenerEntryWindowN1MM()
     if (hwndEntry = 0) {
-        MsgBox("No se encuentra la ventana principal de N1MM Logger+.", "Error", "Icon!")
+        MsgBox(Txt("err_n1mm"), "Error", "Icon!")
         MostrarEnPosicionGuardada()
         EditBox.Focus()
         return
@@ -292,7 +371,7 @@ ProcesarYEnviar(*) {
     if (!ventanaAbierta) {
         WinActivate("ahk_id " . hwndEntry)
         if !WinWaitActive("ahk_id " . hwndEntry,, 1.5) {
-            TxtProgreso.Text := "Error: N1MM no respondió al foco."
+            TxtProgreso.Text := Txt("err_foco")
             return
         }
         Sleep(120)
@@ -308,7 +387,7 @@ ProcesarYEnviar(*) {
         }
 
         if (hwndActivo = hwndEntry) {
-            TxtProgreso.Text := "No se pudo abrir Ctrl+K (revisa modo CW)."
+            TxtProgreso.Text := Txt("err_ctrlk")
             MostrarEnPosicionGuardada()
             EditBox.Focus()
             return
@@ -326,7 +405,7 @@ ProcesarYEnviar(*) {
         if (abortarEnvio)
             return
 
-        TxtProgreso.Text := "Transmitiendo (" . A_Index . "/" . totalChars . ")..."
+        TxtProgreso.Text := Format(Txt("tx_prog"), A_Index, totalChars)
         SendEvent("{Text}" . A_LoopField)
 
         if (A_LoopField = " ") {
@@ -350,7 +429,7 @@ ProcesarYEnviar(*) {
     Sleep(100)
 
     ; 7. Volver a nuestra ventana dejando el texto intacto para poder repetir con Enter
-    TxtProgreso.Text := "Enviado OK."
+    TxtProgreso.Text := Txt("tx_ok")
     MostrarEnPosicionGuardada()
     WinActivate("ahk_id " . MyGui.Hwnd)
     EditBox.Focus()
