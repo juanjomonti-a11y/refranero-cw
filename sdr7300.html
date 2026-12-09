@@ -352,7 +352,7 @@
     return parts.join('.');
   }
 
-  function updateDisplay(syncSdr = true) {
+   function updateDisplay(syncSdr = true) {
     document.getElementById('freqDisplay').textContent = formatFreq(freqHz);
     document.getElementById('modeTag').textContent = modes[modeIdx];
     document.getElementById('stepTag').textContent = 'STEP ' + steps[stepIdx] + 'Hz';
@@ -367,11 +367,19 @@
       if (url) {
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => {
-          document.getElementById('sdrIframe').src = url;
+          const scrollActual = window.scrollY;
+          const ifr = document.getElementById('sdrIframe');
+          ifr.onload = () => {
+            window.scrollTo({ top: scrollActual, behavior: 'instant' });
+            setTimeout(() => window.scrollTo({ top: scrollActual, behavior: 'instant' }), 150);
+          };
+          ifr.src = url;
+          window.scrollTo({ top: scrollActual, behavior: 'instant' });
         }, 450);
       }
     }
   }
+
 
   function tuneVfo(e) {
     e.preventDefault();
@@ -496,7 +504,7 @@
     return 'p-6000,6000';
   }
 
-  function getSdrUrl() {
+    function getSdrUrl() {
     const id = document.getElementById('sdrSelector').value;
     let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
     if (!baseUrl) return '';
@@ -506,10 +514,11 @@
     const mode = modes[modeIdx].toLowerCase();
     const pb = getKiwiPassband(mode, filIdx);
 
-    return /kiwisdr|:8073|:8075|888/i.test(baseUrl)
-      ? `${baseUrl}/?f=${khz}${mode}${pb}`
+    return /kiwisdr|kiwi\.|:8073|:8075|888/i.test(baseUrl)
+      ? `${baseUrl}/?f=${khz}/${mode}/${pb}`
       : `${baseUrl}/#freq=${freqHz},mod=${mode}`;
   }
+
 
   function openExternalSDR() {
     const url = getSdrUrl();
