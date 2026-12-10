@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elecraft K4 · Frontal Real SDR</title>
+<style>
+  :root {
+    --neon-blue: #00d2ff;
+    --neon-amber: #ffaa00;
+    --neon-green: #00ff88;
+    --neon-glow: 0 0 10px rgba(0, 210, 255, 0.85), inset 0 0 6px rgba(0, 210, 255, 0.5);
+    --bg-dark: #0a0d12;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 15px;
+    background-color: var(--bg-dark);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sdr-toolbar {
+    width: 100%;
+    max-width: 1200px;
+    background: #141922;
+    border: 1px solid #2a3444;
+    border-radius: 8px;
+    padding: 10px 15px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sdr-toolbar select {
+    background: #0a0d12;
+    color: var(--neon-blue);
+    border: 1px solid var(--neon-blue);
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-weight: bold;
+    flex: 1;
+    min-width: 240px;
+    cursor: pointer;
+  }
+
+  .btn-open-sdr {
+    background: var(--neon-blue);
+    color: #000;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .btn-open-sdr:hover {
+    background: #7ae8ff;
+    box-shadow: var(--neon-glow);
+  }
+
+  .radio-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    aspect-ratio: 1600 / 618;
+    background-image: url('chasis_k4.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+  .active-ctrl {
+    position: absolute;
+    border: 2px solid var(--neon-blue);
+    box-shadow: var(--neon-glow);
+    background: rgba(0, 18, 32, 0.55);
+    color: #e6f9ff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(8px, 0.85vw, 12px);
+    font-weight: bold;
+    text-shadow: 0 0 4px #000;
+    padding: 0;
+  }
+
+  .active-ctrl:hover { background: rgba(0, 210, 255, 0.28); }
+  .active-ctrl.is-on {
+    background: rgba(0, 210, 255, 0.5);
+    color: #fff;
+    box-shadow: 0 0 14px #00d2ff, inset 0 0 8px #ffffff;
+  }
+
+  /* Atenuar todos los botones y ruedas (incluido POWER) cuando está apagado */
+  .radio-wrapper.is-off .active-ctrl {
+    border-color: rgba(0, 210, 255, 0.16);
+    box-shadow: none;
+    background: rgba(0, 10, 18, 0.45);
+    color: rgba(230, 249, 255, 0.25);
+    pointer-events: none;
+  }
+
+  /* Mantener POWER clicable aunque tenga el borde atenuado */
+  .radio-wrapper.is-off .btn-power {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  /* ===================================================================== */
+  /* SEGUNDA PARTE: COORDENADAS ELECRAFT K4 Y PANTALLA PANORÁMICA DOBLE    */
+  /* ===================================================================== */
+  .btn-power   { top: 13.8%; left: 4.5%;  width: 7.5%; height: 5.0%; border-radius: 5px; }
+
+  /* Diales columna izquierda */
+  .knob-filter { top: 35.4%; left: 13.7%; width: 4.5%; aspect-ratio: 1/1; border-radius: 50%; font-size: clamp(7px, 0.7vw, 10px); }
+  .knob-af     { top: 73.5%; left: 13.50%; width: 5.0%; aspect-ratio: 1/1; border-radius: 50%; font-size: clamp(8px, 0.8vw, 11px); }
+
+   /* Fila superior derecha: PRE, NB y NR */
+  .btn-pre     { top: 23.8%; left: 67.3%; width: 3.0%; height: 5.0%; border-radius: 4px; }
+  .btn-nb      { top: 23.8%; left: 75.0%; width: 3.0%; height: 5.0%; border-radius: 4px; }
+  .btn-nr      { top: 23.8%; left: 82.8%; width: 3.0%; height: 5.0%; border-radius: 4px; }
+
+  .btn-fil     { top: 32.8%; left: 67.3%; width: 3.0%; height: 5.0%; border-radius: 4px; }
+  .btn-ab      { top: 23.8%; left: 71.2%; width: 3.0%; height: 5.0%; border-radius: 4px; }
+  .btn-a2b     { top: 32.8%; left: 74.8%; width: 3.0%; height: 5.0%; border-radius: 4px; }
+  .btn-mode    { top: 32.8%; left: 82.8%; width: 3.0%; height: 5.0%; border-radius: 4px; }
+
+   /* Zona VFO A: FREQ, RATE y LOCK con borde curvo abrazando el dial */
+  .btn-freq {
+    top: 48.9%;
+    left: 67.5%;
+    width: 3.6%;
+    height: 5.7%;
+    /* [arriba-izq] [arriba-der] [abajo-der] [abajo-izq] */
+    border-radius: 5px 5px 18px 5px;
+    font-size: clamp(7px, 0.7vw, 10px);
+  }
+
+  .btn-rate {
+    top: 48.9%;
+    left: 82.2%;
+    width: 3.6%;
+    height: 5.7%;
+    border-radius: 5px 5px 5px 18px;
+  }
+
+  .btn-lock {
+    top: 77.2%;
+    left: 67.5%;
+    width: 3.6%;
+    height: 6.0%;
+    border-radius: 5px 18px 5px 5px;
+    font-size: clamp(7px, 0.7vw, 10px);
+  }
+
+
+  .knob-vfo-a  {
+    top: 51.9%; left: 70.9%; width: 12.2%; aspect-ratio: 1/1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,210,255,0.12) 0%, rgba(0,20,35,0.45) 100%);
+  }
+  .vfo-dimple  {
+    position: absolute; width: 17%; height: 17%; border-radius: 50%;
+    border: 1px solid var(--neon-blue); top: 14%; left: 41.5%; background: rgba(0, 210, 255, 0.35);
+  }
+
+  /* Zona Sub-Receptor B (RIT, XIT y Dial OFS / VFO B) */
+  .btn-rit     { top: 53.0%; left: 87.8%; width: 3.6%; height: 4.8%; border-radius: 4px; }
+  .btn-xit     { top: 53.0%; left: 93.0%; width: 3.6%; height: 4.8%; border-radius: 4px; }
+  .knob-vfo-b  {
+    top: 66.9%; left: 89.4%; width: 6.0%; aspect-ratio: 1/1; border-radius: 50%;
+    border-color: var(--neon-green);
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.7), inset 0 0 6px rgba(0, 255, 136, 0.4);
+  }
+
+  /* LEDs superiores sobre el dial principal */
+  .k4-led { position: absolute; top: 43.2%; width: 1.5%; height: 1.4%; border-radius: 2px; background: #1e293b; border: 1px solid #334155; }
+  .led-tx { left: 70.1%; }  
+  .led-df { left: 73.1%; }
+  .led-sub { left: 78.7%; }
+  .led-div { top: 43.2%; left: 81.6%; }
+  .k4-led.on-amber { background: #ffaa00; box-shadow: 0 0 8px #ffaa00; }
+  .k4-led.on-green { background: #00ff88; box-shadow: 0 0 8px #00ff88; }
+
+  /* Pantalla Panorámica Doble Elecraft K4 */
+  .lcd-screen {
+    position: absolute;
+    top: 18.8%;
+    left: 21.5%;
+    width: 42.9%;
+    height: 61.2%;
+    border-radius: 5px;
+    background: #02060d;
+    border: 2px solid var(--neon-blue);
+    box-shadow: inset 0 0 24px rgba(0, 210, 255, 0.3);
+    padding: 1.4% 1.8%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .lcd-screen.powered-off { filter: brightness(0.05); pointer-events: none; }
+
+  /* Cabecera Dual VFO A / VFO B */
+  .k4-top-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 6px;
+    align-items: center;
+    border-bottom: 1px solid #1e3a5f;
+    padding-bottom: 4px;
+  }
+
+  .vfo-box { display: flex; flex-direction: column; }
+  .vfo-box.right { align-items: flex-end; }
+  .vfo-header { display: flex; gap: 5px; align-items: center; font-size: clamp(8px, 0.85vw, 11px); }
+  .vfo-badge-a { background: var(--neon-blue); color: #000; padding: 1px 5px; border-radius: 3px; font-weight: bold; }
+  .vfo-badge-b { background: var(--neon-green); color: #000; padding: 1px 5px; border-radius: 3px; font-weight: bold; }
+
+  .freq-a { font-family: 'Courier New', monospace; font-size: clamp(15px, 2.1vw, 28px); font-weight: bold; color: #fff; text-shadow: 0 0 8px rgba(0, 210, 255, 0.7); }
+  .freq-b { font-family: 'Courier New', monospace; font-size: clamp(15px, 2.1vw, 28px); font-weight: bold; color: #b9fbc0; text-shadow: 0 0 8px rgba(0, 255, 136, 0.5); }
+
+  .s-bar-mini { height: 5px; width: 100%; max-width: 120px; background: #132238; border-radius: 2px; overflow: hidden; margin-top: 2px; }
+  .s-fill-a { height: 100%; width: 65%; background: linear-gradient(90deg, #00d2ff 0%, #00ff88 75%, #ff3b3b 100%); transition: width 0.08s; }
+  .s-fill-b { height: 100%; width: 42%; background: linear-gradient(90deg, #00ff88 0%, #ffaa00 80%, #ff3b3b 100%); transition: width 0.08s; }
+
+  .k4-center-status {
+    text-align: center;
+    font-size: clamp(7px, 0.75vw, 10px);
+    color: #94a3b8;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .badge { background: #0b2948; border: 1px solid #1d5b96; padding: 1px 4px; border-radius: 3px; color: #6c8eb5; font-weight: bold; }
+  .badge.active-tag { background: var(--neon-blue); border-color: #fff; color: #000; }
+
+  /* Doble Espectro y Cascada Panorámica */
+  .dual-waterfall-box {
+    position: relative;
+    width: 100%;
+    height: 56%;
+    background: #030a16;
+    border: 1px solid #1e4d7b;
+    overflow: hidden;
+  }
+  #k4Canvas { width: 100%; height: 100%; display: block; }
+
+  /* Barra táctil inferior dentro de la pantalla LCD */
+  .lcd-softkeys {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    padding-top: 3px;
+  }
+  .softkey-btn {
+    background: #0d253f;
+    border: 1px solid #2b6cb0;
+    color: #e2e8f0;
+    border-radius: 3px;
+    padding: 3px 2px;
+    font-size: clamp(8px, 0.8vw, 11px);
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+  }
+  .softkey-btn:hover { background: var(--neon-blue); color: #000; }
+  .softkey-btn.skin-key { border-color: var(--neon-amber); color: var(--neon-amber); }
+  .softkey-btn.skin-key:hover { background: var(--neon-amber); color: #000; }
+
+  /* Overlays internos (Bandas y Selector de Skin) */
+  .lcd-overlay {
+    position: absolute; inset: 0; background: rgba(3, 10, 20, 0.96); z-index: 15;
+    display: none; flex-direction: column; justify-content: space-between; padding: 3%;
+  }
+  .lcd-overlay.open { display: flex; }
+  .overlay-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .skin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .ov-btn {
+    background: #0d2137; border: 1px solid var(--neon-blue); color: #fff;
+    padding: 7px 4px; border-radius: 4px; font-size: clamp(9px, 0.9vw, 12px); cursor: pointer; font-weight: bold;
+  }
+  .ov-btn:hover { background: var(--neon-blue); color: #000; }
+  .ov-btn.current-skin { border-color: var(--neon-amber); color: var(--neon-amber); }
+
+  .sdr-frame-container { width: 100%; max-width: 1200px; margin-top: 15px; border: 1px solid var(--neon-blue); border-radius: 8px; overflow: hidden; display: none; }
+  .sdr-frame-container iframe { width: 100%; height: 480px; border: none; }
+
+  /* Modal Manual */
+  .info-modal-backdrop { position: fixed; inset: 0; background: rgba(3, 7, 14, 0.88); z-index: 1000; display: none; justify-content: center; align-items: center; padding: 16px; }
+  .info-modal-backdrop.open { display: flex; }
+  .info-modal-box { background: #111622; border: 2px solid var(--neon-blue); border-radius: 10px; max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px 24px; color: #e2e8f0; line-height: 1.55; user-select: text; }
+  .info-modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a3444; padding-bottom: 10px; margin-bottom: 14px; }
+  .info-modal-header h3 { margin: 0; color: var(--neon-blue); font-size: 1.15rem; }
+  .info-modal-box h4 { color: #7ee8fa; margin: 14px 0 6px; font-size: 0.95rem; }
+  .info-modal-box ul { margin: 0 0 10px 18px; padding: 0; font-size: 0.88rem; color: #cbd5e1; }
+  .info-modal-box li { margin-bottom: 6px; }
+</style>
+</head>
+<!-- ===================================================================== -->
+<!-- TERCERA PARTE (TRAMO A): BARRA SDR Y MANUAL DE USUARIO                -->
+<!-- ===================================================================== -->
+<body>
+
+  <div style="width:100%; max-width:1200px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+    <span id="topBannerTitle" style="font-size:0.85rem; font-weight:bold; color:#7ee8fa; letter-spacing:0.5px;">📻 ELECRAFT K4 · RECEPTOR VIRTUAL DUAL HF / 6M</span>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button class="btn-open-sdr" onclick="setUiLang('es')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">ES</button>
+      <button class="btn-open-sdr" onclick="setUiLang('en')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">EN</button>
+      <button class="btn-open-sdr" onclick="abrirManualIdioma('es')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇪🇸 Manual de Usuario</button>
+      <button class="btn-open-sdr" onclick="abrirManualIdioma('en')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇬🇧 User Manual</button>
+    </div>
+  </div>
+
+  <div class="sdr-toolbar">
+    <select id="sdrSelector" onchange="cargarPresetGuardado()">
+      <option id="optSlot1" value="slot1">📡 Slot 1 · 770net.de (HTTPS · Listo)</option>
+      <option id="optSlot2" value="slot2">📡 Slot 2 · DB0NAS (HTTPS · Listo)</option>
+      <option id="optSlot3" value="slot3">📡 Slot 3 · Personalizado 1 (Pega URL)</option>
+      <option id="optSlot4" value="slot4">📡 Slot 4 · Personalizado 2 (Pega URL)</option>
+      <option id="optSlot5" value="slot5">📡 Slot 5 · Personalizado 3 (Pega URL)</option>
+      <option id="optSlot6" value="slot6">📡 Slot 6 · Personalizado 4 (Pega URL)</option>
+    </select>
+    <input type="text" id="sdrCustomUrl" placeholder="Pega aquí la URL de un SDR activo (ej. https://...)" style="background:#0a0d12;color:#00d2ff;border:1px solid #2a3444;padding:6px 10px;border-radius:5px;flex:2;min-width:220px;user-select:text;" onkeydown="if(event.key==='Enter') guardarSdrSlot()">
+    <button class="btn-open-sdr" id="btnSaveSdr" onclick="guardarSdrSlot()">💾 Guardar</button>
+    <button class="btn-open-sdr" id="btnEmbedSdr" onclick="toggleEmbedSDR()">📺 Incrustar SDR aquí</button>
+    <button class="btn-open-sdr" id="btnExtSdr" onclick="openExternalSDR()">↗ Abrir SDR directo</button>
+    <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
+  </div>
+
+  <!-- MODAL MANUAL DE USUARIO -->
+  <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+    <div class="info-modal-box">
+      <div class="info-modal-header">
+        <h3 id="manualTitle">📖 Manual de Usuario · Elecraft K4 Virtual</h3>
+        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
+      </div>
+      <div id="manualContentEs">
+        <h4>1. Doble Receptor VFO A y VFO B</h4>
+        <ul>
+          <li>La rueda grande controla el <strong>VFO A</strong> (frecuencia enviada al SDR inferior tras 450 ms) y la rueda derecha verde ajusta el <strong>VFO B (Sub RX)</strong> de forma independiente en pantalla.</li>
+          <li>Pulsa <strong>A/B</strong> para intercambiar ambos receptores o <strong>A&gt;B</strong> para copiar la frecuencia del VFO A al VFO B.</li>
+        </ul>
+        <h4>2. Cambio de Skin desde la pantalla</h4>
+        <ul>
+          <li>Pulsa el botón táctil ámbar <strong>SKIN</strong> en la esquina inferior derecha de la pantalla LCD para cambiar al instante entre el <strong>Elecraft K4</strong> y el <strong>ICOM IC-7300MK2+</strong> conservando tus memorias SDR.</li>
+        </ul>
+      </div>
+      <div id="manualContentEn" style="display:none;">
+        <h4>1. Dual Receiver VFO A &amp; VFO B</h4>
+        <ul>
+          <li>The main dial tunes <strong>VFO A</strong> (synced to the embedded SDR below after 450 ms) and the green right dial independently tunes <strong>VFO B (Sub RX)</strong> on the dual panadapter.</li>
+          <li>Press <strong>A/B</strong> to swap receivers or <strong>A&gt;B</strong> to copy VFO A into VFO B.</li>
+        </ul>
+        <h4>2. Switching Skins from the LCD</h4>
+        <ul>
+          <li>Tap the amber <strong>SKIN</strong> softkey at the bottom-right of the LCD screen to switch between <strong>Elecraft K4</strong> and <strong>ICOM IC-7300MK2+</strong> while keeping your saved SDR slots.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+<!-- ===================================================================== -->
+<!-- TERCERA PARTE (TRAMO B): CONTROLES K4, PANTALLA DOBLE Y OVERLAYS      -->
+<!-- ===================================================================== -->
+  <div class="radio-wrapper is-off" id="radioWrapper">
+    <button class="active-ctrl btn-power" id="btnPower" onclick="togglePower()">POWER</button>
+
+    <div class="active-ctrl knob-filter" id="knobFilter" onwheel="cycleFilter()" onclick="cycleFilter()" title="Filtro"><span id="filKnobLbl">2.4k</span></div>
+    <div class="active-ctrl knob-af" id="knobAf" onwheel="adjustGain(event)" title="Volumen AF"><span id="afLabel">AF 85%</span></div>
+
+    <button class="active-ctrl btn-pre" id="btnPre" onclick="cyclePreamp(this)">PRE</button>
+    <button class="active-ctrl btn-nb" id="btnNb" onclick="toggleBadge('tagNb', this)">NB</button>
+    <button class="active-ctrl btn-nr" id="btnNr" onclick="toggleBadge('tagNr', this)">NR</button>
+    <button class="active-ctrl btn-fil" onclick="cycleFilter()">FIL</button>
+    <button class="active-ctrl btn-ab" onclick="swapVfo()">A/B</button>
+    <button class="active-ctrl btn-a2b" onclick="copyAtoB()">A&gt;B</button>
+    <button class="active-ctrl btn-mode" onclick="cycleMode()">MODE</button>
+
+    <button class="active-ctrl btn-freq" onclick="promptFreq()">FREQ</button>
+    <button class="active-ctrl btn-rate" onclick="cycleStep()">RATE</button>
+    <button class="active-ctrl btn-lock" id="btnLock" onclick="toggleLock(this)">LOCK</button>
+
+    <div class="k4-led led-tx" id="ledTx"></div>
+    <div class="k4-led led-df" id="ledDf"></div>
+    <div class="k4-led led-sub" id="ledSub"></div>
+    <div class="k4-led led-div" id="ledDiv"></div>
+
+    <div class="active-ctrl knob-vfo-a" id="knobVfoA" onwheel="tuneVfoA(event)" title="Rueda ratón: Sintonizar VFO A">
+      <div class="vfo-dimple"></div>
+    </div>
+
+    <button class="active-ctrl btn-rit" id="btnRit" onclick="toggleRitXit('RIT', this)">RIT</button>
+    <button class="active-ctrl btn-xit" id="btnXit" onclick="toggleRitXit('XIT', this)">XIT</button>
+    <div class="active-ctrl knob-vfo-b" id="knobVfoB" onwheel="tuneVfoB(event)" title="Rueda ratón: Sintonizar VFO B (Sub RX)">
+      <span style="font-size:9px;color:#b9fbc0;">VFO B</span>
+    </div>
+
+    <!-- Pantalla Panorámica Doble Elecraft K4 -->
+    <div class="lcd-screen powered-off" id="lcdScreen">
+      <div class="k4-top-grid">
+        <div class="vfo-box">
+          <div class="vfo-header">
+            <span class="vfo-badge-a">A</span>
+            <span class="badge active-tag" id="modeTagA">LSB</span>
+            <span class="badge active-tag" id="filTag">FIL1 2.4k</span>
+          </div>
+          <div class="freq-a" id="freqDisplayA">7.074.63</div>
+          <div class="s-bar-mini"><div class="s-fill-a" id="sBarA"></div></div>
+        </div>
+
+        <div class="k4-center-status">
+          <span class="badge" id="stepTag">RATE 100Hz</span>
+          <div style="display:flex;gap:3px;justify-content:center;">
+            <span class="badge" id="tagPre">PRE OFF</span>
+            <span class="badge" id="tagNb">NB</span>
+            <span class="badge" id="tagNr">NR</span>
+          </div>
+          <span class="badge" id="tagRit">RIT/XIT OFF</span>
+        </div>
+
+        <div class="vfo-box right">
+          <div class="vfo-header">
+            <span class="badge" id="subRxTag" style="color:#00ff88;border-color:#00ff88;">SUB RX</span>
+            <span class="badge active-tag" id="modeTagB" style="background:#00ff88;">USB</span>
+            <span class="vfo-badge-b">B</span>
+          </div>
+          <div class="freq-b" id="freqDisplayB">14.183.45</div>
+          <div class="s-bar-mini"><div class="s-fill-b" id="sBarB"></div></div>
+        </div>
+      </div>
+
+      <div class="dual-waterfall-box">
+        <canvas id="k4Canvas"></canvas>
+      </div>
+
+      <div class="lcd-softkeys">
+        <button class="softkey-btn" onclick="toggleOverlay('bandOverlay')">BAND</button>
+        <button class="softkey-btn" onclick="cycleMode()">MODE</button>
+        <button class="softkey-btn" onclick="toggleSubRx()">SUB RX</button>
+        <button class="softkey-btn" onclick="swapVfo()">A/B</button>
+        <button class="softkey-btn" onclick="promptFreq()">FREQ</button>
+        <button class="softkey-btn skin-key" onclick="toggleOverlay('skinOverlay')">SKIN ▾</button>
+      </div>
+
+      <!-- Overlay Bandas -->
+      <div class="lcd-overlay" id="bandOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:var(--neon-blue);font-size:12px;">ELECRAFT K4 · DIRECT BAND SELECTION</strong>
+          <button class="ov-btn" style="padding:2px 8px;" onclick="toggleOverlay('bandOverlay')">CERRAR</button>
+        </div>
+        <div class="overlay-grid">
+          <button class="ov-btn" onclick="setBand(1840000,'LSB')">160M (1.8)</button>
+          <button class="ov-btn" onclick="setBand(3705000,'LSB')">80M (3.5)</button>
+          <button class="ov-btn" onclick="setBand(5357000,'USB')">60M (5.3)</button>
+          <button class="ov-btn" onclick="setBand(7074630,'LSB')">40M (7.0)</button>
+          <button class="ov-btn" onclick="setBand(10136000,'USB')">30M (10.1)</button>
+          <button class="ov-btn" onclick="setBand(14183450,'USB')">20M (14.1)</button>
+          <button class="ov-btn" onclick="setBand(18100000,'USB')">17M (18.1)</button>
+          <button class="ov-btn" onclick="setBand(21250000,'USB')">15M (21.2)</button>
+          <button class="ov-btn" onclick="setBand(24940000,'USB')">12M (24.9)</button>
+          <button class="ov-btn" onclick="setBand(28450000,'USB')">10M (28.4)</button>
+          <button class="ov-btn" onclick="setBand(50150000,'USB')">6M (50.1)</button>
+          <button class="ov-btn" onclick="setBand(144300000,'USB')">2M (144.3)</button>
+        </div>
+      </div>
+
+      <!-- Overlay Selector de Skins -->
+      <div class="lcd-overlay" id="skinOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:var(--neon-amber);font-size:12px;">SELECT TRANSCEIVER SKIN</strong>
+          <button class="ov-btn" style="padding:2px 8px;" onclick="toggleOverlay('skinOverlay')">CERRAR</button>
+        </div>
+        <div class="skin-grid">
+          <button class="ov-btn" onclick="cambiarSkin('sdr7300.html')">📻 ICOM IC-7300MK2+</button>
+          <button class="ov-btn current-skin" onclick="toggleOverlay('skinOverlay')">📻 Elecraft K4</button>
+          <button class="ov-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Yaesu FTX-1 (Pronto)</button>
+          <button class="ov-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Kenwood TS-890S (Pronto)</button>
+          <button class="ov-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Flex 8400M (Pronto)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sdr-frame-container" id="sdrFrameBox">
+    <iframe id="sdrIframe" src=""></iframe>
+  </div>
+
+
+<!-- ===================================================================== -->
+<!-- CUARTA PARTE (TRAMO A): VARIABLES Y CONTROLES DEL ELECRAFT K4         -->
+<!-- ===================================================================== -->
+<script>
+  let freqA = 7074630;
+  let freqB = 14183450;
+  const modes = ['LSB', 'USB', 'CW', 'DATA', 'AM', 'FM'];
+  let modeIdxA = 0;
+  let modeIdxB = 1;
+  const steps = new Array(10, 100, 1000, 5000);
+  let stepIdx = 1;
+  const filters = ['FIL1 2.4k', 'FIL2 1.8k', 'FIL3 500Hz'];
+  const filShort = ['2.4k', '1.8k', '500Hz'];
+  let filIdx = 0;
+  let preampState = 0;
+  let afGain = 85;
+  let angleA = 0;
+  let angleB = 0;
+  let isPowered = false;
+  let isLocked = false;
+  let subRxActive = true;
+  let syncTimer = null;
+
+  const SLOTS_DEFECTO = {
+    slot1: 'https://' + 'kiwi.' + '770net' + '.de:8073',
+    slot2: 'https://' + 'kwsdr.' + 'db0nas' + '.de',
+    slot3: '', slot4: '', slot5: '', slot6: ''
+  };
+
+  let sdrSlots = Object.assign({}, SLOTS_DEFECTO, JSON.parse(localStorage.getItem('ic7300_slots') || '{}'));
+  if (!sdrSlots.slot1) sdrSlots.slot1 = SLOTS_DEFECTO.slot1;
+  if (!sdrSlots.slot2) sdrSlots.slot2 = SLOTS_DEFECTO.slot2;
+
+  function formatFreq(hz) {
+    let khz = (hz / 1000).toFixed(2);
+    let parts = khz.split('.');
+    let entero = parts.at(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return entero + '.' + parts.at(1);
+  }
+
+  function updateDivLed() {
+    const divActive = isPowered && subRxActive && (freqA === freqB);
+    const ledDiv = document.getElementById('ledDiv');
+    if (ledDiv) ledDiv.classList.toggle('on-amber', divActive);
+  }
+
+  function updateDisplay(syncSdr = true) {
+    document.getElementById('freqDisplayA').textContent = formatFreq(freqA);
+    document.getElementById('freqDisplayB').textContent = formatFreq(freqB);
+    document.getElementById('modeTagA').textContent = modes.at(modeIdxA);
+    document.getElementById('modeTagB').textContent = modes.at(modeIdxB);
+    document.getElementById('stepTag').textContent = 'RATE ' + steps.at(stepIdx) + 'Hz';
+    document.getElementById('filTag').textContent = filters.at(filIdx);
+    document.getElementById('filKnobLbl').textContent = filShort.at(filIdx);
+
+    if (syncSdr) {
+      const box = document.getElementById('sdrFrameBox');
+      if (box && box.style.display === 'block') {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          const url = getSdrUrl();
+          if (url) document.getElementById('sdrIframe').src = url;
+        }, 450);
+      }
+    }
+  }
+
+  function tuneVfoA(e) {
+    e.preventDefault();
+    if (!isPowered || isLocked) return;
+    const dir = e.deltaY < 0 ? 1 : -1;
+    freqA = Math.max(100000, freqA + dir * steps.at(stepIdx));
+    angleA = (angleA + dir * 15) % 360;
+    document.getElementById('knobVfoA').style.transform = `rotate(${angleA}deg)`;
+    updateDisplay(true);
+    updateDivLed();
+  }
+
+  function tuneVfoB(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    const dir = e.deltaY < 0 ? 1 : -1;
+    freqB = Math.max(100000, freqB + dir * steps.at(stepIdx));
+    angleB = (angleB + dir * 18) % 360;
+    document.getElementById('knobVfoB').style.transform = `rotate(${angleB}deg)`;
+    updateDisplay(false);
+    updateDivLed();
+  }
+
+  function adjustGain(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    afGain = Math.min(100, Math.max(0, afGain + (e.deltaY < 0 ? 5 : -5)));
+    document.getElementById('afLabel').textContent = `AF ${afGain}%`;
+  }
+
+  function cycleMode() { if (isPowered) { modeIdxA = (modeIdxA + 1) % modes.length; updateDisplay(true); } }
+  function cycleStep() { if (isPowered) { stepIdx = (stepIdx + 1) % steps.length; updateDisplay(false); } }
+  function cycleFilter() { if (isPowered) { filIdx = (filIdx + 1) % filters.length; updateDisplay(false); } }
+
+  function toggleOverlay(id) {
+    if (!isPowered) return;
+    const target = document.getElementById(id);
+    const wasOpen = target.classList.contains('open');
+    document.querySelectorAll('.lcd-overlay').forEach(el => el.classList.remove('open'));
+    if (!wasOpen) target.classList.add('open');
+  }
+
+  function cambiarSkin(archivo) { window.location.href = archivo; }
+
+  function setBand(newHz, newMode) {
+    freqA = newHz;
+    modeIdxA = modes.indexOf(newMode);
+    document.getElementById('bandOverlay').classList.remove('open');
+    updateDisplay(true);
+    updateDivLed();
+  }
+
+  function swapVfo() {
+    if (!isPowered) return;
+    [freqA, freqB] = [freqB, freqA];
+    [modeIdxA, modeIdxB] = [modeIdxB, modeIdxA];
+    updateDisplay(true);
+    updateDivLed();
+  }
+
+  function copyAtoB() {
+    if (!isPowered) return;
+    freqB = freqA;
+    modeIdxB = modeIdxA;
+    updateDisplay(false);
+    updateDivLed();
+  }
+
+  function promptFreq() {
+    if (!isPowered) return;
+    let input = prompt("Introduce frecuencia VFO A en kHz (ej. 7074.63):", (freqA / 1000));
+    if (input && !isNaN(input)) {
+      freqA = Math.round(parseFloat(input) * 1000);
+      updateDisplay(true);
+      updateDivLed();
+    }
+  }
+
+         /* ===================================================================== */
+  /* CUARTA PARTE (TRAMO B): INDICADORES, MANUAL Y CONEXIÓN SDR            */
+  /* ===================================================================== */
+  function cyclePreamp(btn) {
+    if (!isPowered) return;
+    preampState = (preampState + 1) % 3;
+    const tag = document.getElementById('tagPre');
+    if (preampState === 0) { btn.classList.remove('is-on'); btn.textContent = 'PRE'; tag.textContent = 'PRE OFF'; tag.classList.remove('active-tag'); }
+    else if (preampState === 1) { btn.classList.add('is-on'); btn.textContent = 'PRE1'; tag.textContent = 'PRE 1'; tag.classList.add('active-tag'); }
+    else { btn.classList.add('is-on'); btn.textContent = 'ATTN'; tag.textContent = 'ATTN'; tag.classList.add('active-tag'); }
+  }
+
+  function toggleBadge(tagId, btn) {
+    if (!isPowered) return;
+    btn.classList.toggle('is-on');
+    document.getElementById(tagId).classList.toggle('active-tag', btn.classList.contains('is-on'));
+  }
+
+  function toggleLock(btn) {
+    if (!isPowered) return;
+    isLocked = !isLocked;
+    btn.classList.toggle('is-on', isLocked);
+  }
+
+  function toggleSubRx() {
+    if (!isPowered) return;
+    subRxActive = !subRxActive;
+    document.getElementById('ledSub').classList.toggle('on-green', subRxActive);
+    document.getElementById('subRxTag').style.opacity = subRxActive ? '1' : '0.35';
+    updateDivLed();
+  }
+
+  function toggleRitXit(tipo, btn) {
+    if (!isPowered) return;
+    btn.classList.toggle('is-on');
+    const ritOn = document.getElementById('btnRit').classList.contains('is-on');
+    const xitOn = document.getElementById('btnXit').classList.contains('is-on');
+    const tag = document.getElementById('tagRit');
+    const led = document.getElementById('ledDf');
+    if (ritOn || xitOn) {
+      tag.textContent = (ritOn ? 'RIT ' : '') + (xitOn ? 'XIT' : '');
+      tag.classList.add('active-tag');
+      led.classList.add('on-amber');
+    } else {
+      tag.textContent = 'RIT/XIT OFF';
+      tag.classList.remove('active-tag');
+      led.classList.remove('on-amber');
+    }
+  }
+
+  function togglePower() {
+    isPowered = !isPowered;
+    document.getElementById('btnPower').classList.toggle('is-on', isPowered);
+    document.getElementById('lcdScreen').classList.toggle('powered-off', !isPowered);
+    document.getElementById('radioWrapper').classList.toggle('is-off', !isPowered);
+    document.getElementById('ledTx').classList.toggle('on-green', isPowered);
+    document.getElementById('ledSub').classList.toggle('on-green', isPowered && subRxActive);
+
+    const ritOn = document.getElementById('btnRit').classList.contains('is-on');
+    const xitOn = document.getElementById('btnXit').classList.contains('is-on');
+    document.getElementById('ledDf').classList.toggle('on-amber', isPowered && (ritOn || xitOn));
+
+    updateDivLed();
+
+    if (!isPowered) {
+      document.getElementById('sBarA').style.width = '0%';
+      document.getElementById('sBarB').style.width = '0%';
+      const box = document.getElementById('sdrFrameBox');
+      const iframe = document.getElementById('sdrIframe');
+      if (box && iframe) {
+        box.style.display = 'none';
+        iframe.src = '';
+      }
+    }
+  }
+
+  function toggleManualModal(abrir) { document.getElementById('manualModal').classList.toggle('open', abrir); }
+
+  function setUiLang(lang) {
+    localStorage.setItem('sdr_ui_lang', lang);
+    const isEn = lang === 'en';
+    document.getElementById('topBannerTitle').textContent = isEn
+      ? '📻 ELECRAFT K4 · DUAL VIRTUAL HF / 6M TRANSCEIVER'
+      : '📻 ELECRAFT K4 · RECEPTOR VIRTUAL DUAL HF / 6M';
+    document.getElementById('optSlot1').textContent = isEn ? '📡 Slot 1 · 770net.de (HTTPS · Ready)' : '📡 Slot 1 · 770net.de (HTTPS · Listo)';
+    document.getElementById('optSlot2').textContent = isEn ? '📡 Slot 2 · DB0NAS (HTTPS · Ready)' : '📡 Slot 2 · DB0NAS (HTTPS · Listo)';
+    for (let i = 3; i <= 6; i++) {
+      document.getElementById('optSlot' + i).textContent = isEn ? `📡 Slot ${i} · Custom ${i-2} (Paste URL)` : `📡 Slot ${i} · Personalizado ${i-2} (Pega URL)`;
+    }
+    document.getElementById('sdrCustomUrl').placeholder = isEn ? 'Paste an active SDR URL here (e.g. https://...)' : 'Pega aquí la URL de un SDR activo (ej. https://...)';
+    document.getElementById('btnSaveSdr').textContent = isEn ? '💾 Save' : '💾 Guardar';
+    document.getElementById('btnEmbedSdr').textContent = isEn ? '📺 Embed SDR here' : '📺 Incrustar SDR aquí';
+    document.getElementById('btnExtSdr').textContent = isEn ? '↗ Open SDR directly' : '↗ Abrir SDR directo';
+    document.getElementById('btnMapSdr').textContent = isEn ? '🌍 KiwiSDR Map' : '🌍 Mapa KiwiSDR';
+  }
+
+  function abrirManualIdioma(lang) {
+    setUiLang(lang);
+    const isEn = lang === 'en';
+    document.getElementById('manualContentEs').style.display = isEn ? 'none' : 'block';
+    document.getElementById('manualContentEn').style.display = isEn ? 'block' : 'none';
+    document.getElementById('manualTitle').textContent = isEn ? '📖 User Manual · Elecraft K4 Virtual' : '📖 Manual de Usuario · Elecraft K4 Virtual';
+    toggleManualModal(true);
+  }
+
+  function abrirMapaKiwi() {
+    window.open('http://' + 'kiwisdr' + '.com' + '/pub' + 'lic/', '_blank');
+  }
+
+  function cargarPresetGuardado() {
+    const id = document.getElementById('sdrSelector').value;
+    document.getElementById('sdrCustomUrl').value = sdrSlots[id] || '';
+    const box = document.getElementById('sdrFrameBox');
+    if (box && box.style.display === 'block' && sdrSlots[id]) document.getElementById('sdrIframe').src = getSdrUrl();
+  }
+
+  function guardarSdrSlot() {
+    const id = document.getElementById('sdrSelector').value;
+    let url = document.getElementById('sdrCustomUrl').value.trim().replace(/\/+$/, '');
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    sdrSlots[id] = url;
+    localStorage.setItem('ic7300_slots', JSON.stringify(sdrSlots));
+    document.getElementById('sdrCustomUrl').value = url;
+    const box = document.getElementById('sdrFrameBox');
+    if (box && box.style.display === 'block') document.getElementById('sdrIframe').src = getSdrUrl();
+  }
+
+  function getSdrUrl() {
+    const id = document.getElementById('sdrSelector').value;
+    let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
+    if (!baseUrl) return '';
+    if (!/^https?:\/\//i.test(baseUrl)) baseUrl = 'https://' + baseUrl;
+    const khz = (freqA / 1000).toFixed(2);
+    const mode = modes.at(modeIdxA).toLowerCase().replace('data', 'usb');
+    return /kiwisdr|kiwi\.|:8073|:8075|888/i.test(baseUrl) ? `${baseUrl}/?f=${khz}${mode}` : `${baseUrl}/#freq=${freqA},mod=${mode}`;
+  }
+
+  function openExternalSDR() {
+    const url = getSdrUrl();
+    if (!url) { alert('Pega primero la URL de un receptor SDR.'); return; }
+    if (!isPowered) togglePower();
+    window.open(url, '_blank');
+  }
+
+  function toggleEmbedSDR() {
+    const box = document.getElementById('sdrFrameBox');
+    const iframe = document.getElementById('sdrIframe');
+    if (box.style.display === 'block') {
+      box.style.display = 'none';
+      iframe.src = '';
+    } else {
+      const url = getSdrUrl();
+      if (!url) { alert('Pega primero la URL de un receptor SDR.'); return; }
+      if (!isPowered) togglePower();
+      iframe.src = url;
+      box.style.display = 'block';
+    }
+  }
+
+
+  /* ===================================================================== */
+  /* CUARTA PARTE (TRAMO C): MOTOR DOBLE CASCADA K4 Y ARRANQUE             */
+  /* ===================================================================== */
+  const k4Canvas = document.getElementById('k4Canvas');
+  const k4Ctx = k4Canvas.getContext('2d', { willReadFrequently: true });
+  let wfDual = null;
+
+  function resizeK4Scope() {
+    const rect = k4Canvas.parentElement.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      k4Canvas.width = Math.floor(rect.width);
+      k4Canvas.height = Math.floor(rect.height);
+      wfDual = document.createElement('canvas');
+      wfDual.width = k4Canvas.width;
+      wfDual.height = Math.floor(k4Canvas.height * 0.56);
+      const bCtx = wfDual.getContext('2d');
+      bCtx.fillStyle = '#030c1c';
+      bCtx.fillRect(0, 0, wfDual.width, wfDual.height);
+    }
+  }
+  window.addEventListener('resize', resizeK4Scope);
+
+  function renderK4Loop() {
+    if (!wfDual || k4Canvas.width !== Math.floor(k4Canvas.parentElement.getBoundingClientRect().width)) resizeK4Scope();
+
+    if (isPowered && wfDual && k4Canvas.width > 0) {
+      const w = k4Canvas.width;
+      const h = k4Canvas.height;
+      const halfW = Math.floor(w * 0.5);
+      const specH = Math.floor(h * 0.44);
+      const wfH = h - specH;
+      const now = Date.now() * 0.004;
+
+      const sig = new Float32Array(w);
+      const boost = preampState === 1 ? 0.15 : (preampState === 2 ? -0.18 : 0);
+      const nr = document.getElementById('btnNr').classList.contains('is-on') ? 0.45 : 1.0;
+
+      for (let x = 0; x < w; x++) {
+        const isRight = x >= halfW;
+        const localNorm = isRight ? (x - halfW) / halfW : x / halfW;
+        const dist = Math.abs(localNorm - 0.5);
+        let v = (0.13 + Math.random() * 0.13 * nr) + boost;
+
+        if (!isRight) {
+          v += (0.45 + 0.25 * Math.sin(now * 2.4)) * Math.exp(-(dist * dist) / 0.0008);
+          v += 0.30 * Math.exp(-Math.pow(localNorm - 0.22, 2) / 0.0006);
+        } else if (subRxActive) {
+          v += (0.38 + 0.22 * Math.cos(now * 1.9)) * Math.exp(-(dist * dist) / 0.0008);
+          v += 0.26 * Math.exp(-Math.pow(localNorm - 0.76, 2) / 0.0006);
+        } else {
+          v *= 0.35;
+        }
+        sig[x] = Math.max(0.03, Math.min(0.98, v));
+      }
+
+      document.getElementById('sBarA').style.width = Math.min(98, Math.round(sig[Math.floor(halfW * 0.5)] * 105)) + '%';
+      document.getElementById('sBarB').style.width = subRxActive ? Math.min(98, Math.round(sig[Math.floor(halfW * 1.5)] * 105)) + '%' : '0%';
+
+      k4Ctx.fillStyle = '#020813';
+      k4Ctx.fillRect(0, 0, w, specH);
+
+      k4Ctx.beginPath();
+      for (let x = 0; x < w; x++) {
+        const y = specH - sig[x] * (specH - 3);
+        if (x === 0) k4Ctx.moveTo(x, y);
+        else k4Ctx.lineTo(x, y);
+      }
+      k4Ctx.strokeStyle = '#38bdf8';
+      k4Ctx.lineWidth = 1.2;
+      k4Ctx.stroke();
+
+      const bCtx = wfDual.getContext('2d');
+      bCtx.drawImage(wfDual, 0, 1);
+      const row = bCtx.createImageData(w, 1);
+      for (let x = 0; x < w; x++) {
+        const v = sig[x];
+        const i = x * 4;
+        if (v < 0.35) { row.data[i] = 4; row.data[i+1] = Math.round(35 + v * 250); row.data[i+2] = Math.round(95 + v * 360); }
+        else if (v < 0.72) { row.data[i] = Math.round((v - 0.35) * 650); row.data[i+1] = Math.round(140 + (v - 0.35) * 300); row.data[i+2] = 255; }
+        else { row.data[i] = 255; row.data[i+1] = Math.round(255 - (v - 0.72) * 550); row.data[i+2] = 60; }
+        row.data[i+3] = 255;
+      }
+      bCtx.putImageData(row, 0, 0);
+      k4Ctx.drawImage(wfDual, 0, specH, w, wfH);
+
+      k4Ctx.fillStyle = '#1e3a5f';
+      k4Ctx.fillRect(halfW - 1, 0, 2, h);
+      k4Ctx.fillStyle = 'rgba(255, 60, 60, 0.85)';
+      k4Ctx.fillRect(Math.floor(halfW * 0.5), 0, 1.5, h);
+      k4Ctx.fillStyle = 'rgba(0, 255, 136, 0.85)';
+      k4Ctx.fillRect(Math.floor(halfW * 1.5), 0, 1.5, h);
+    }
+
+    setTimeout(() => requestAnimationFrame(renderK4Loop), 55);
+  }
+
+  const savedLang = localStorage.getItem('sdr_ui_lang');
+  if (savedLang) setUiLang(savedLang);
+  cargarPresetGuardado();
+  updateDisplay(false);
+  resizeK4Scope();
+  renderK4Loop();
+</script>
+</body>
+</html>
