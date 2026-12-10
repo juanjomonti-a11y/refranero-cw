@@ -82,11 +82,12 @@
     background-repeat: no-repeat;
   }
 
+  /* Controles activos integrados con el tono antracita mate del chasis Elecraft */
   .active-ctrl {
     position: absolute;
     border: 2px solid var(--neon-blue);
     box-shadow: var(--neon-glow);
-    background: rgba(0, 18, 32, 0.55);
+    background: rgba(44, 47, 52, 0.72);
     color: #e6f9ff;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -95,24 +96,29 @@
     justify-content: center;
     font-size: clamp(8px, 0.85vw, 12px);
     font-weight: bold;
-    text-shadow: 0 0 4px #000;
+    text-shadow: 0 1px 3px #000;
     padding: 0;
   }
 
-  .active-ctrl:hover { background: rgba(0, 210, 255, 0.28); }
+  .active-ctrl:hover { background: rgba(58, 68, 82, 0.82); }
   .active-ctrl.is-on {
-    background: rgba(0, 210, 255, 0.5);
+    background: rgba(28, 72, 96, 0.85);
     color: #fff;
     box-shadow: 0 0 14px #00d2ff, inset 0 0 8px #ffffff;
   }
 
-  /* Atenuar todos los botones y ruedas (incluido POWER) cuando está apagado */
-  .radio-wrapper.is-off .active-ctrl {
-    border-color: rgba(0, 210, 255, 0.16);
-    box-shadow: none;
-    background: rgba(0, 10, 18, 0.45);
-    color: rgba(230, 249, 255, 0.25);
+  /* Estado APAGADO (OFF): tono antracita natural del chasis y bordes tenues */
+  .radio-wrapper.is-off .active-ctrl,
+  .radio-wrapper.is-off .knob-vfo-b {
+    border-color: rgba(0, 210, 255, 0.18) !important;
+    box-shadow: none !important;
+    background: rgba(40, 43, 48, 0.78) !important;
+    color: rgba(215, 222, 230, 0.35) !important;
     pointer-events: none;
+  }
+
+  .radio-wrapper.is-off .knob-vfo-b span {
+    color: rgba(185, 251, 192, 0.32) !important;
   }
 
   /* Mantener POWER clicable aunque tenga el borde atenuado */
