@@ -70,7 +70,7 @@
     box-shadow: var(--neon-glow);
   }
 
-  /* Contenedor principal calibrado a la imagen con pantalla ampliada */
+    /* Contenedor principal calibrado a 1600x710 para todos los skins */
   .radio-wrapper {
     position: relative;
     width: 100%;
@@ -79,32 +79,70 @@
     background-image: url('chasis_7300.png');
     background-size: 100% 100%;
     background-repeat: no-repeat;
+    border-radius: 10px;
+    overflow: hidden;
   }
 
-  /* Estilo de controles activos con borde azul */
+  /* Estilo de controles activos con borde azul y tono chasis */
   .active-ctrl {
     position: absolute;
     border: 2px solid var(--neon-blue);
     box-shadow: var(--neon-glow);
-    background: rgba(0, 18, 32, 0.55);
+    background: rgba(42, 48, 58, 0.42);
     color: #e6f9ff;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: clamp(9px, 0.95vw, 13px);
     font-weight: bold;
-    text-shadow: 0 0 4px #000;
+    text-shadow: 0 1px 3px #000;
     padding: 0;
   }
 
   .active-ctrl:hover { background: rgba(0, 210, 255, 0.28); }
   .active-ctrl.is-on {
-    background: rgba(0, 210, 255, 0.5);
+    background: rgba(0, 210, 255, 0.45);
     color: #fff;
     box-shadow: 0 0 14px #00d2ff, inset 0 0 8px #ffffff;
   }
+
+  /* Estado APAGADO (OFF): atenúa bordes sin desaparecer y mantiene tono chasis */
+  .radio-wrapper.radio-off .active-ctrl {
+    border-color: rgba(0, 210, 255, 0.22);
+    box-shadow: none;
+    background: rgba(36, 41, 49, 0.48);
+    color: rgba(200, 215, 225, 0.38);
+  }
+  .radio-wrapper.radio-off .active-ctrl:hover {
+    border-color: rgba(0, 210, 255, 0.45);
+    color: rgba(230, 249, 255, 0.75);
+  }
+  .radio-wrapper.radio-off .vfo-dimple {
+    border-color: rgba(0, 210, 255, 0.22);
+    background: rgba(45, 52, 62, 0.4);
+  }
+
+  /* LED Verde RX bajo indicador TX/RX derecho */
+  .rx-led-window {
+    position: absolute;
+    top: 30.8%;
+    left: 71.1%;
+    width: 2.6%;
+    height: 1.5%;
+    border-radius: 3px;
+    background: #142218;
+    border: 1px solid #2b3a30;
+    transition: all 0.2s ease;
+    pointer-events: none;
+  }
+  .rx-led-window.led-active {
+    background: #00ff66;
+    border-color: #b8ffd6;
+    box-shadow: 0 0 10px #00ff66, 0 0 18px rgba(0, 255, 102, 0.75);
+  }
+
    /* ===================================================================== */
   /* SEGUNDA PARTE: COORDENADAS CALIBRADAS + ESPECTRO Y CASCADA            */
   /* ===================================================================== */
@@ -215,9 +253,11 @@
 
   .band-overlay { position: absolute; inset: 0; background: rgba(4, 12, 24, 0.96); z-index: 10; display: none; flex-direction: column; justify-content: space-between; padding: 3%; }
   .band-overlay.open { display: flex; }
-  .band-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .band-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .skin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .band-btn { background: #0d2137; border: 1px solid var(--neon-blue); color: #fff; padding: 6px 2px; border-radius: 4px; font-size: clamp(9px, 0.95vw, 13px); cursor: pointer; font-weight: bold; }
-  .band-btn:hover { background: var(--neon-blue); color: #000; }
+  .band-btn:hover, .band-btn.active-skin { background: var(--neon-blue); color: #000; }
+
 
   .sdr-frame-container { width: 100%; max-width: 1200px; margin-top: 15px; border: 1px solid var(--neon-blue); border-radius: 8px; overflow: hidden; display: none; }
   .sdr-frame-container iframe { width: 100%; height: 480px; border: none; }
@@ -340,9 +380,12 @@
 <!-- ===================================================================== -->
 <!-- TERCERA PARTE (TRAMO B): CONTROLES DEL CHASIS Y PANTALLA LCD          -->
 <!-- ===================================================================== -->
-  <div class="radio-wrapper">
-    <!-- Botón POWER centrado al milímetro -->
-    <button class="active-ctrl btn-power is-on" id="btnPower" onclick="togglePower()" title="Encender/Apagar" style="top: 11.8%; left: 4.4%; width: 6.1%; height: 6.2%; border-radius: 5px;">POWER</button>
+   <div class="radio-wrapper radio-off" id="radioWrapper">
+    <!-- Botón POWER (inicia apagado) -->
+    <button class="active-ctrl btn-power" id="btnPower" onclick="togglePower()" title="Encender/Apagar">POWER</button>
+
+    <!-- LED verde RX debajo del indicador TX/RX derecho -->
+    <div class="rx-led-window" id="rxLed" title="Indicador RX"></div>
 
     <!-- Botones activos P.AMP/ATT, NB, NR -->
     <button class="active-ctrl btn-pamp" id="btnPamp" onclick="cyclePreamp(this)" title="Clic: OFF -> P.AMP1 -> ATT">P.AMP</button>
@@ -351,14 +394,14 @@
 
     <!-- Diales activos -->
     <div class="active-ctrl knob-pbt" id="knobPbt" onwheel="cycleFilter()" onclick="cycleFilter()" title="Rueda o clic: Filtro"><span id="pbtLabel">500Hz</span></div>
-    <div class="active-ctrl knob-af" id="knobAf" onwheel="adjustGain(event)" title="Rueda ratón: Volumen AF"><span id="afLabel">AF 85%</span></div>
+    <div class="active-ctrl knob-af" id="knobAf" onwheel="adjustGain(event)" title="Rueda ratón: Nivel AF local"><span id="afLabel">AF 85%</span></div>
     <div class="active-ctrl knob-multi" id="knobMulti" onclick="cycleStep()" title="Clic: Cambiar STEP">STEP</div>
 
-    <!-- 5 Botones inferiores bajo pantalla -->
+    <!-- 5 Botones inferiores bajo pantalla (F4 cambiado a SKIN) -->
     <button class="active-ctrl btn-f1" onclick="toggleBandMenu()">BAND</button>
     <button class="active-ctrl btn-f2" onclick="cycleMode()">MODE</button>
     <button class="active-ctrl btn-f3" onclick="cycleFilter()">FIL</button>
-    <button class="active-ctrl btn-f4" onclick="cycleStep()">STEP</button>
+    <button class="active-ctrl btn-f4" onclick="toggleSkinMenu()">SKIN</button>
     <button class="active-ctrl btn-f5" onclick="promptFreq()">FREQ</button>
 
     <!-- Botones derecha -->
@@ -367,13 +410,13 @@
     <button class="active-ctrl btn-vm" onclick="promptFreq()">V/M</button>
     <button class="active-ctrl btn-sync" onclick="syncDisplayOnly()" title="Igualar VFO B a la frecuencia actual del VFO A">A=B</button>
 
-        <!-- Dial VFO Principal -->
+    <!-- Dial VFO Principal -->
     <div class="active-ctrl knob-vfo" id="knobVfo" onwheel="tuneVfo(event)" title="Rueda ratón: Sintonizar VFO">
       <div class="vfo-dimple"></div>
     </div>
 
-    <!-- Pantalla TFT LCD -->
-    <div class="lcd-screen" id="lcdScreen">
+    <!-- Pantalla TFT LCD (inicia apagada) -->
+    <div class="lcd-screen powered-off" id="lcdScreen">
       <div class="lcd-top-bar">
         <div>
           <span class="badge active-tag" id="modeTag">LSB</span>
@@ -429,8 +472,24 @@
           <button class="band-btn" onclick="setBand(1296200000,'USB')">1296 MHz</button>
         </div>
       </div>
+
+           <!-- Menú Selector de Skins de Fabricantes -->
+      <div class="band-overlay" id="skinOverlay">
+        <div class="lcd-top-bar">
+          <strong style="color:var(--neon-blue);">SELECT TRANSCEIVER SKIN</strong>
+          <button class="band-btn" style="padding:2px 8px;" onclick="toggleSkinMenu()">CERRAR</button>
+        </div>
+        <div class="skin-grid">
+          <button class="band-btn active-skin" id="skinBtn_ic7300" onclick="toggleSkinMenu()">📻 ICOM IC-7300MK2+</button>
+          <button class="band-btn" id="skinBtn_k4" onclick="selectSkin('k4')">📻 Elecraft K4</button>
+          <button class="band-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Yaesu FTX-1 (Pronto)</button>
+          <button class="band-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Kenwood TS-890S (Pronto)</button>
+          <button class="band-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Flex 8400M (Pronto)</button>
+        </div>
+      </div>
     </div>
   </div>
+
 
   <div class="sdr-frame-container" id="sdrFrameBox">
     <iframe id="sdrIframe" src=""></iframe>
@@ -454,7 +513,7 @@
   let preampState = 0;
   let afGain = 85;
   let vfoAngle = 0;
-  let isPowered = true;
+  let isPowered = false;
   let syncTimer = null;
 
   const SLOTS_DEFECTO = {
@@ -498,27 +557,47 @@
   }
 
   function tuneVfo(e) {
-    e.preventDefault();
     if (!isPowered) return;
+    e.preventDefault();
     const dir = e.deltaY < 0 ? 1 : -1;
     freqHz = Math.max(100000, freqHz + dir * steps[stepIdx]);
-    vfoAngle = (vfoAngle + dir * 15) % 360;
+    vfoAngle += dir * 18;
     document.getElementById('knobVfo').style.transform = `rotate(${vfoAngle}deg)`;
-    updateDisplay(true);
+    updateDisplay();
   }
 
   function adjustGain(e) {
-    e.preventDefault();
     if (!isPowered) return;
-    afGain = Math.min(100, Math.max(0, afGain + (e.deltaY < 0 ? 5 : -5)));
+    e.preventDefault();
+    const dir = e.deltaY < 0 ? 5 : -5;
+    afGain = Math.min(100, Math.max(0, afGain + dir));
     document.getElementById('afLabel').textContent = `AF ${afGain}%`;
   }
 
-  function cycleMode() { if (isPowered) { modeIdx = (modeIdx + 1) % modes.length; updateDisplay(true); } }
-  function cycleStep() { if (isPowered) { stepIdx = (stepIdx + 1) % steps.length; updateDisplay(false); } }
-  function cycleFilter() { if (isPowered) { filIdx = (filIdx + 1) % filters.length; updateDisplay(false); } }
+  function cycleMode() {
+    if (!isPowered) return;
+    modeIdx = (modeIdx + 1) % modes.length;
+    updateDisplay();
+  }
 
-  function toggleBandMenu() { if (isPowered) document.getElementById('bandOverlay').classList.toggle('open'); }
+  function cycleStep() {
+    if (!isPowered) return;
+    stepIdx = (stepIdx + 1) % steps.length;
+    updateDisplay();
+  }
+
+  function cycleFilter() {
+    if (!isPowered) return;
+    filIdx = (filIdx + 1) % filters.length;
+    updateDisplay();
+  }
+
+  function toggleBandMenu() {
+    if (!isPowered) return;
+    document.getElementById('skinOverlay').classList.remove('open');
+    document.getElementById('bandOverlay').classList.toggle('open');
+  }
+
   function setBand(newHz, newMode) {
     freqHz = newHz;
     modeIdx = modes.indexOf(newMode);
@@ -530,21 +609,20 @@
     if (!isPowered) return;
     [freqHz, vfoBHz] = [vfoBHz, freqHz];
     activeVfo = activeVfo === 'A' ? 'B' : 'A';
-    updateDisplay(true);
+    updateDisplay();
   }
 
   function syncDisplayOnly() {
     if (!isPowered) return;
     vfoBHz = freqHz;
-    updateDisplay(true);
   }
 
   function promptFreq() {
     if (!isPowered) return;
-    let input = prompt("Introduce frecuencia en kHz (ej. 7073 o 14200):", (freqHz / 1000));
-    if (input && !isNaN(input)) {
-      freqHz = Math.round(parseFloat(input) * 1000);
-      updateDisplay(true);
+    const val = prompt('Introduce frecuencia en kHz (ej. 7074 o 14200):', Math.round(freqHz / 1000));
+    if (val && !isNaN(parseFloat(val))) {
+      freqHz = Math.round(parseFloat(val) * 1000);
+      updateDisplay();
     }
   }
 
@@ -572,19 +650,58 @@
 
   function toggleIndicator(tagId, btn) {
     if (!isPowered) return;
-    btn.classList.toggle('is-on');
-    document.getElementById(tagId).classList.toggle('active-tag', btn.classList.contains('is-on'));
+    const tag = document.getElementById(tagId);
+    const active = tag.classList.toggle('active-tag');
+    btn.classList.toggle('is-on', active);
+    if (tagId === 'tagRit') tag.textContent = active ? 'RIT +120Hz' : 'RIT 0Hz';
+  }
+
+  function setPowerState(on) {
+    isPowered = on;
+    const wrapper = document.getElementById('radioWrapper');
+    const lcd = document.getElementById('lcdScreen');
+    const btnPower = document.getElementById('btnPower');
+    const rxLed = document.getElementById('rxLed');
+
+    if (isPowered) {
+      wrapper.classList.remove('radio-off');
+      lcd.classList.remove('powered-off');
+      btnPower.classList.add('is-on');
+      rxLed.classList.add('led-active');
+    } else {
+      wrapper.classList.add('radio-off');
+      lcd.classList.add('powered-off');
+      btnPower.classList.remove('is-on');
+      rxLed.classList.remove('led-active');
+      document.getElementById('bandOverlay').classList.remove('open');
+      document.getElementById('skinOverlay').classList.remove('open');
+      document.getElementById('sBarFill').style.width = '0%';
+      const box = document.getElementById('sdrFrameBox');
+      const iframe = document.getElementById('sdrIframe');
+      if (box) box.style.display = 'none';
+      if (iframe) iframe.src = '';
+    }
   }
 
   function togglePower() {
-    isPowered = !isPowered;
-    document.getElementById('btnPower').classList.toggle('is-on', isPowered);
-    document.getElementById('lcdScreen').classList.toggle('powered-off', !isPowered);
-    if (!isPowered) {
-      document.getElementById('sBarFill').style.width = '0%';
+    setPowerState(!isPowered);
+  }
+
+  function toggleSkinMenu() {
+    if (!isPowered) return;
+    document.getElementById('bandOverlay').classList.remove('open');
+    document.getElementById('skinOverlay').classList.toggle('open');
+  }
+
+  function selectSkin(skinKey) {
+    if (skinKey === 'k4') {
+      window.location.href = 'sdrk4.html';
+    } else if (skinKey === 'ic7300') {
+      document.getElementById('skinOverlay').classList.remove('open');
     }
   }
-   /* ===================================================================== */
+
+      /* ===================================================================== */
   /* CUARTA PARTE (TRAMO B): ENLACES SDR + MANUAL BILINGÜE + CASCADA       */
   /* ===================================================================== */
   function toggleManualModal(abrir) {
@@ -593,6 +710,7 @@
   }
 
   function setUiLang(lang) {
+    localStorage.setItem('sdr_ui_lang', lang);
     const isEn = lang === 'en';
     document.getElementById('topBannerTitle').textContent = isEn
       ? '📻 ICOM IC-7300MK2+ · VIRTUAL HF / VHF / UHF TRANSCEIVER'
@@ -674,10 +792,11 @@
   function openExternalSDR() {
     const url = getSdrUrl();
     if (!url) { alert('Pega primero la URL de un receptor SDR desde el botón 🌍 Mapa KiwiSDR.'); return; }
+    if (!isPowered) setPowerState(true);
     window.open(url, '_blank');
   }
 
-  function toggleEmbedSDR() {
+   function toggleEmbedSDR() {
     const box = document.getElementById('sdrFrameBox');
     const iframe = document.getElementById('sdrIframe');
     if (box.style.display === 'block') {
@@ -689,10 +808,12 @@
         alert('Pega primero la URL de un receptor SDR desde el botón 🌍 Mapa KiwiSDR.');
         return;
       }
+      if (!isPowered) setPowerState(true);
       iframe.src = url;
       box.style.display = 'block';
     }
   }
+
 
   /* MOTOR DE SEÑAL EN S-METER, ESPECTRO Y CASCADA (CANVAS) */
   const scopeCanvas = document.getElementById('scopeCanvas');
@@ -808,6 +929,8 @@
     setTimeout(() => requestAnimationFrame(renderScopeLoop), 55);
   }
 
+  const savedLang = localStorage.getItem('sdr_ui_lang');
+  if (savedLang) setUiLang(savedLang);
   cargarPresetGuardado();
   updateDisplay(false);
   resizeScope();
