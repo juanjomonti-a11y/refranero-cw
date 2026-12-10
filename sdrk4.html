@@ -523,6 +523,7 @@
   let isLocked = false;
   let subRxActive = true;
   let syncTimer = null;
+  let rateTimer = null;
 
   const SLOTS_DEFECTO = {
     slot1: 'https://' + 'kiwi.' + '770net' + '.de:8073',
@@ -545,6 +546,16 @@
     const divActive = isPowered && subRxActive && (freqA === freqB);
     const ledDiv = document.getElementById('ledDiv');
     if (ledDiv) ledDiv.classList.toggle('on-amber', divActive);
+  }
+
+  function highlightRate() {
+    const stepTag = document.getElementById('stepTag');
+    if (!stepTag) return;
+    stepTag.classList.add('active-tag');
+    clearTimeout(rateTimer);
+    rateTimer = setTimeout(() => {
+      stepTag.classList.remove('active-tag');
+    }, 3000);
   }
 
   function updateDisplay(syncSdr = true) {
@@ -598,7 +609,14 @@
   }
 
   function cycleMode() { if (isPowered) { modeIdxA = (modeIdxA + 1) % modes.length; updateDisplay(true); } }
-  function cycleStep() { if (isPowered) { stepIdx = (stepIdx + 1) % steps.length; updateDisplay(false); } }
+
+  function cycleStep() {
+    if (!isPowered) return;
+    stepIdx = (stepIdx + 1) % steps.length;
+    updateDisplay(false);
+    highlightRate();
+  }
+
   function cycleFilter() { if (isPowered) { filIdx = (filIdx + 1) % filters.length; updateDisplay(false); } }
 
   function toggleOverlay(id) {
@@ -644,6 +662,7 @@
       updateDivLed();
     }
   }
+
 
          /* ===================================================================== */
   /* CUARTA PARTE (TRAMO B): INDICADORES, MANUAL Y CONEXIÓN SDR            */
