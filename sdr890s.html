@@ -8,11 +8,11 @@
   /* ===================================================================== */
   /* PRIMERA PARTE: VARIABLES, TOOLBAR Y ESTRUCTURA BASE TS-890S           */
   /* ===================================================================== */
-    :root {
+      :root {
     --neon-blue: #00d2ff;
     --neon-amber: #ffaa00;
     --neon-green: #00ff88;
-    --neon-glow: 0 0 5px rgba(0, 210, 255, 0.42), inset 0 0 3px rgba(0, 210, 255, 0.22);
+    --neon-glow: 0 0 8px rgba(0, 210, 255, 0.65), inset 0 0 4px rgba(0, 210, 255, 0.35);
     --bg-dark: #0a0d12;
   }
 
@@ -76,22 +76,23 @@
     box-shadow: var(--neon-glow);
   }
 
-  .radio-wrapper {
+    .radio-wrapper {
     position: relative;
     width: 100%;
-    max-width: 1200px;
-    aspect-ratio: 1600 / 596;
+    max-width: 1360px; /* Amplía el equipo completo para igualar presencia */
+    aspect-ratio: 1600 / 685; /* Aumenta la altura visual como el IC-7300 y K4 */
     background-image: url('chasis_ts890s.png');
     background-size: 100% 100%;
     background-repeat: no-repeat;
   }
 
-    .active-ctrl {
+
+      .active-ctrl {
     position: absolute;
-    border: 1.5px solid rgba(0, 210, 255, 0.58);
+    border: 1.5px solid rgba(0, 210, 255, 0.80);
     box-shadow: var(--neon-glow);
-    background: rgba(24, 29, 36, 0.35);
-    color: #d8f3ff;
+    background: rgba(24, 29, 36, 0.38);
+    color: #e6f9ff;
     cursor: pointer;
     transition: all 0.15s ease;
     display: flex;
@@ -99,9 +100,10 @@
     justify-content: center;
     font-size: clamp(7px, 0.78vw, 11px);
     font-weight: bold;
-    text-shadow: 0 1px 2px #000;
+    text-shadow: 0 1px 3px #000;
     padding: 0;
   }
+
 
 
   .active-ctrl:hover { background: rgba(0, 210, 255, 0.28); }
@@ -166,10 +168,15 @@
   .btn-scp   { top: 80.5%; left: 50.9%; width: 2.7%; height: 4.5%; border-radius: 4px; }
   .btn-fine  { top: 80.9%; left: 77.2%; width: 2.0%; height: 4.5%; border-radius: 4px; }
 
-  .knob-vfo {
-    top: 52.6%; left: 61.4%; width: 12%; aspect-ratio: 1/1; border-radius: 50%;
+    .knob-vfo {
+    top: 52.6%;
+    left: 61.4%;
+    width: 12.0%;
+    height: 32.2%;
+    border-radius: 50%;
     background: radial-gradient(circle, rgba(40,46,54,0.35) 0%, rgba(22,26,32,0.55) 100%);
   }
+
   .vfo-dimple {
     position: absolute; width: 16%; height: 16%; border-radius: 50%;
     border: 1px solid var(--neon-blue); top: 14%; left: 42%; background: rgba(0, 210, 255, 0.35);
@@ -742,13 +749,14 @@
     smCtx.fillStyle = 'rgba(0, 0, 0, 0.14)';
     smCtx.fillRect(0, 0, w, Math.max(2, h * 0.07));
 
-    const cx = w * 0.5;
-    const cy = h * 1.62;
-    const rMain = h * 1.38;
-    const rMid  = h * 1.15;
-    const rLow  = h * 0.94;
-    const startAng = Math.PI * 1.24;
-    const endAng = Math.PI * 1.76;
+        const cx = w * 0.5;
+    const cy = h * 1.48;
+    const rMain = Math.min(h * 1.24, w * 0.62);
+    const rMid  = rMain * 0.83;
+    const rLow  = rMain * 0.68;
+    const startAng = Math.PI * 1.27;
+    const endAng = Math.PI * 1.73;
+
     const s9Ang = startAng + (endAng - startAng) * 0.60;
 
     smCtx.lineWidth = Math.max(1.5, h * 0.03);
