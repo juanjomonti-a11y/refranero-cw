@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yaesu FTX-1 Field · Frontal Real SDR</title>
+<style>
+  /* ===================================================================== */
+  /* PRIMERA PARTE: VARIABLES, TOOLBAR Y ESTRUCTURA BASE YAESU FTX-1       */
+  /* ===================================================================== */
+  :root {
+    --neon-blue: #00d2ff;
+    --neon-amber: #ffaa00;
+    --neon-green: #00ff88;
+    --neon-glow: 0 0 8px rgba(0, 210, 255, 0.65), inset 0 0 4px rgba(0, 210, 255, 0.35);
+    --bg-dark: #0a0d12;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 15px;
+    background-color: var(--bg-dark);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sdr-toolbar {
+    width: 100%;
+    max-width: 1200px;
+    background: #141922;
+    border: 1px solid #2a3444;
+    border-radius: 8px;
+    padding: 10px 15px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sdr-toolbar select {
+    background: #0a0d12;
+    color: var(--neon-blue);
+    border: 1px solid var(--neon-blue);
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-weight: bold;
+    flex: 1;
+    min-width: 240px;
+    cursor: pointer;
+  }
+
+  .btn-open-sdr {
+    background: var(--neon-blue);
+    color: #000;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .btn-open-sdr:hover {
+    background: #7ae8ff;
+    box-shadow: var(--neon-glow);
+  }
+
+  .radio-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 1260px;
+    aspect-ratio: 1024 / 512;
+    background-image: url('chasis_ftx1.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+  .active-ctrl {
+    position: absolute;
+    border: 1.5px solid rgba(0, 210, 255, 0.80);
+    box-shadow: var(--neon-glow);
+    background: rgba(24, 29, 36, 0.38);
+    color: #e6f9ff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(7px, 0.78vw, 11px);
+    font-weight: bold;
+    text-shadow: 0 1px 3px #000;
+    padding: 0;
+  }
+
+  .active-ctrl:hover { background: rgba(0, 210, 255, 0.28); }
+  .active-ctrl.is-on {
+    background: rgba(0, 210, 255, 0.45);
+    color: #fff;
+    box-shadow: 0 0 14px #00d2ff, inset 0 0 8px #ffffff;
+  }
+  /* Brillo intenso de botones, círculos y rótulos superiores cuando el equipo está en ON */
+  .radio-wrapper:not(.is-off) .active-ctrl {
+    border: 2px solid #00e5ff;
+    background: rgba(0, 210, 255, 0.24);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 210, 255, 0.9), inset 0 0 7px rgba(0, 210, 255, 0.55);
+  }
+
+  .radio-wrapper:not(.is-off) .top-hw-btn {
+    color: #ffffff;
+    text-shadow: 0 0 8px #00e5ff, 0 0 14px #0099ff;
+  }
+
+
+        /* ===================================================================== */
+  /* SEGUNDA PARTE (TRAMO A): COORDENADAS CONTROLES YAESU FTX-1            */
+  /* ===================================================================== */
+  /* Botones superiores en perspectiva 3D */
+  .top-hw-btn {
+    position: absolute;
+    height: 3.6%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #e2e8f0;
+    font-size: clamp(7px, 0.82vw, 10.5px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 2px #000;
+    transform: perspective(260px) rotateX(48deg) scaleY(0.68);
+    transition: color 0.2s, text-shadow 0.2s;
+    z-index: 15;
+  }
+  .radio-wrapper:not(.is-off) .top-hw-btn {
+    color: #00e5ff;
+    text-shadow: 0 0 8px rgba(0, 229, 255, 0.9), 0 0 14px rgba(0, 150, 255, 0.6);
+  }
+  .top-hw-btn:hover { color: #ffffff !important; text-shadow: 0 0 10px #00e5ff; }
+
+  #btn-top-ab    { top: 13.0%; left: 15.9%; width: 5.5%; color: #ff7b7b; }
+  /* Iluminación en rojo neón para el botón A/B al encender */
+  .radio-wrapper:not(.is-off) #btn-top-ab {
+    color: #ff4d4d;
+    text-shadow: 0 0 8px rgba(255, 77, 77, 0.95), 0 0 15px rgba(255, 0, 0, 0.75);
+  }
+  .radio-wrapper:not(.is-off) #btn-top-ab:hover {
+    color: #ffb3b3 !important;
+    text-shadow: 0 0 12px #ff3333;
+  }
+
+  #btn-top-xdx   { top: 13.0%; left: 24.0%; width: 5.5%; }
+  #btn-top-pmg   { top: 13.0%; left: 33.2%; width: 5.5%; }
+  #btn-top-band  { top: 13.0%; left: 42.4%; width: 6.2%; }
+  #btn-top-mode  { top: 13.0%; left: 50.5%; width: 6.2%; }
+  #btn-top-split { top: 15.2%; left: 61.2%; width: 6.5%; }
+  #btn-top-vm    { top: 15.2%; left: 69.9%; width: 6.8%; }
+  #btn-top-mv    { top: 15.2%; left: 78.9%; width: 6.5%; }
+
+  /* Teclas de goma sin borde: texto blanco en OFF y azul neón en ON */
+  .btn-power, .btn-qmb, .btn-back, .btn-clar, .btn-fine, .btn-disp {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #e2e8f0;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-shadow: 0 1px 2px #000;
+  }
+  .radio-wrapper:not(.is-off) .btn-power,
+  .radio-wrapper:not(.is-off) .btn-qmb,
+  .radio-wrapper:not(.is-off) .btn-back,
+  .radio-wrapper:not(.is-off) .btn-clar,
+  .radio-wrapper:not(.is-off) .btn-fine,
+  .radio-wrapper:not(.is-off) .btn-disp {
+    color: #00e5ff;
+    text-shadow: 0 0 8px rgba(0, 229, 255, 0.95), 0 0 15px rgba(0, 140, 255, 0.7);
+  }
+  .btn-power:hover, .btn-qmb:hover, .btn-back:hover, .btn-clar:hover, .btn-fine:hover, .btn-disp:hover {
+    color: #ffffff !important;
+    text-shadow: 0 0 12px #00e5ff;
+  }
+  .btn-clar.is-on, .btn-fine.is-on {
+    color: var(--neon-amber) !important;
+    text-shadow: 0 0 10px var(--neon-amber) !important;
+  }
+
+  /* Posiciones y tamaños de las teclas */
+  .btn-power { top: 49.5%; left: 4.8%;  width: 6.6%; height: 8.2%; flex-direction: column; line-height: 1.05; }
+  .btn-qmb   { top: 25.8%; left: 60.6%; width: 7.4%; height: 7.8%; }
+  .btn-back  { top: 72.8%; left: 60.6%; width: 7.8%; height: 7.8%; }
+  .btn-clar  { top: 25.8%; left: 79.4%; width: 7.4%; height: 7.8%; }
+  .btn-fine  { top: 72.8%; left: 79.4%; width: 7.8%; height: 7.8%; flex-direction: column; line-height: 1.05; }
+  .btn-disp  { top: 49.5%; left: 86.3%; width: 5.8%; height: 8.2%; }
+
+  /* Perillas laterales */
+  .knob-sub  { top: 34.0%; left: 4.8%;  width: 5.4%; aspect-ratio: 1/1; border-radius: 50%; }
+  .knob-func { top: 34.2%; left: 88.9%; width: 5.4%; aspect-ratio: 1/1; border-radius: 50%; }
+  .knob-af   { top: 69.5%; left: 88.8%; width: 5.4%; aspect-ratio: 1/1; border-radius: 50%; }
+
+  /* Serigrafía fija en el chasis: SUB DSP / AF/RF/SQL */
+  .chasis-label-sub {
+    position: absolute;
+    top: 59.2%;
+    left: 4.0%;
+    width: 7.4%;
+    text-align: center;
+    color: #e2e8f0;
+    font-size: clamp(6px, 0.68vw, 9px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.3px;
+    text-shadow: 0 1px 2px #000;
+    pointer-events: none;
+    z-index: 12;
+  }
+  .chasis-label-sub .dsp-box {
+    border: 1px solid #cbd5e1;
+    padding: 0 2px;
+    border-radius: 2px;
+    font-size: 0.88em;
+    margin-left: 2px;
+  }
+
+  /* LED azul entre SUB DIAL y POWER */
+  .ftx-led-sub-blue {
+    position: absolute;
+    top: 47.0%;
+    left: 7.3%;
+    width: 1.4%;
+    height: 1.1%;
+    border-radius: 3px;
+    background: #0a192f;
+    border: 1px solid #1e3a5f;
+    pointer-events: none;
+    transition: all 0.25s;
+    z-index: 16;
+  }
+  .ftx-led-sub-blue.on {
+    background: #00a8ff;
+    box-shadow: 0 0 8px #00a8ff, 0 0 14px #0077ff;
+    border-color: #7ee8fa;
+  }
+
+  /* 2 LEDs verticales alargados encima del VFO principal */
+  .ftx-vfo-top-leds {
+    position: absolute;
+    top: 29.8%;
+    left: 72.9%;
+    width: 2.0%;
+    height: 3.0%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 16;
+  }
+  .ftx-vled {
+    width: 32%;
+    height: 100%;
+    border-radius: 2px;
+    background: #111827;
+    border: 1px solid #334155;
+    transition: all 0.2s;
+  }
+  .ftx-vled.on-green { background: #00ff66; box-shadow: 0 0 8px #00ff66; border-color: #bbf7d0; }
+  .ftx-vled.on-blue  { background: #00d2ff; box-shadow: 0 0 8px #00d2ff; border-color: #bae6fd; }
+
+  
+
+  /* Dial principal VFO (arranca marcando las 6 en punto = 180deg) */
+  .knob-vfo {
+    top: 42.1%;
+    left: 66.4%;
+    width: 16.0%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(40,46,54,0.22) 0%, rgba(22,26,32,0.42) 100%);
+    transform: rotate(180deg);
+  }
+  .vfo-dimple {
+    position: absolute;
+    width: 18%;
+    height: 18%;
+    border-radius: 50%;
+    border: 1px solid var(--neon-blue);
+    top: 12%;
+    left: 41%;
+    background: rgba(0, 210, 255, 0.35);
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.8);
+  }
+
+  /* ===================================================================== */
+  /* SEGUNDA PARTE (TRAMO B): PANTALLA TFT YAESU FTX-1 Y MODALES           */
+  /* ===================================================================== */
+  .lcd-screen {
+    position: absolute;
+    top: 23.8%;
+    left: 15.3%;
+    width: 41.2%;
+    height: 55.4%;
+    border-radius: 5px;
+    background: #04070c;
+    border: 2px solid var(--neon-blue);
+    box-shadow: inset 0 0 18px rgba(0, 210, 255, 0.25);
+    padding: 0.8% 1.4%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .lcd-screen.powered-off { filter: brightness(0.05); pointer-events: none; }
+
+  /* Barra superior telemetría dentro de TFT */
+  .ftx-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: clamp(6px, 0.65vw, 9px);
+    color: #94a3b8;
+    border-bottom: 1px solid #162233;
+    padding-bottom: 2px;
+  }
+  .ftx-pill {
+    background: #1e293b;
+    color: #94a3b8;
+    padding: 0 4px;
+    border-radius: 2px;
+    border: 1px solid #334155;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: clamp(6px, 0.62vw, 8.5px);
+  }
+  .ftx-pill.on { background: #00d2ff; color: #000; border-color: #fff; }
+  .ftx-pill.rx-on { background: #00e676; color: #000; border-color: #00e676; }
+
+  /* Doble VFO (SUB izquierda + MAIN derecha) */
+  .ftx-vfo-grid {
+    display: grid;
+    grid-template-columns: 46% 54%;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .ftx-vfo-box {
+    background: rgba(12, 18, 28, 0.75);
+    border: 1px solid #1e293b;
+    border-radius: 3px;
+    padding: 2px 4px;
+    cursor: pointer;
+  }
+  .ftx-vfo-box.selected {
+    border-color: var(--neon-blue);
+    background: rgba(0, 210, 255, 0.08);
+  }
+  .ftx-vfo-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: clamp(6.5px, 0.68vw, 9px);
+    font-weight: bold;
+  }
+  .ftx-tag-sub { background: #0369a1; color: #e0f2fe; padding: 0 4px; border-radius: 2px; }
+  .ftx-tag-main { background: #0284c7; color: #fff; padding: 0 4px; border-radius: 2px; }
+  .ftx-mode-badge { border: 1px solid #64748b; color: #fff; padding: 0 4px; border-radius: 2px; }
+
+  .ftx-freq-sub {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(10.5px, 1.3vw, 17px);
+    font-weight: 800;
+    color: #cbd5e1;
+    text-align: right;
+    line-height: 1.1;
+  }
+  .ftx-freq-main {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(12.5px, 1.65vw, 22px);
+    font-weight: 800;
+    color: #ffffff;
+    text-align: right;
+    line-height: 1.05;
+    text-shadow: 0 0 8px rgba(0, 210, 255, 0.35);
+  }
+
+  /* Doble S-Meter FTX-1 */
+  .ftx-smeter-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: clamp(5px, 0.55vw, 7.5px);
+    color: #94a3b8;
+    font-weight: bold;
+  }
+  .ftx-smeter-scale span.red { color: #f87171; }
+  .ftx-smeter-track {
+    width: 100%;
+    height: 5px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .ftx-smeter-bar {
+    height: 100%;
+    width: 10%;
+    background: linear-gradient(90deg, #00d2ff 0%, #00ff88 62%, #ff2a2a 85%);
+    transition: width 0.08s linear;
+  }
+
+  /* Barra info intermedia */
+  .ftx-mid-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: clamp(6px, 0.64vw, 8.5px);
+    color: var(--neon-blue);
+    font-weight: bold;
+    border-top: 1px solid #1e293b;
+    padding-top: 2px;
+  }
+
+  /* Espectro 3DSS / Cascada + Softkeys */
+  .ftx-scope-box {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    background: #030812;
+    border: 1px solid #2b3a4e;
+    border-radius: 3px;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+  #ftxCanvas { width: 100%; height: 100%; display: block; }
+
+  .ftx-fkeys-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px;
+    background: rgba(10, 15, 24, 0.92);
+    padding: 2px;
+  }
+  .ftx-fkey-lbl {
+    background: #1e2633;
+    border: 1px solid #3b475c;
+    color: #e2e8f0;
+    text-align: center;
+    font-size: clamp(6px, 0.64vw, 8.5px);
+    font-weight: bold;
+    border-radius: 2px;
+    padding: 1px 0;
+    cursor: pointer;
+  }
+  .ftx-fkey-lbl:hover { border-color: var(--neon-blue); color: var(--neon-blue); }
+  .ftx-fkey-lbl.skin-hl { border-color: var(--neon-amber); color: var(--neon-amber); }
+
+  /* Overlay Selector SKIN */
+  .lcd-overlay { position: absolute; inset: 0; background: rgba(4, 9, 18, 0.96); z-index: 20; display: none; flex-direction: column; justify-content: space-between; padding: 3%; }
+  .lcd-overlay.open { display: flex; }
+  .skin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .ov-btn { background: #0d2137; border: 1px solid var(--neon-blue); color: #fff; padding: 7px 4px; border-radius: 4px; font-size: clamp(9px, 0.9vw, 12px); cursor: pointer; font-weight: bold; }
+  .ov-btn:hover { background: var(--neon-blue); color: #000; }
+  .ov-btn.current-skin { border-color: var(--neon-amber); color: var(--neon-amber); }
+
+  .sdr-frame-container { width: 100%; max-width: 1200px; margin-top: 15px; border: 1px solid var(--neon-blue); border-radius: 8px; overflow: hidden; display: none; }
+  .sdr-frame-container iframe { width: 100%; height: 480px; border: none; }
+
+  .info-modal-backdrop { position: fixed; inset: 0; background: rgba(3, 7, 14, 0.88); z-index: 1000; display: none; justify-content: center; align-items: center; padding: 16px; }
+  .info-modal-backdrop.open { display: flex; }
+  .info-modal-box { background: #111622; border: 2px solid var(--neon-blue); border-radius: 10px; max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px 24px; color: #e2e8f0; line-height: 1.55; user-select: text; }
+  .info-modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a3444; padding-bottom: 10px; margin-bottom: 14px; }
+  .info-modal-header h3 { margin: 0; color: var(--neon-blue); font-size: 1.15rem; }
+</style>
+</head>
+
+<!-- ===================================================================== -->
+<!-- TERCERA PARTE (TRAMO A): BARRA SDR Y MANUAL DE USUARIO YAESU FTX-1    -->
+<!-- ===================================================================== -->
+<body>
+
+  <div style="width:100%; max-width:1200px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+    <span id="topBannerTitle" style="font-size:0.85rem; font-weight:bold; color:#7ee8fa; letter-spacing:0.5px;">📻 YAESU FTX-1 FIELD · RECEPTOR VIRTUAL HF / VHF / UHF ALL MODE</span>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button class="btn-open-sdr" onclick="setUiLang('es')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">ES</button>
+      <button class="btn-open-sdr" onclick="setUiLang('en')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">EN</button>
+      <button class="btn-open-sdr" onclick="abrirManualIdioma('es')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇪🇸 Manual de Usuario</button>
+      <button class="btn-open-sdr" onclick="abrirManualIdioma('en')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇬🇧 User Manual</button>
+    </div>
+  </div>
+
+  <div class="sdr-toolbar">
+    <select id="sdrSelector" onchange="cargarPresetGuardado()">
+      <option id="optSlot1" value="slot1">📡 Slot 1 · 770net.de (HTTPS · Listo)</option>
+      <option id="optSlot2" value="slot2">📡 Slot 2 · DB0NAS (HTTPS · Listo)</option>
+      <option id="optSlot3" value="slot3">📡 Slot 3 · Personalizado 1 (Pega URL)</option>
+      <option id="optSlot4" value="slot4">📡 Slot 4 · Personalizado 2 (Pega URL)</option>
+      <option id="optSlot5" value="slot5">📡 Slot 5 · Personalizado 3 (Pega URL)</option>
+      <option id="optSlot6" value="slot6">📡 Slot 6 · Personalizado 4 (Pega URL)</option>
+    </select>
+    <input type="text" id="sdrCustomUrl" placeholder="Pega aquí la URL de un SDR activo (ej. https://...)" style="background:#0a0d12;color:#00d2ff;border:1px solid #2a3444;padding:6px 10px;border-radius:5px;flex:2;min-width:220px;user-select:text;" onkeydown="if(event.key==='Enter') guardarSdrSlot()">
+    <button class="btn-open-sdr" id="btnSaveSdr" onclick="guardarSdrSlot()">💾 Guardar</button>
+    <button class="btn-open-sdr" id="btnEmbedSdr" onclick="toggleEmbedSDR()">📺 Incrustar SDR aquí</button>
+    <button class="btn-open-sdr" id="btnExtSdr" onclick="openExternalSDR()">↗ Abrir SDR directo</button>
+    <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
+  </div>
+
+  <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+    <div class="info-modal-box">
+      <div class="info-modal-header">
+        <h3 id="manualTitle">📖 Manual de Usuario · Yaesu FTX-1 Field Virtual</h3>
+        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
+      </div>
+      <div id="manualContentEs">
+        <p><strong>1. Encendido y Sintonía Doble VFO (MAIN / SUB):</strong> Pulsa <strong>POWER/LOCK</strong> a la izquierda para encender el transceptor. Haz clic sobre <strong>MAIN VFO</strong> o <strong>SUB VFO</strong> en pantalla para elegir cuál sintonizar con la rueda del ratón sobre el <strong>Dial Principal</strong>, o usa <strong>A/B</strong> y <strong>M►V</strong> en los botones superiores.</p>
+        <p><strong>2. Botones Superiores en Perspectiva:</strong> Usa <strong>BAND</strong> para recorrer las bandas HF/VHF/UHF (80m, 40m, 20m, 15m, 10m, 2m y 70cm), <strong>MODE</strong> para alternar entre <strong>USB, LSB, CW, DATA, AM y FM</strong>, y <strong>NB/NR</strong> para activar la reducción de ruido DSP.</p>
+        <p><strong>3. Espectro 3DSS y Selector SKIN:</strong> Pulsa <strong>DISP</strong> o la tecla táctil <strong>3DSS/2D</strong> para alternar entre el espectro tridimensional en perspectiva (3DSS) y el modo cascada 2D. Pulsa <strong>SKIN ▾</strong> en la esquina inferior derecha de la pantalla para cambiar entre <strong>ICOM IC-7300MK2+</strong>, <strong>Elecraft K4</strong>, <strong>Kenwood TS-890S</strong> y <strong>Yaesu FTX-1</strong>.</p>
+      </div>
+      <div id="manualContentEn" style="display:none;">
+        <p><strong>1. Power &amp; Dual VFO Tuning (MAIN / SUB):</strong> Click <strong>POWER/LOCK</strong> on the left to turn on the transceiver. Click <strong>MAIN VFO</strong> or <strong>SUB VFO</strong> on the display to select the active VFO and tune using the mouse wheel over the <strong>Main Dial</strong>, or use <strong>A/B</strong> and <strong>M►V</strong> on the top buttons.</p>
+        <p><strong>2. Top Perspective Buttons:</strong> Use <strong>BAND</strong> to cycle through HF/VHF/UHF bands (80m, 40m, 20m, 15m, 10m, 2m, and 70cm), <strong>MODE</strong> to switch between <strong>USB, LSB, CW, DATA, AM, and FM</strong>, and <strong>NB/NR</strong> to toggle DSP noise reduction.</p>
+        <p><strong>3. 3DSS Spectrum &amp; SKIN Selector:</strong> Press <strong>DISP</strong> or the <strong>3DSS/2D</strong> softkey to toggle between 3D Spectrum Stream (3DSS) and 2D waterfall view. Click <strong>SKIN ▾</strong> on the bottom-right of the screen to switch between <strong>ICOM IC-7300MK2+</strong>, <strong>Elecraft K4</strong>, <strong>Kenwood TS-890S</strong>, and <strong>Yaesu FTX-1</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+<!-- ===================================================================== -->
+<!-- TERCERA PARTE (TRAMO B): CONTROLES CHASIS YAESU FTX-1 Y DISPLAY TFT   -->
+<!-- ===================================================================== -->
+  <div class="radio-wrapper is-off" id="radioWrapper">
+
+    <!-- LEDs de estado del chasis y arcos laterales del VFO -->
+    <div class="ftx-led-sub-blue" id="ledSubBlue"></div>
+    <div class="ftx-vfo-top-leds">
+      <div class="ftx-vled" id="vled1"></div>
+      <div class="ftx-vled" id="vled2"></div>
+    </div>
+    
+    <!-- Botones superiores en perspectiva 3D -->
+    <div class="top-hw-btn" id="btn-top-ab"    onclick="swapVfo()" title="Intercambiar MAIN / SUB VFO">A/B</div>
+    <div class="top-hw-btn" id="btn-top-xdx"   onclick="toggleDnr()" title="Reducción de Ruido DNR">NB/NR</div>
+    <div class="top-hw-btn" id="btn-top-pmg"   onclick="cycleBand()" title="Primary Memory Group">PMG</div>
+    <div class="top-hw-btn" id="btn-top-band"  onclick="cycleBand()" title="Cambiar Banda">BAND</div>
+    <div class="top-hw-btn" id="btn-top-mode"  onclick="cycleMode()" title="Cambiar Modo">MODE</div>
+    <div class="top-hw-btn" id="btn-top-split" onclick="toggleSplit(this)" title="Activar/Desactivar Split">SPLIT</div>
+    <div class="top-hw-btn" id="btn-top-vm"    onclick="promptFreq()" title="Entrada directa de frecuencia">V/M</div>
+    <div class="top-hw-btn" id="btn-top-mv"    onclick="copyMainToSub()" title="Copiar MAIN a SUB">M►V</div>
+
+    <!-- Botones frontales, serigrafía fija y perillas -->
+    <button class="active-ctrl btn-power" id="btnPower" onclick="togglePower()">POWER<br><span style="font-size:0.75em;">LOCK</span></button>
+    <div class="chasis-label-sub">SUB<span class="dsp-box">DSP</span><br>AF/RF/SQL</div>
+    <div class="active-ctrl knob-sub"  onwheel="tuneSub(event)" onclick="selectVfo('SUB')" title="Rueda: Sintonizar SUB VFO / Clic: Activar SUB"></div>
+    <button class="active-ctrl btn-qmb"  onclick="promptFreq()" title="Entrada directa de frecuencia">QMB</button>
+    <button class="active-ctrl btn-clar" id="btnClar" onclick="toggleClar(this)" title="Clarifier RIT">CLAR</button>
+    <button class="active-ctrl btn-disp" onclick="toggleScopeMode()" title="Alternar vista 3DSS / 2D">DISP</button>
+    <button class="active-ctrl btn-back" onclick="resetFilters()" title="Restablecer filtros y CLAR">BACK</button>
+    <button class="active-ctrl btn-fine" id="btnFine" onclick="toggleFine(this)" title="Paso fino 10Hz / 100Hz">FINE<br>/FAST</button>
+    <div class="active-ctrl knob-func" onwheel="adjustClar(event)" onclick="cyclePreamp()" title="Rueda: Clarifier / Clic: Previo-ATT"></div>
+    <div class="active-ctrl knob-af"   onwheel="adjustGain(event)" title="Rueda ratón: Nivel AF"><span id="afLabel">85%</span></div>
+
+    <!-- Dial principal VFO (inicia a las 6 en punto = 180deg) -->
+    <div class="active-ctrl knob-vfo" id="knobVfo" onwheel="tuneActiveVfo(event)" title="Rueda ratón: Sintonizar VFO activo">
+      <div class="vfo-dimple"></div>
+    </div>
+
+    <!-- Pantalla TFT Multifunción Yaesu FTX-1 -->
+    <div class="lcd-screen powered-off" id="lcdScreen">
+      <div class="ftx-top-bar">
+        <div style="display:flex;gap:3px;align-items:center;">
+          <span class="ftx-pill rx-on">RX</span>
+          <span class="ftx-pill" id="pillPre" onclick="cyclePreamp()">PRE1</span>
+          <span class="ftx-pill" id="pillAtt" onclick="cyclePreamp()">ATT</span>
+          <span class="ftx-pill" id="pillDnr" onclick="toggleDnr()">DNR</span>
+          <span class="ftx-pill" id="pillSplit">SPLIT</span>
+          <span class="ftx-pill" id="pillClar">CLAR: <span id="clarValDisplay">0.00</span></span>
+        </div>
+        <span style="color:#38bdf8;font-weight:bold;font-family:monospace;" id="ftxUtcClock">12:00:00U</span>
+      </div>
+
+      <div class="ftx-vfo-grid">
+        <!-- SUB VFO (Izquierda) -->
+        <div class="ftx-vfo-box" id="boxSubVfo" onclick="selectVfo('SUB')">
+          <div class="ftx-vfo-head">
+            <span class="ftx-tag-sub">SUB VFO</span>
+            <span class="ftx-mode-badge" id="modeTagSub">FM</span>
+          </div>
+          <div class="ftx-freq-sub" id="freqDisplaySub">432.500.000</div>
+          <div class="ftx-smeter-scale"><span>S1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span></div>
+          <div class="ftx-smeter-track"><div class="ftx-smeter-bar" id="smeterSub"></div></div>
+        </div>
+
+        <!-- MAIN VFO (Derecha) -->
+        <div class="ftx-vfo-box selected" id="boxMainVfo" onclick="selectVfo('MAIN')">
+          <div class="ftx-vfo-head">
+            <span class="ftx-tag-main">MAIN VFO</span>
+            <span class="ftx-mode-badge" id="modeTagMain">USB</span>
+          </div>
+          <div class="ftx-freq-main" id="freqDisplayMain">14.195.000</div>
+          <div class="ftx-smeter-scale"><span>S1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span><span class="red">+60dB</span></div>
+          <div class="ftx-smeter-track"><div class="ftx-smeter-bar" id="smeterMain"></div></div>
+        </div>
+      </div>
+
+      <div class="ftx-mid-bar">
+        <span id="activeVfoTag" style="color:#fff;">MAIN</span>
+        <span id="filTag">WIDTH: 2400</span>
+        <span id="stepTag">STEP: 100Hz</span>
+        <span id="scopeModeTag">3DSS</span>
+      </div>
+
+      <div class="ftx-scope-box" onclick="clickScopeTune(event)">
+        <canvas id="ftxCanvas"></canvas>
+        <div class="ftx-fkeys-bar" onclick="event.stopPropagation()">
+          <div class="ftx-fkey-lbl" onclick="toggleScopeMode()">3DSS/2D</div>
+          <div class="ftx-fkey-lbl" onclick="cyclePreamp()">IPO/ATT</div>
+          <div class="ftx-fkey-lbl" onclick="cycleFilter()">WIDTH</div>
+          <div class="ftx-fkey-lbl" onclick="cycleStep()">STEP</div>
+          <div class="ftx-fkey-lbl" onclick="swapVfo()">A / B</div>
+          <div class="ftx-fkey-lbl skin-hl" onclick="toggleOverlay('skinOverlay')">SKIN ▾</div>
+        </div>
+      </div>
+
+      <div class="lcd-overlay" id="skinOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:var(--neon-amber);font-size:12px;">SELECT TRANSCEIVER SKIN</strong>
+          <button class="ov-btn" style="padding:2px 8px;" onclick="toggleOverlay('skinOverlay')">CERRAR</button>
+        </div>
+        <div class="skin-grid">
+          <button class="ov-btn" onclick="cambiarSkin('sdr7300.html')">📻 ICOM IC-7300MK2+</button>
+          <button class="ov-btn" onclick="cambiarSkin('sdrk4.html')">📻 Elecraft K4</button>
+          <button class="ov-btn" onclick="cambiarSkin('sdr890s.html')">📻 Kenwood TS-890S</button>
+          <button class="ov-btn current-skin" onclick="toggleOverlay('skinOverlay')">📻 Yaesu FTX-1</button>
+          <button class="ov-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Flex 8400M (Pronto)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sdr-frame-container" id="sdrFrameBox">
+    <iframe id="sdrIframe" src=""></iframe>
+  </div>
+
+<!-- ===================================================================== -->
+<!-- CUARTA PARTE (TRAMO A-1): VARIABLES, DISPLAY Y SINTONÍA VFO           -->
+<!-- ===================================================================== -->
+<script>
+  let activeVfo = 'MAIN';
+  let freqMain = 14195000;
+  let freqSub = 432500000;
+  const modes = ['USB', 'LSB', 'CW', 'DATA', 'AM', 'FM'];
+  let modeIdxMain = 0;
+  let modeIdxSub = 5;
+
+  const bands = [
+    { freq: 3705000, mode: 'LSB' },
+    { freq: 7005000, mode: 'LSB' },
+    { freq: 14195000, mode: 'USB' },
+    { freq: 21250000, mode: 'USB' },
+    { freq: 28450000, mode: 'USB' },
+    { freq: 145500000, mode: 'FM' },
+    { freq: 432500000, mode: 'FM' }
+  ];
+  let bandIdx = 2;
+
+  const steps = new Array(10, 100, 1000, 5000);
+  let stepIdx = 1;
+  const filters = ['WIDTH: 2400', 'WIDTH: 1800', 'WIDTH: 500'];
+  let filIdx = 0;
+
+  let preampState = 0; // 0 = IPO (Normal), 1 = PRE1 (+12dB), 2 = ATT (-12dB)
+  let clarHz = 0;
+  let afGain = 85;
+  let angleVfo = 180; // Arranca marcando las 6 en punto
+  let isPowered = false;
+  let is3DSS = true;
+  let dnrActive = false;
+  let syncTimer = null;
+
+  const SLOTS_DEFECTO = {
+    slot1: 'https://' + 'kiwi.' + '770net' + '.de:8073',
+    slot2: 'https://' + 'kwsdr.' + 'db0nas' + '.de',
+    slot3: '', slot4: '', slot5: '', slot6: ''
+  };
+
+  let sdrSlots = Object.assign({}, SLOTS_DEFECTO, JSON.parse(localStorage.getItem('ic7300_slots') || '{}'));
+  if (!sdrSlots.slot1) sdrSlots.slot1 = SLOTS_DEFECTO.slot1;
+  if (!sdrSlots.slot2) sdrSlots.slot2 = SLOTS_DEFECTO.slot2;
+
+  function formatFreqFtx(hz) {
+    let str = Math.round(hz).toString().padStart(8, '0');
+    let len = str.length;
+    let hzPart = str.slice(len - 3);
+    let khzPart = str.slice(len - 6, len - 3);
+    let mhzPart = parseInt(str.slice(0, len - 6), 10);
+    return `${mhzPart}.${khzPart}.${hzPart}`;
+  }
+
+  function updateDisplay(syncSdr = true) {
+    document.getElementById('freqDisplayMain').textContent = formatFreqFtx(freqMain);
+    document.getElementById('freqDisplaySub').textContent = formatFreqFtx(freqSub);
+    document.getElementById('modeTagMain').textContent = modes[modeIdxMain];
+    document.getElementById('modeTagSub').textContent = modes[modeIdxSub];
+    document.getElementById('activeVfoTag').textContent = activeVfo;
+    document.getElementById('stepTag').textContent = 'STEP: ' + steps[stepIdx] + 'Hz';
+    document.getElementById('filTag').textContent = filters[filIdx];
+
+    document.getElementById('boxMainVfo').classList.toggle('selected', activeVfo === 'MAIN');
+    document.getElementById('boxSubVfo').classList.toggle('selected', activeVfo === 'SUB');
+
+    const sign = clarHz > 0 ? '+' : '';
+    document.getElementById('clarValDisplay').textContent = sign + (clarHz / 1000).toFixed(2);
+
+    if (syncSdr) {
+      const box = document.getElementById('sdrFrameBox');
+      if (box && box.style.display === 'block') {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          const url = getSdrUrl();
+          if (url) document.getElementById('sdrIframe').src = url;
+        }, 450);
+      }
+    }
+  }
+
+  function selectVfo(vfo) {
+    if (!isPowered) return;
+    activeVfo = vfo;
+    updateDisplay(true);
+  }
+
+  function tuneActiveVfo(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    const dir = e.deltaY < 0 ? 1 : -1;
+    if (activeVfo === 'MAIN') {
+      freqMain = Math.max(100000, freqMain + dir * steps[stepIdx]);
+    } else {
+      freqSub = Math.max(100000, freqSub + dir * steps[stepIdx]);
+    }
+    angleVfo = (angleVfo + dir * 15) % 360;
+    document.getElementById('knobVfo').style.transform = `rotate(${angleVfo}deg)`;
+    updateDisplay(true);
+  }
+
+  function tuneSub(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    const dir = e.deltaY < 0 ? 1 : -1;
+    freqSub = Math.max(100000, freqSub + dir * steps[stepIdx]);
+    updateDisplay(activeVfo === 'SUB');
+  }
+/* ===================================================================== */
+/* CUARTA PARTE (TRAMO A-2): BOTONES, PREVIO/ATT, LEDS Y POWER           */
+/* ===================================================================== */
+  function clickScopeTune(e) {
+    if (!isPowered) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width - 0.5;
+    const delta = Math.round((relX * 100000) / steps[stepIdx]) * steps[stepIdx];
+    if (activeVfo === 'MAIN') freqMain = Math.max(100000, freqMain + delta);
+    else freqSub = Math.max(100000, freqSub + delta);
+    updateDisplay(true);
+  }
+
+  function adjustClar(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    const dir = e.deltaY < 0 ? 10 : -10;
+    clarHz = Math.max(-9990, Math.min(9990, clarHz + dir));
+    updateDisplay(false);
+  }
+
+  function adjustGain(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    afGain = Math.min(100, Math.max(0, afGain + (e.deltaY < 0 ? 5 : -5)));
+    document.getElementById('afLabel').textContent = `${afGain}%`;
+  }
+
+  function cyclePreamp() {
+    if (!isPowered) return;
+    preampState = (preampState + 1) % 3;
+    document.getElementById('pillPre').classList.toggle('on', preampState === 1);
+    document.getElementById('pillAtt').classList.toggle('on', preampState === 2);
+  }
+
+  function cycleBand() {
+    if (!isPowered) return;
+    bandIdx = (bandIdx + 1) % bands.length;
+    const b = bands[bandIdx];
+    if (activeVfo === 'MAIN') {
+      freqMain = b.freq;
+      modeIdxMain = modes.indexOf(b.mode);
+    } else {
+      freqSub = b.freq;
+      modeIdxSub = modes.indexOf(b.mode);
+    }
+    updateDisplay(true);
+  }
+
+  function cycleMode() {
+    if (!isPowered) return;
+    if (activeVfo === 'MAIN') modeIdxMain = (modeIdxMain + 1) % modes.length;
+    else modeIdxSub = (modeIdxSub + 1) % modes.length;
+    updateDisplay(true);
+  }
+
+  function cycleStep() {
+    if (!isPowered) return;
+    stepIdx = (stepIdx + 1) % steps.length;
+    updateDisplay(false);
+  }
+
+  function toggleFine(btn) {
+    if (!isPowered) return;
+    stepIdx = (stepIdx === 0) ? 1 : 0;
+    btn.classList.toggle('is-on', stepIdx === 0);
+    updateDisplay(false);
+  }
+
+  function cycleFilter() {
+    if (!isPowered) return;
+    filIdx = (filIdx + 1) % filters.length;
+    updateDisplay(false);
+  }
+
+  function swapVfo() {
+    if (!isPowered) return;
+    [freqMain, freqSub] = [freqSub, freqMain];
+    [modeIdxMain, modeIdxSub] = [modeIdxSub, modeIdxMain];
+    updateDisplay(true);
+  }
+
+  function copyMainToSub() {
+    if (!isPowered) return;
+    freqSub = freqMain;
+    modeIdxSub = modeIdxMain;
+    updateDisplay(false);
+  }
+
+  function promptFreq() {
+    if (!isPowered) return;
+    const cur = activeVfo === 'MAIN' ? freqMain : freqSub;
+    let input = prompt(`Frecuencia ${activeVfo} VFO en kHz (ej. 14195.000):`, (cur / 1000));
+    if (input && !isNaN(input)) {
+      const hz = Math.round(parseFloat(input) * 1000);
+      if (activeVfo === 'MAIN') freqMain = hz;
+      else freqSub = hz;
+      updateDisplay(true);
+    }
+  }
+
+  function toggleDnr() {
+    if (!isPowered) return;
+    dnrActive = !dnrActive;
+    document.getElementById('pillDnr').classList.toggle('on', dnrActive);
+  }
+
+  function toggleClar(btn) {
+    if (!isPowered) return;
+    btn.classList.toggle('is-on');
+    document.getElementById('pillClar').classList.toggle('on', btn.classList.contains('is-on'));
+    if (!btn.classList.contains('is-on')) { clarHz = 0; updateDisplay(false); }
+  }
+
+  function toggleSplit(btn) {
+    if (!isPowered) return;
+    btn.classList.toggle('is-on');
+    document.getElementById('pillSplit').classList.toggle('on', btn.classList.contains('is-on'));
+  }
+
+  function toggleScopeMode() {
+    if (!isPowered) return;
+    is3DSS = !is3DSS;
+    document.getElementById('scopeModeTag').textContent = is3DSS ? '3DSS' : '2D-WF';
+  }
+
+  function resetFilters() {
+    if (!isPowered) return;
+    filIdx = 0;
+    clarHz = 0;
+    dnrActive = false;
+    preampState = 0;
+    document.getElementById('pillPre').classList.remove('on');
+    document.getElementById('pillAtt').classList.remove('on');
+    document.getElementById('pillDnr').classList.remove('on');
+    document.getElementById('pillClar').classList.remove('on');
+    document.getElementById('btnClar').classList.remove('is-on');
+    updateDisplay(false);
+  }
+
+  function toggleOverlay(id) {
+    if (!isPowered) return;
+    const target = document.getElementById(id);
+    const wasOpen = target.classList.contains('open');
+    document.querySelectorAll('.lcd-overlay').forEach(el => el.classList.remove('open'));
+    if (!wasOpen) target.classList.add('open');
+  }
+
+  function cambiarSkin(archivo) { window.location.href = archivo; }
+
+    function togglePower() {
+    isPowered = !isPowered;
+    document.getElementById('btnPower').classList.toggle('is-on', isPowered);
+    document.getElementById('lcdScreen').classList.toggle('powered-off', !isPowered);
+    document.getElementById('radioWrapper').classList.toggle('is-off', !isPowered);
+
+    // LED azul izquierdo y 2 LEDs superiores del VFO
+    document.getElementById('ledSubBlue').classList.toggle('on', isPowered);
+    document.getElementById('vled1').classList.toggle('on-green', isPowered);
+    document.getElementById('vled2').classList.toggle('on-blue', isPowered);
+
+    // Encendido / apagado de los 2 arcos laterales ( ) del VFO
+    ['vfoArcLeft', 'vfoArcRight'].forEach(id => {
+      const arc = document.getElementById(id);
+      if (arc) {
+        arc.classList.toggle('powered-on', isPowered);
+        arc.classList.toggle('powered-off', !isPowered);
+      }
+    });
+
+    if (!isPowered) {
+      document.getElementById('smeterMain').style.width = '0%';
+      document.getElementById('smeterSub').style.width = '0%';
+      const box = document.getElementById('sdrFrameBox');
+      const iframe = document.getElementById('sdrIframe');
+      if (box && iframe) { box.style.display = 'none'; iframe.src = ''; }
+    }
+  }
+
+/* ===================================================================== */
+/* CUARTA PARTE (TRAMO B-1): ESPECTRO 3DSS / 2D Y DOBLE S-METER          */
+/* ===================================================================== */
+  const ftxCanvas = document.getElementById('ftxCanvas');
+  const ftxCtx = ftxCanvas.getContext('2d');
+  const HISTORY_ROWS = 26;
+  const BINS = 140;
+  let spectrumHistory = [];
+  for (let r = 0; r < HISTORY_ROWS; r++) {
+    spectrumHistory.push(new Float32Array(BINS).fill(0.10));
+  }
+
+  function renderFtxLoop() {
+    const rect = ftxCanvas.parentElement.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0 && (ftxCanvas.width !== Math.floor(rect.width) || ftxCanvas.height !== Math.floor(rect.height))) {
+      ftxCanvas.width = Math.floor(rect.width);
+      ftxCanvas.height = Math.floor(rect.height);
+    }
+
+    const w = ftxCanvas.width, h = ftxCanvas.height;
+    if (w > 0 && h > 0) {
+      ftxCtx.clearRect(0, 0, w, h);
+
+      if (isPowered) {
+        const now = Date.now() * 0.003;
+        const nr = dnrActive ? 0.52 : 1.0;
+        const boost = preampState === 1 ? 0.18 : (preampState === 2 ? -0.18 : 0);
+        const curFreq = activeVfo === 'MAIN' ? freqMain : freqSub;
+        const shift = ((curFreq % 50000) / 50000 - 0.5) * 35;
+
+        const row = new Float32Array(BINS);
+        for (let i = 0; i < BINS; i++) {
+          let v = (0.11 + Math.random() * 0.11 * nr) + boost;
+          const dCenter = Math.abs(i - (BINS / 2 + shift * 0.2));
+          if (dCenter < 5) v += (0.50 + 0.22 * Math.sin(now * 2.1)) * Math.exp(-dCenter * 0.45);
+          const dLeft = Math.abs(i - (BINS * 0.26));
+          if (dLeft < 3) v += 0.36 * Math.exp(-dLeft * 0.65);
+          const dRight = Math.abs(i - (BINS * 0.74));
+          if (dRight < 4) v += (0.32 + 0.14 * Math.cos(now * 1.7)) * Math.exp(-dRight * 0.55);
+          row[i] = Math.min(0.98, Math.max(0.02, v));
+        }
+
+        spectrumHistory.unshift(row);
+        if (spectrumHistory.length > HISTORY_ROWS) spectrumHistory.pop();
+
+        // Actualizar doble S-Meter con efecto Previo/ATT
+        const centerSig = row[Math.floor(BINS / 2)] * 100;
+        document.getElementById('smeterMain').style.width = Math.min(100, Math.max(5, centerSig * 1.15)) + '%';
+        document.getElementById('smeterSub').style.width = Math.max(4, (14 + boost * 40 + Math.random() * 8)) + '%';
+
+        if (is3DSS) {
+          const frontY = h * 0.79;
+          const backY  = h * 0.26;
+          const frontX0 = w * 0.02, frontX1 = w * 0.98;
+          const backX0  = w * 0.14, backX1  = w * 0.86;
+
+          // 1. Paredes laterales en perspectiva 3D
+          ftxCtx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
+          ftxCtx.lineWidth = 1;
+
+          ftxCtx.beginPath();
+          ftxCtx.moveTo(frontX0, frontY); ftxCtx.lineTo(backX0, backY);
+          ftxCtx.lineTo(backX0, backY - h * 0.16); ftxCtx.lineTo(frontX0, frontY - h * 0.24);
+          ftxCtx.closePath(); ftxCtx.stroke();
+
+          ftxCtx.beginPath();
+          ftxCtx.moveTo(frontX1, frontY); ftxCtx.lineTo(backX1, backY);
+          ftxCtx.lineTo(backX1, backY - h * 0.16); ftxCtx.lineTo(frontX1, frontY - h * 0.24);
+          ftxCtx.closePath(); ftxCtx.stroke();
+
+          for (let g = 1; g <= 3; g++) {
+            const frac = g / 4;
+            ftxCtx.beginPath();
+            ftxCtx.moveTo(frontX0, frontY - (h * 0.24) * frac);
+            ftxCtx.lineTo(backX0, backY - (h * 0.16) * frac);
+            ftxCtx.moveTo(frontX1, frontY - (h * 0.24) * frac);
+            ftxCtx.lineTo(backX1, backY - (h * 0.16) * frac);
+            ftxCtx.stroke();
+          }
+
+          // 2. Barras verticales 3DSS con degradado azul -> rojo
+          for (let r = HISTORY_ROWS - 1; r >= 0; r--) {
+            const histRow = spectrumHistory[r];
+            const depth = r / HISTORY_ROWS;
+            const baseY = frontY - depth * (frontY - backY);
+            const leftX = frontX0 + depth * (backX0 - frontX0);
+            const spanW = (frontX1 - frontX0) - depth * ((frontX1 - frontX0) - (backX1 - backX0));
+            const maxAmp = h * 0.30 * (1 - depth * 0.38);
+
+            for (let i = 0; i < BINS; i += 2) {
+              const val = histRow[i];
+              const x = leftX + (i / (BINS - 1)) * spanW;
+              const barH = val * maxAmp;
+              const grad = ftxCtx.createLinearGradient(x, baseY, x, baseY - barH);
+              const alpha = 1 - depth * 0.55;
+              grad.addColorStop(0, `rgba(30, 120, 255, ${alpha})`);
+              grad.addColorStop(0.55, `rgba(160, 70, 220, ${alpha})`);
+              grad.addColorStop(1, `rgba(255, 55, 55, ${alpha})`);
+              ftxCtx.strokeStyle = grad;
+              ftxCtx.lineWidth = r === 0 ? 1.6 : 1.1;
+              ftxCtx.beginPath();
+              ftxCtx.moveTo(x, baseY);
+              ftxCtx.lineTo(x, baseY - barH);
+              ftxCtx.stroke();
+            }
+          }
+
+          // 3. Escala inferior (-40k, -20k, Frecuencia, +20k, +40k)
+          ftxCtx.fillStyle = '#cbd5e1';
+          ftxCtx.font = `bold ${Math.max(8, Math.floor(h * 0.085))}px monospace`;
+          ftxCtx.textAlign = 'center';
+          const lblY = frontY + Math.max(9, h * 0.085);
+          ftxCtx.fillText('-40k', w * 0.12, lblY);
+          ftxCtx.fillText('-20k', w * 0.31, lblY);
+          ftxCtx.fillStyle = '#ffffff';
+          ftxCtx.fillText(formatFreqFtx(curFreq), w * 0.50, lblY);
+          ftxCtx.fillStyle = '#cbd5e1';
+          ftxCtx.fillText('+20k', w * 0.69, lblY);
+          ftxCtx.fillText('+40k', w * 0.88, lblY);
+
+          // Triángulo rojo superior sobre la línea de sintonía
+          ftxCtx.fillStyle = '#ff2a2a';
+          ftxCtx.beginPath();
+          ftxCtx.moveTo(w * 0.5 - 5, 4);
+          ftxCtx.lineTo(w * 0.5 + 5, 4);
+          ftxCtx.lineTo(w * 0.5, 12);
+          ftxCtx.closePath();
+          ftxCtx.fill();
+        } else {
+          // Vista 2D clásica (Espectro + Cascada)
+          ftxCtx.strokeStyle = 'rgba(30, 58, 95, 0.35)';
+          ftxCtx.lineWidth = 1;
+          for (let gx = 1; gx < 8; gx++) {
+            ftxCtx.beginPath(); ftxCtx.moveTo((w / 8) * gx, 0); ftxCtx.lineTo((w / 8) * gx, h); ftxCtx.stroke();
+          }
+
+          const splitY = h * 0.44;
+          ftxCtx.beginPath();
+          for (let i = 0; i < BINS; i++) {
+            const x = (i / (BINS - 1)) * w;
+            const y = splitY - row[i] * (splitY * 0.85);
+            if (i === 0) ftxCtx.moveTo(x, y); else ftxCtx.lineTo(x, y);
+          }
+          ftxCtx.strokeStyle = '#00d2ff';
+          ftxCtx.lineWidth = 1.4;
+          ftxCtx.stroke();
+
+          const wfTop = splitY + 2;
+          const rowH = (h - wfTop - 16) / HISTORY_ROWS;
+          for (let r = 0; r < HISTORY_ROWS; r++) {
+            const histRow = spectrumHistory[r];
+            for (let i = 0; i < BINS; i++) {
+              const v = histRow[i];
+              ftxCtx.fillStyle = v > 0.65 ? '#ff3b30' : v > 0.4 ? '#ffcc00' : `rgba(0, 140, 255, ${v * 1.4})`;
+              ftxCtx.fillRect((i / BINS) * w, wfTop + r * rowH, w / BINS + 0.5, rowH + 0.5);
+            }
+          }
+        }
+
+        // Línea roja central de sintonía
+        ftxCtx.fillStyle = 'rgba(255, 70, 70, 0.85)';
+        ftxCtx.fillRect(Math.floor(w * 0.5), 4, 1.5, h * 0.76);
+      }
+    }
+
+    const d = new Date();
+    document.getElementById('ftxUtcClock').textContent = d.toISOString().substring(11, 19) + 'U';
+    setTimeout(() => requestAnimationFrame(renderFtxLoop), 55);
+  }
+
+
+/* ===================================================================== */
+/* CUARTA PARTE (TRAMO B-2): IDIOMAS ES/EN, SLOTS SDR Y CIERRE           */
+/* ===================================================================== */
+  function toggleManualModal(abrir) { document.getElementById('manualModal').classList.toggle('open', abrir); }
+
+  function setUiLang(lang) {
+    localStorage.setItem('sdr_ui_lang', lang);
+    const isEn = lang === 'en';
+    document.getElementById('topBannerTitle').textContent = isEn
+      ? '📻 YAESU FTX-1 FIELD · VIRTUAL HF / VHF / UHF ALL MODE TRANSCEIVER'
+      : '📻 YAESU FTX-1 FIELD · RECEPTOR VIRTUAL HF / VHF / UHF ALL MODE';
+    document.getElementById('manualTitle').textContent = isEn
+      ? '📖 User Manual · Yaesu FTX-1 Field Virtual'
+      : '📖 Manual de Usuario · Yaesu FTX-1 Field Virtual';
+    document.getElementById('sdrCustomUrl').placeholder = isEn
+      ? 'Paste an active SDR URL here (e.g. https://...)'
+      : 'Pega aquí la URL de un SDR activo (ej. https://...)';
+    document.getElementById('btnSaveSdr').textContent = isEn ? '💾 Save' : '💾 Guardar';
+    document.getElementById('btnEmbedSdr').textContent = isEn ? '📺 Embed SDR here' : '📺 Incrustar SDR aquí';
+    document.getElementById('btnExtSdr').textContent = isEn ? '↗ Open SDR directly' : '↗ Abrir SDR directo';
+    document.getElementById('btnMapSdr').textContent = isEn ? '🌍 KiwiSDR Map' : '🌍 Mapa KiwiSDR';
+  }
+
+  function abrirManualIdioma(lang) {
+    setUiLang(lang);
+    document.getElementById('manualContentEs').style.display = lang === 'en' ? 'none' : 'block';
+    document.getElementById('manualContentEn').style.display = lang === 'en' ? 'block' : 'none';
+    toggleManualModal(true);
+  }
+
+  function abrirMapaKiwi() { window.open('http://' + 'kiwisdr' + '.com' + '/pub' + 'lic/', '_blank'); }
+
+  function cargarPresetGuardado() {
+    const id = document.getElementById('sdrSelector').value;
+    document.getElementById('sdrCustomUrl').value = sdrSlots[id] || '';
+    const box = document.getElementById('sdrFrameBox');
+    if (box && box.style.display === 'block' && sdrSlots[id]) document.getElementById('sdrIframe').src = getSdrUrl();
+  }
+
+  function guardarSdrSlot() {
+    const id = document.getElementById('sdrSelector').value;
+    let url = document.getElementById('sdrCustomUrl').value.trim().replace(/\/+$/, '');
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    sdrSlots[id] = url;
+    localStorage.setItem('ic7300_slots', JSON.stringify(sdrSlots));
+    document.getElementById('sdrCustomUrl').value = url;
+  }
+
+  function getSdrUrl() {
+    const id = document.getElementById('sdrSelector').value;
+    let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
+    if (!baseUrl) return '';
+    if (!/^https?:\/\//i.test(baseUrl)) baseUrl = 'https://' + baseUrl;
+    const hz = activeVfo === 'MAIN' ? freqMain : freqSub;
+    const mIdx = activeVfo === 'MAIN' ? modeIdxMain : modeIdxSub;
+    const khz = (hz / 1000).toFixed(2);
+    const mode = modes[mIdx].toLowerCase().replace('data', 'usb');
+    return /kiwisdr|kiwi\.|:8073|:8075|888/i.test(baseUrl) ? `${baseUrl}/?f=${khz}${mode}` : `${baseUrl}/#freq=${hz},mod=${mode}`;
+  }
+
+  function openExternalSDR() {
+    const url = getSdrUrl();
+    if (!url) { alert('Pega primero la URL de un receptor SDR.'); return; }
+    if (!isPowered) togglePower();
+    window.open(url, '_blank');
+  }
+
+  function toggleEmbedSDR() {
+    const box = document.getElementById('sdrFrameBox');
+    const iframe = document.getElementById('sdrIframe');
+    if (box.style.display === 'block') {
+      box.style.display = 'none'; iframe.src = '';
+    } else {
+      const url = getSdrUrl();
+      if (!url) { alert('Pega primero la URL de un receptor SDR.'); return; }
+      if (!isPowered) togglePower();
+      iframe.src = url; box.style.display = 'block';
+    }
+  }
+
+  const savedLang = localStorage.getItem('sdr_ui_lang');
+  if (savedLang) setUiLang(savedLang);
+  cargarPresetGuardado();
+  updateDisplay(false);
+  renderFtxLoop();
+</script>
+</body>
+</html>

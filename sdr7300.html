@@ -485,7 +485,8 @@
           <button class="band-btn current-skin" id="skinBtn_ic7300" onclick="toggleSkinMenu()">📻 ICOM IC-7300MK2+</button>
           <button class="band-btn" id="skinBtn_k4" onclick="selectSkin('k4')">📻 Elecraft K4</button>
           <button class="band-btn" id="skinBtn_ts890s" onclick="window.location.href='sdr890s.html'">📻 Kenwood TS-890S</button>
-          <button class="band-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Yaesu FTX-1 (Pronto)</button>
+                    <button class="band-btn" id="skinBtn_ftx1" onclick="selectSkin('ftx1')">📻 Yaesu FTX-1</button>
+
           <button class="band-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Flex 8400M (Pronto)</button>
         </div>
       </div>
@@ -696,13 +697,16 @@
     document.getElementById('skinOverlay').classList.toggle('open');
   }
 
-  function selectSkin(skinKey) {
+    function selectSkin(skinKey) {
     if (skinKey === 'k4') {
       window.location.href = 'sdrk4.html';
+    } else if (skinKey === 'ftx1') {
+      window.location.href = 'sdrftx1.html';
     } else if (skinKey === 'ic7300') {
       document.getElementById('skinOverlay').classList.remove('open');
     }
   }
+
 
       /* ===================================================================== */
   /* CUARTA PARTE (TRAMO B): ENLACES SDR + MANUAL BILINGÜE + CASCADA       */
