@@ -157,7 +157,8 @@
   .btn-f1      { top: 78.2%; left: 26.8%; width: 7.5%; height: 7.0%; border-radius: 5px; }
   .btn-f2      { top: 78.2%; left: 35.3%; width: 7.5%; height: 7.0%; border-radius: 5px; }
   .btn-f3      { top: 78.2%; left: 43.8%; width: 7.5%; height: 7.0%; border-radius: 5px; }
-  .btn-f4      { top: 78.2%; left: 52.3%; width: 7.5%; height: 7.0%; border-radius: 5px; }
+    .btn-f4      { top: 78.2%; left: 52.3%; width: 7.5%; height: 7.0%; border-radius: 5px; border-color: #ffaa00; color: #ffaa00; }
+
   .btn-f5      { top: 78.2%; left: 60.8%; width: 7.5%; height: 7.0%; border-radius: 5px; }
 
   /* Botones derecha superior (RIT, A/B, V/M y A=B) */
@@ -257,6 +258,7 @@
   .skin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .band-btn { background: #0d2137; border: 1px solid var(--neon-blue); color: #fff; padding: 6px 2px; border-radius: 4px; font-size: clamp(9px, 0.95vw, 13px); cursor: pointer; font-weight: bold; }
   .band-btn:hover, .band-btn.active-skin { background: var(--neon-blue); color: #000; }
+  .band-btn.current-skin { border-color: #ffaa00; color: #ffaa00; background: #0d2137; }
 
 
   .sdr-frame-container { width: 100%; max-width: 1200px; margin-top: 15px; border: 1px solid var(--neon-blue); border-radius: 8px; overflow: hidden; display: none; }
@@ -473,21 +475,21 @@
         </div>
       </div>
 
-           <!-- Menú Selector de Skins de Fabricantes -->
+                 <!-- Menú Selector de Skins de Fabricantes -->
       <div class="band-overlay" id="skinOverlay">
         <div class="lcd-top-bar">
-          <strong style="color:var(--neon-blue);">SELECT TRANSCEIVER SKIN</strong>
+          <strong style="color:#ffaa00;">SELECT TRANSCEIVER SKIN</strong>
           <button class="band-btn" style="padding:2px 8px;" onclick="toggleSkinMenu()">CERRAR</button>
         </div>
         <div class="skin-grid">
-          <button class="band-btn active-skin" id="skinBtn_ic7300" onclick="toggleSkinMenu()">📻 ICOM IC-7300MK2+</button>
+          <button class="band-btn current-skin" id="skinBtn_ic7300" onclick="toggleSkinMenu()">📻 ICOM IC-7300MK2+</button>
           <button class="band-btn" id="skinBtn_k4" onclick="selectSkin('k4')">📻 Elecraft K4</button>
+          <button class="band-btn" id="skinBtn_ts890s" onclick="window.location.href='sdr890s.html'">📻 Kenwood TS-890S</button>
           <button class="band-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Yaesu FTX-1 (Pronto)</button>
-          <button class="band-btn" id="skinBtn_ts890s" onclick="window.location.href='sdr890s.html'">Kenwood TS-890S</button>
-
           <button class="band-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Flex 8400M (Pronto)</button>
         </div>
       </div>
+
     </div>
   </div>
 
