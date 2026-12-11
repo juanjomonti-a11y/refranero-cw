@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kenwood TS-890S · Frontal Real SDR</title>
+<style>
+  /* ===================================================================== */
+  /* PRIMERA PARTE: VARIABLES, TOOLBAR Y ESTRUCTURA BASE TS-890S           */
+  /* ===================================================================== */
+    :root {
+    --neon-blue: #00d2ff;
+    --neon-amber: #ffaa00;
+    --neon-green: #00ff88;
+    --neon-glow: 0 0 5px rgba(0, 210, 255, 0.42), inset 0 0 3px rgba(0, 210, 255, 0.22);
+    --bg-dark: #0a0d12;
+  }
+
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 15px;
+    background-color: var(--bg-dark);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sdr-toolbar {
+    width: 100%;
+    max-width: 1200px;
+    background: #141922;
+    border: 1px solid #2a3444;
+    border-radius: 8px;
+    padding: 10px 15px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sdr-toolbar select {
+    background: #0a0d12;
+    color: var(--neon-blue);
+    border: 1px solid var(--neon-blue);
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-weight: bold;
+    flex: 1;
+    min-width: 240px;
+    cursor: pointer;
+  }
+
+  .btn-open-sdr {
+    background: var(--neon-blue);
+    color: #000;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .btn-open-sdr:hover {
+    background: #7ae8ff;
+    box-shadow: var(--neon-glow);
+  }
+
+  .radio-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    aspect-ratio: 1600 / 596;
+    background-image: url('chasis_ts890s.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+    .active-ctrl {
+    position: absolute;
+    border: 1.5px solid rgba(0, 210, 255, 0.58);
+    box-shadow: var(--neon-glow);
+    background: rgba(24, 29, 36, 0.35);
+    color: #d8f3ff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(7px, 0.78vw, 11px);
+    font-weight: bold;
+    text-shadow: 0 1px 2px #000;
+    padding: 0;
+  }
+
+
+  .active-ctrl:hover { background: rgba(0, 210, 255, 0.28); }
+  .active-ctrl.is-on {
+    background: rgba(0, 210, 255, 0.45);
+    color: #fff;
+    box-shadow: 0 0 14px #00d2ff, inset 0 0 8px #ffffff;
+  }
+
+  .radio-wrapper.is-off .active-ctrl {
+    border-color: rgba(0, 210, 255, 0.18);
+    box-shadow: none;
+    background: rgba(28, 32, 38, 0.48);
+    color: rgba(230, 249, 255, 0.28);
+    pointer-events: none;
+  }
+  .radio-wrapper.is-off .btn-power {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  
+    /* ===================================================================== */
+  /* SEGUNDA PARTE (TRAMO A): COORDENADAS CONTROLES KENWOOD TS-890S        */
+  /* ===================================================================== */
+  .btn-power   { top: 11.3%; left: 2.5%;  width: 5.2%; height: 6.0%; border-radius: 5px; }
+
+  .kw-led-busy {
+    position: absolute; top: 5.4%; left: 59.0%; width: 3.1%; height: 2.2%;
+    border-radius: 3px; background: #1a241e; border: 1px solid #334155; pointer-events: none;
+  }
+  .kw-led-busy.on-green { background: #00ff66; box-shadow: 0 0 10px #00ff66; }
+
+  .btn-f1 { top: 73.2%; left: 13.0%; width: 3.7%; height: 12.2%; border-radius: 4px; }
+  .btn-f2 { top: 73.2%; left: 18.0%; width: 3.7%; height: 12.2%; border-radius: 4px; }
+  .btn-f3 { top: 73.2%; left: 23.0%; width: 3.7%; height: 12.2%; border-radius: 4px; }
+  .btn-f4 { top: 73.2%; left: 28.0%; width: 3.7%; height: 12.2%; border-radius: 4px; }
+  .btn-f5 { top: 73.2%; left: 33.0%; width: 3.7%; height: 12.2%; border-radius: 4px; }
+  .btn-f6 { top: 73.2%; left: 38.0%; width: 3.7%; height: 12.2%; border-radius: 4px; }
+  .btn-f7 { top: 73.2%; left: 43.0%; width: 3.7%; height: 12.2%; border-radius: 4px; border-color: var(--neon-amber); color: var(--neon-amber); }
+
+  .btn-b160 { top: 18.6%; left: 55.2%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  .btn-b80  { top: 18.6%; left: 59.2%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  .btn-b40  { top: 18.6%; left: 63.2%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  .btn-b30  { top: 24.6%; left: 55.2%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  .btn-b20  { top: 24.6%; left: 59.2%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  .btn-b17  { top: 24.6%; left: 63.2%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  .btn-b15  { top: 30.6%; left: 55.2%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  .btn-b12  { top: 30.6%; left: 59.2%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  .btn-b10  { top: 30.6%; left: 63.2%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  .btn-b6   { top: 36.3%; left: 59.2%; width: 3.1%; height: 4.2%; border-radius: 4px; }
+  .btn-ent  { top: 36.3%; left: 63.2%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+
+  .btn-mssb  { top: 50.9%; left: 54.9%; width: 3.0%; height: 5.2%; border-radius: 4px; }
+  .btn-mcw   { top: 57.5%; left: 54.9%; width: 3.0%; height: 5.2%; border-radius: 4px; }
+  .btn-mfsk  { top: 64.6%; left: 54.9%; width: 3.0%; height: 5.2%; border-radius: 4px; }
+  .btn-mfm   { top: 71.0%; left: 54.9%; width: 3.0%; height: 5.2%; border-radius: 4px; }
+  .btn-mdata { top: 78.3%; left: 54.9%; width: 3.0%; height: 5.2%; border-radius: 4px; }
+
+  .btn-split { top: 18.6%; left: 67.7%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  .btn-lock  { top: 18.6%; left: 71.7%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  .btn-ab    { top: 36.3%; left: 67.7%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  .btn-scp   { top: 80.5%; left: 50.9%; width: 2.7%; height: 4.5%; border-radius: 4px; }
+  .btn-fine  { top: 80.9%; left: 77.2%; width: 2.0%; height: 4.5; border-radius: 4px; }
+
+  .knob-vfo {
+    top: 52.6%; left: 61.4%; width: 12%; aspect-ratio: 1/1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(40,46,54,0.35) 0%, rgba(22,26,32,0.55) 100%);
+  }
+  .vfo-dimple {
+    position: absolute; width: 16%; height: 16%; border-radius: 50%;
+    border: 1px solid var(--neon-blue); top: 14%; left: 42%; background: rgba(0, 210, 255, 0.35);
+  }
+
+  .knob-multi { top: 40.9%; left: 81.1%; width: 5.3%; aspect-ratio: 1/1; border-radius: 50%; }
+  .btn-nr     { top: 44.5%; left: 88.0%; width: 2.5%; height: 4.0%; border-radius: 4px; }
+  .btn-nb1    { top: 51.0%; left: 88.0%; width: 2.5%; height: 4.0%; border-radius: 4px; }
+  .btn-nb2    { top: 60.7%; left: 88.0%; width: 2.5%; height: 4.0%; border-radius: 4px; }
+
+  .btn-rit    { top: 60.7%; left: 80.6%; width: 2.6%; height: 4.0%; border-radius: 4px; }
+  .btn-xit    { top: 60.7%; left: 84.1%; width: 2.6%; height: 4.0%; border-radius: 4px; }
+  .knob-rit   { top: 69.8%; left: 83.0%; width: 5.3%; aspect-ratio: 1/1; border-radius: 50%; }
+  .knob-af    { top: 69.8%; left: 91.8%; width: 5.2%; aspect-ratio: 1/1; border-radius: 50%; }
+ 
+  /* ===================================================================== */
+  /* SEGUNDA PARTE (TRAMO B): PANTALLA TFT RÍGIDA OPTIMIZADA TS-890S       */
+  /* ===================================================================== */
+  .lcd-screen {
+    position: absolute; top: 10.9%; left: 10.3%; width: 39.0%; height: 60.0%;
+    border-radius: 4px; background: #05070a; border: 2px solid var(--neon-blue);
+    box-shadow: inset 0 0 20px rgba(0, 210, 255, 0.25);
+    padding: 0.35% 0.6%; /* Margen superior, inferior y lateral al mínimo */
+    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  }
+  .lcd-screen.powered-off { filter: brightness(0.05); pointer-events: none; }
+
+    .kw-upper-grid {
+    display: grid;
+    grid-template-columns: 48% 15% 24% 13%;
+    gap: 3px;
+    height: 54%;
+    min-height: 54%;
+    max-height: 54%;
+    overflow: hidden;
+  }
+
+  .kw-upper-grid > div { min-width: 0; overflow: hidden; }
+
+  .kw-smeter-box {
+    background: #14171c; border: 1px solid #475569; border-radius: 4px; padding: 2px 3px;
+    display: flex; flex-direction: column; justify-content: space-between; height: 100%;
+  }
+  .kw-smeter-top {
+    display: flex; gap: 2px; font-size: clamp(5.5px, 0.58vw, 8px); font-weight: bold; align-items: center; height: 14%;
+  }
+  .kw-pill {
+    background: #1e293b;
+    color: #94a3b8;
+    padding: 1px 4px;
+    border-radius: 2px;
+    border: 1px solid #334155;
+    cursor: pointer;
+    font-size: clamp(6.5px, 0.72vw, 9.5px);
+  }
+  .kw-pill.on { background: #e2e8f0; color: #000; border-color: #fff; }
+  
+#smeterCanvas {
+    width: 100%; height: 61%; min-height: 61%; max-height: 61%; display: block;
+    border-radius: 3px; border: 1px solid #64748b; box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.45);
+  }
+             .kw-smeter-bot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 21%;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  #modeTagA {
+    color: #38bdf8;
+    font-weight: bold;
+    font-size: clamp(7px, 0.72vw, 9.5px);
+    margin-left: 2px;
+  }
+
+  #freqDisplayA {
+    position: absolute;
+    right: 1px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(10.5px, 1.28vw, 16px);
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    letter-spacing: -0.4px;
+  }
+
+
+
+
+  .kw-mid-col {
+    display: flex; flex-direction: column; justify-content: space-between; height: 100%;
+    border-left: 1px solid #1e293b; border-right: 1px solid #1e293b; padding: 0 2px;
+    font-size: clamp(6px, 0.62vw, 8.5px);
+  }
+  .kw-utc { color: #38bdf8; font-weight: bold; font-family: monospace; white-space: nowrap; font-size: clamp(6px, 0.6vw, 8.5px); }
+  .kw-rit-val {
+    font-family: 'Courier New', monospace; font-variant-numeric: tabular-nums;
+    font-size: clamp(9px, 1.05vw, 13.5px); font-weight: bold; color: #fff; text-align: right; white-space: nowrap;
+  }
+  .kw-split-tag { background: #d97706; color: #000; font-weight: bold; text-align: center; border-radius: 2px; padding: 1px 0; opacity: 0.25; font-size: clamp(6px, 0.6vw, 8px); }
+  .kw-split-tag.on { opacity: 1; }
+
+  .kw-sub-col {
+    display: flex; flex-direction: column; justify-content: space-between; height: 100%;
+    font-size: clamp(6px, 0.62vw, 8.5px);
+  }
+  .kw-filter-box {
+    background: #080d16; border: 1px solid #2b3a4e; border-radius: 3px; height: 48%; padding: 2px 3px;
+    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  }
+  .kw-filter-curve {
+    height: 55%; background: linear-gradient(90deg, transparent 15%, rgba(56,189,248,0.28) 25%, rgba(56,189,248,0.28) 75%, transparent 85%);
+    border-top: 1.5px solid #38bdf8;
+  }
+  .kw-freq-sub {
+    font-family: 'Courier New', monospace; font-variant-numeric: tabular-nums;
+    font-size: clamp(9.5px, 1.15vw, 15px); font-weight: bold; color: #cbd5e1; text-align: right; white-space: nowrap;
+  }
+
+  .kw-side-menu { display: flex; flex-direction: column; justify-content: space-between; gap: 2px; height: 100%; }
+  .kw-side-item {
+    background: #161b24; border: 1px solid #2e3746; border-radius: 2px;
+    padding: 1px 2px; font-size: clamp(5px, 0.54vw, 7.5px); color: #cbd5e1; line-height: 1.05; white-space: nowrap; overflow: hidden;
+  }
+  .kw-side-item strong { color: #fff; display: block; }
+
+  .kw-scope-box { position: relative; width: 100%; height: 43%; background: #030812; border: 1px solid #2b3a4e; border-radius: 3px; overflow: hidden; }
+
+
+  .kw-fkeys-bar { position: absolute; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; background: rgba(10, 15, 24, 0.9); padding: 2px; }
+  .kw-fkey-lbl { background: #1e2633; border: 1px solid #3b475c; color: #e2e8f0; text-align: center; font-size: clamp(6px, 0.65vw, 9px); font-weight: bold; border-radius: 2px; padding: 1px 0; cursor: pointer; }
+  .kw-fkey-lbl.skin-hl { border-color: var(--neon-amber); color: var(--neon-amber); }
+
+  .lcd-overlay { position: absolute; inset: 0; background: rgba(4, 9, 18, 0.96); z-index: 20; display: none; flex-direction: column; justify-content: space-between; padding: 3%; }
+  .lcd-overlay.open { display: flex; }
+  .skin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .ov-btn { background: #0d2137; border: 1px solid var(--neon-blue); color: #fff; padding: 7px 4px; border-radius: 4px; font-size: clamp(9px, 0.9vw, 12px); cursor: pointer; font-weight: bold; }
+  .ov-btn:hover { background: var(--neon-blue); color: #000; }
+  .ov-btn.current-skin { border-color: var(--neon-amber); color: var(--neon-amber); }
+
+  .sdr-frame-container { width: 100%; max-width: 1200px; margin-top: 15px; border: 1px solid var(--neon-blue); border-radius: 8px; overflow: hidden; display: none; }
+  .sdr-frame-container iframe { width: 100%; height: 480px; border: none; }
+
+  .info-modal-backdrop { position: fixed; inset: 0; background: rgba(3, 7, 14, 0.88); z-index: 1000; display: none; justify-content: center; align-items: center; padding: 16px; }
+  .info-modal-backdrop.open { display: flex; }
+  .info-modal-box { background: #111622; border: 2px solid var(--neon-blue); border-radius: 10px; max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px 24px; color: #e2e8f0; line-height: 1.55; user-select: text; }
+  .info-modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a3444; padding-bottom: 10px; margin-bottom: 14px; }
+  .info-modal-header h3 { margin: 0; color: var(--neon-blue); font-size: 1.15rem; }
+</style>
+</head>
+
+ 
+<!-- ===================================================================== -->
+<!-- TERCERA PARTE (TRAMO A): BARRA SDR Y MANUAL DE USUARIO                -->
+<!-- ===================================================================== -->
+<body>
+
+  <div style="width:100%; max-width:1200px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+    <span id="topBannerTitle" style="font-size:0.85rem; font-weight:bold; color:#7ee8fa; letter-spacing:0.5px;">📻 KENWOOD TS-890S · RECEPTOR VIRTUAL HF / 50MHz</span>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button class="btn-open-sdr" onclick="setUiLang('es')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">ES</button>
+      <button class="btn-open-sdr" onclick="setUiLang('en')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">EN</button>
+      <button class="btn-open-sdr" onclick="abrirManualIdioma('es')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇪🇸 Manual de Usuario</button>
+      <button class="btn-open-sdr" onclick="abrirManualIdioma('en')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇬🇧 User Manual</button>
+    </div>
+  </div>
+
+  <div class="sdr-toolbar">
+    <select id="sdrSelector" onchange="cargarPresetGuardado()">
+      <option id="optSlot1" value="slot1">📡 Slot 1 · 770net.de (HTTPS · Listo)</option>
+      <option id="optSlot2" value="slot2">📡 Slot 2 · DB0NAS (HTTPS · Listo)</option>
+      <option id="optSlot3" value="slot3">📡 Slot 3 · Personalizado 1 (Pega URL)</option>
+      <option id="optSlot4" value="slot4">📡 Slot 4 · Personalizado 2 (Pega URL)</option>
+      <option id="optSlot5" value="slot5">📡 Slot 5 · Personalizado 3 (Pega URL)</option>
+      <option id="optSlot6" value="slot6">📡 Slot 6 · Personalizado 4 (Pega URL)</option>
+    </select>
+    <input type="text" id="sdrCustomUrl" placeholder="Pega aquí la URL de un SDR activo (ej. https://...)" style="background:#0a0d12;color:#00d2ff;border:1px solid #2a3444;padding:6px 10px;border-radius:5px;flex:2;min-width:220px;user-select:text;" onkeydown="if(event.key==='Enter') guardarSdrSlot()">
+    <button class="btn-open-sdr" id="btnSaveSdr" onclick="guardarSdrSlot()">💾 Guardar</button>
+    <button class="btn-open-sdr" id="btnEmbedSdr" onclick="toggleEmbedSDR()">📺 Incrustar SDR aquí</button>
+    <button class="btn-open-sdr" id="btnExtSdr" onclick="openExternalSDR()">↗ Abrir SDR directo</button>
+    <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
+  </div>
+
+  <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+    <div class="info-modal-box">
+      <div class="info-modal-header">
+        <h3 id="manualTitle">📖 Manual de Usuario · Kenwood TS-890S Virtual</h3>
+        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
+      </div>
+      <div id="manualContentEs">
+        <p><strong>Teclado Directo TS-890S:</strong> Pulsa las teclas de banda (<strong>1.8</strong> a <strong>50</strong>) o las de modo (<strong>SSB, CW, FSK, FM/AM, DATA</strong>). Pulsa <strong>F7 (SKIN)</strong> bajo la pantalla para cambiar entre <strong>Kenwood TS-890S</strong>, <strong>ICOM IC-7300MK2+</strong> y <strong>Elecraft K4</strong>.</p>
+      </div>
+      <div id="manualContentEn" style="display:none;">
+        <p><strong>TS-890S Direct Keypad:</strong> Click any direct band button (<strong>1.8</strong> to <strong>50</strong>) or mode button (<strong>SSB, CW, FSK, FM/AM, DATA</strong>). Press <strong>F7 (SKIN)</strong> below the screen to switch between <strong>Kenwood TS-890S</strong>, <strong>ICOM IC-7300MK2+</strong>, and <strong>Elecraft K4</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+<!-- ===================================================================== -->
+<!-- TERCERA PARTE (TRAMO B): CONTROLES CHASIS TS-890S Y DISPLAY S-METER   -->
+<!-- ===================================================================== -->
+  <div class="radio-wrapper is-off" id="radioWrapper">
+    <button class="active-ctrl btn-power" id="btnPower" onclick="togglePower()">POWER</button>
+    <div class="kw-led-busy" id="ledBusy"></div>
+
+    <!-- 7 Botones físicos inferiores F1-F7 -->
+    <button class="active-ctrl btn-f1" onclick="cycleFilter()">F1</button>
+    <button class="active-ctrl btn-f2" onclick="cycleMode()">F2</button>
+    <button class="active-ctrl btn-f3" onclick="cycleStep()">F3</button>
+    <button class="active-ctrl btn-f4" onclick="swapVfo()">F4</button>
+    <button class="active-ctrl btn-f5" onclick="cyclePreamp()">F5</button>
+    <button class="active-ctrl btn-f6" onclick="promptFreq()">F6</button>
+    <button class="active-ctrl btn-f7" onclick="toggleOverlay('skinOverlay')">F7</button>
+
+    <!-- Teclado numérico de Bandas -->
+    <button class="active-ctrl btn-b160" onclick="setBand(1840000,'LSB')">1.8</button>
+    <button class="active-ctrl btn-b80"  onclick="setBand(3705000,'LSB')">3.5</button>
+    <button class="active-ctrl btn-b40"  onclick="setBand(7005000,'LSB')">7</button>
+    <button class="active-ctrl btn-b30"  onclick="setBand(10136000,'USB')">10</button>
+    <button class="active-ctrl btn-b20"  onclick="setBand(14200000,'USB')">14</button>
+    <button class="active-ctrl btn-b17"  onclick="setBand(18100000,'USB')">18</button>
+    <button class="active-ctrl btn-b15"  onclick="setBand(21250000,'USB')">21</button>
+    <button class="active-ctrl btn-b12"  onclick="setBand(24940000,'USB')">24</button>
+    <button class="active-ctrl btn-b10"  onclick="setBand(28450000,'USB')">28</button>
+    <button class="active-ctrl btn-b6"   onclick="setBand(50150000,'USB')">50</button>
+    <button class="active-ctrl btn-ent"  onclick="promptFreq()">ENT</button>
+
+    <!-- Teclas directas de Modo -->
+    <button class="active-ctrl btn-mssb"  onclick="setDirectMode('SSB')">SSB</button>
+    <button class="active-ctrl btn-mcw"   onclick="setDirectMode('CW')">CW</button>
+    <button class="active-ctrl btn-mfsk"  onclick="setDirectMode('DATA')">FSK</button>
+    <button class="active-ctrl btn-mfm"   onclick="setDirectMode('FM')">FM/AM</button>
+    <button class="active-ctrl btn-mdata" onclick="setDirectMode('DATA')">DATA</button>
+
+    <!-- Split, Lock, A/B, MHz, Fine y Dial VFO -->
+    <button class="active-ctrl btn-split" id="btnSplit" onclick="toggleSplit(this)">SPLIT</button>
+    <button class="active-ctrl btn-lock"  id="btnLock"  onclick="toggleLock(this)">LOCK</button>
+    <button class="active-ctrl btn-ab"    onclick="swapVfo()">A/B</button>
+    <button class="active-ctrl btn-scp"   onclick="promptFreq()">MHz</button>
+    <button class="active-ctrl btn-fine"  onclick="cycleStep()">FINE</button>
+
+    <div class="active-ctrl knob-vfo" id="knobVfo" onwheel="tuneVfoA(event)" title="Rueda ratón: Sintonizar VFO A">
+      <div class="vfo-dimple"></div>
+    </div>
+
+    <!-- Columna derecha: MULTI, NR, NB1/NB2, RIT/XIT, AF -->
+    <div class="active-ctrl knob-multi" id="knobMulti" onwheel="tuneVfoB(event)" onclick="cycleStep()" title="Rueda: VFO B / Clic: STEP"></div>
+    <button class="active-ctrl btn-nr"  id="btnNr"  onclick="togglePill('pillNr', this)">NR</button>
+    <button class="active-ctrl btn-nb1" id="btnNb1" onclick="togglePill('pillNb1', this)">NB1</button>
+    <button class="active-ctrl btn-nb2" id="btnNb2" onclick="togglePill('pillNb2', this)">NB2</button>
+    <button class="active-ctrl btn-rit" id="btnRit" onclick="toggleRitXit('RIT', this)">RIT</button>
+    <button class="active-ctrl btn-xit" id="btnXit" onclick="toggleRitXit('XIT', this)">XIT</button>
+    <div class="active-ctrl knob-rit" id="knobRit" onwheel="adjustRit(event)" title="Rueda ratón: Ajuste RIT/XIT"></div>
+    <div class="active-ctrl knob-af"  id="knobAf"  onwheel="adjustGain(event)" title="Rueda ratón: Nivel AF"><span id="afLabel">85%</span></div>
+
+    <!-- Pantalla TFT Multifunción Kenwood TS-890S -->
+    <div class="lcd-screen powered-off" id="lcdScreen">
+      <div class="kw-upper-grid">
+        <div class="kw-smeter-box">
+          <div class="kw-smeter-top">
+            <span class="kw-pill on">RX</span>
+            <span class="kw-pill" id="pillAtt" onclick="cyclePreamp()">ATT</span>
+            <span class="kw-pill" id="pillPre" onclick="cyclePreamp()">PRE1</span>
+            <span class="kw-pill on">AGC-F</span>
+            <span style="margin-left:auto;color:#cbd5e1;">100W</span>
+          </div>
+          <canvas id="smeterCanvas"></canvas>
+            <div class="kw-smeter-bot">
+            <span class="kw-pill" id="pillNr">NR1</span>
+            <span class="kw-pill" id="pillNb1">NB1</span>
+            <span class="kw-pill" id="pillNb2">NB2</span>
+            <span id="modeTagA">LSB</span>
+            <span id="freqDisplayA">7.005.000</span>
+          </div>
+
+        </div>
+
+        <div class="kw-mid-col">
+          <div>
+            <div style="color:#94a3b8;">TS-890S</div>
+            <div class="kw-utc" id="kwUtcClock">12:00:00U</div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;color:#94a3b8;">
+              <span id="ritTag">RIT</span><span id="stepTag">100Hz</span>
+            </div>
+            <div class="kw-rit-val" id="ritValDisplay">0.000</div>
+          </div>
+          <div class="kw-split-tag" id="splitTag">SPLIT</div>
+        </div>
+
+        <div class="kw-sub-col">
+          <div class="kw-filter-box">
+            <div style="display:flex;justify-content:space-between;color:#7ee8fa;">
+              <span id="filTag">WIDTH: 2400</span><span>RFT: 2.7k</span>
+            </div>
+            <div class="kw-filter-curve"></div>
+          </div>
+          <div style="text-align:right;">
+            <span style="color:#94a3b8;margin-right:4px;" id="modeTagB">USB</span>
+            <span style="background:#38bdf8;color:#000;font-weight:bold;padding:0 3px;border-radius:2px;">B</span>
+            <div class="kw-freq-sub" id="freqDisplayB">14.200.000</div>
+          </div>
+        </div>
+
+        <div class="kw-side-menu">
+          <div class="kw-side-item">ANT 1<strong id="sidePre">PRE OFF</strong></div>
+          <div class="kw-side-item">ATT<strong id="sideAtt">OFF</strong></div>
+          <div class="kw-side-item">RX EQ<strong>OFF</strong></div>
+          <div class="kw-side-item">TX EQ<strong>OFF</strong></div>
+          <div class="kw-side-item">METER<strong>S / Po</strong></div>
+        </div>
+      </div>
+
+      <div class="kw-scope-box">
+        <canvas id="kwCanvas"></canvas>
+        <div class="kw-fkeys-bar">
+          <div class="kw-fkey-lbl" onclick="cycleFilter()">WIDTH</div>
+          <div class="kw-fkey-lbl" onclick="cycleMode()">S.MODE</div>
+          <div class="kw-fkey-lbl" onclick="cycleStep()">RATE</div>
+          <div class="kw-fkey-lbl" onclick="swapVfo()">A / B</div>
+          <div class="kw-fkey-lbl" onclick="cyclePreamp()">PRE/ATT</div>
+          <div class="kw-fkey-lbl" onclick="promptFreq()">FREQ</div>
+          <div class="kw-fkey-lbl skin-hl" onclick="toggleOverlay('skinOverlay')">SKIN ▾</div>
+        </div>
+      </div>
+
+      <div class="lcd-overlay" id="skinOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:var(--neon-amber);font-size:12px;">SELECT TRANSCEIVER SKIN</strong>
+          <button class="ov-btn" style="padding:2px 8px;" onclick="toggleOverlay('skinOverlay')">CERRAR</button>
+        </div>
+        <div class="skin-grid">
+          <button class="ov-btn" onclick="cambiarSkin('sdr7300.html')">📻 ICOM IC-7300MK2+</button>
+          <button class="ov-btn" onclick="cambiarSkin('sdrk4.html')">📻 Elecraft K4</button>
+          <button class="ov-btn current-skin" onclick="toggleOverlay('skinOverlay')">📻 Kenwood TS-890S</button>
+          <button class="ov-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Yaesu FTX-1 (Pronto)</button>
+          <button class="ov-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Flex 8400M (Pronto)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sdr-frame-container" id="sdrFrameBox">
+    <iframe id="sdrIframe" src=""></iframe>
+  </div>
+
+<!-- ===================================================================== -->
+<!-- CUARTA PARTE (TRAMO A): CONTROLES DEL KENWOOD TS-890S                 -->
+<!-- ===================================================================== -->
+<script>
+  let freqA = 7005000;
+  let freqB = 14200000;
+  const modes = ['LSB', 'USB', 'CW', 'DATA', 'AM', 'FM'];
+  let modeIdxA = 0;
+  let modeIdxB = 1;
+  const steps = new Array(10, 100, 1000, 5000);
+  let stepIdx = 1;
+  const filters = ['WIDTH: 2400', 'WIDTH: 1800', 'WIDTH: 500'];
+  let filIdx = 0;
+  let preampState = 0;
+  let ritHz = 0;
+  let afGain = 85;
+  let angleA = 0;
+  let isPowered = false;
+  let isLocked = false;
+  let syncTimer = null;
+  let needleValue = 0.05;
+
+  const SLOTS_DEFECTO = {
+    slot1: 'https://' + 'kiwi.' + '770net' + '.de:8073',
+    slot2: 'https://' + 'kwsdr.' + 'db0nas' + '.de',
+    slot3: '', slot4: '', slot5: '', slot6: ''
+  };
+
+  let sdrSlots = Object.assign({}, SLOTS_DEFECTO, JSON.parse(localStorage.getItem('ic7300_slots') || '{}'));
+  if (!sdrSlots.slot1) sdrSlots.slot1 = SLOTS_DEFECTO.slot1;
+  if (!sdrSlots.slot2) sdrSlots.slot2 = SLOTS_DEFECTO.slot2;
+
+  function formatFreq890(hz) {
+    let khz = (hz / 1000).toFixed(3);
+    let parts = khz.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return parts.join('.');
+  }
+
+  function updateDisplay(syncSdr = true) {
+    document.getElementById('freqDisplayA').textContent = formatFreq890(freqA);
+    document.getElementById('freqDisplayB').textContent = formatFreq890(freqB);
+    document.getElementById('modeTagA').textContent = modes[modeIdxA];
+    document.getElementById('modeTagB').textContent = modes[modeIdxB];
+    document.getElementById('stepTag').textContent = steps[stepIdx] + 'Hz';
+    document.getElementById('filTag').textContent = filters[filIdx];
+
+    const sign = ritHz > 0 ? '+' : '';
+    document.getElementById('ritValDisplay').textContent = sign + (ritHz / 1000).toFixed(3);
+
+    if (syncSdr) {
+      const box = document.getElementById('sdrFrameBox');
+      if (box && box.style.display === 'block') {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          const url = getSdrUrl();
+          if (url) document.getElementById('sdrIframe').src = url;
+        }, 450);
+      }
+    }
+  }
+
+  function tuneVfoA(e) {
+    e.preventDefault();
+    if (!isPowered || isLocked) return;
+    const dir = e.deltaY < 0 ? 1 : -1;
+    freqA = Math.max(100000, freqA + dir * steps[stepIdx]);
+    angleA = (angleA + dir * 15) % 360;
+    document.getElementById('knobVfo').style.transform = `rotate(${angleA}deg)`;
+    updateDisplay(true);
+  }
+
+  function tuneVfoB(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    const dir = e.deltaY < 0 ? 1 : -1;
+    freqB = Math.max(100000, freqB + dir * steps[stepIdx]);
+    updateDisplay(false);
+  }
+
+  function adjustRit(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    const dir = e.deltaY < 0 ? 10 : -10;
+    ritHz = Math.max(-9990, Math.min(9990, ritHz + dir));
+    updateDisplay(false);
+  }
+
+  function adjustGain(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    afGain = Math.min(100, Math.max(0, afGain + (e.deltaY < 0 ? 5 : -5)));
+    document.getElementById('afLabel').textContent = `${afGain}%`;
+  }
+
+  function setBand(newHz, newMode) {
+    if (!isPowered) return;
+    freqA = newHz;
+    modeIdxA = modes.indexOf(newMode);
+    updateDisplay(true);
+  }
+
+  function setDirectMode(group) {
+    if (!isPowered) return;
+    if (group === 'SSB') modeIdxA = (modeIdxA === 0) ? 1 : 0;
+    else if (group === 'CW') modeIdxA = 2;
+    else if (group === 'DATA') modeIdxA = 3;
+    else if (group === 'FM') modeIdxA = (modeIdxA === 4) ? 5 : 4;
+    updateDisplay(true);
+  }
+
+  function cycleMode() { if (isPowered) { modeIdxA = (modeIdxA + 1) % modes.length; updateDisplay(true); } }
+  function cycleStep() { if (isPowered) { stepIdx = (stepIdx + 1) % steps.length; updateDisplay(false); } }
+  function cycleFilter() { if (isPowered) { filIdx = (filIdx + 1) % filters.length; updateDisplay(false); } }
+
+  function swapVfo() {
+    if (!isPowered) return;
+    [freqA, freqB] = [freqB, freqA];
+    [modeIdxA, modeIdxB] = [modeIdxB, modeIdxA];
+    updateDisplay(true);
+  }
+
+  function promptFreq() {
+    if (!isPowered) return;
+    let input = prompt("Frecuencia VFO A en kHz (ej. 7005.000):", (freqA / 1000));
+    if (input && !isNaN(input)) {
+      freqA = Math.round(parseFloat(input) * 1000);
+      updateDisplay(true);
+    }
+  }
+
+  function cyclePreamp() {
+    if (!isPowered) return;
+    preampState = (preampState + 1) % 3;
+    document.getElementById('pillPre').classList.toggle('on', preampState === 1);
+    document.getElementById('pillAtt').classList.toggle('on', preampState === 2);
+    document.getElementById('sidePre').textContent = preampState === 1 ? 'PRE 1' : 'PRE OFF';
+    document.getElementById('sideAtt').textContent = preampState === 2 ? 'ATT ON' : 'OFF';
+  }
+
+  function togglePill(pillId, btn) {
+    if (!isPowered) return;
+    btn.classList.toggle('is-on');
+    document.getElementById(pillId).classList.toggle('on', btn.classList.contains('is-on'));
+  }
+
+  function toggleSplit(btn) {
+    if (!isPowered) return;
+    btn.classList.toggle('is-on');
+    document.getElementById('splitTag').classList.toggle('on', btn.classList.contains('is-on'));
+  }
+
+  function toggleLock(btn) {
+    if (!isPowered) return;
+    isLocked = !isLocked;
+    btn.classList.toggle('is-on', isLocked);
+  }
+
+  function toggleRitXit(label, btn) {
+    if (!isPowered) return;
+    btn.classList.toggle('is-on');
+    document.getElementById('ritTag').textContent = label;
+    if (!btn.classList.contains('is-on')) { ritHz = 0; updateDisplay(false); }
+  }
+
+  function toggleOverlay(id) {
+    if (!isPowered) return;
+    const target = document.getElementById(id);
+    const wasOpen = target.classList.contains('open');
+    document.querySelectorAll('.lcd-overlay').forEach(el => el.classList.remove('open'));
+    if (!wasOpen) target.classList.add('open');
+  }
+
+  function cambiarSkin(archivo) { window.location.href = archivo; }
+
+  function togglePower() {
+    isPowered = !isPowered;
+    document.getElementById('btnPower').classList.toggle('is-on', isPowered);
+    document.getElementById('lcdScreen').classList.toggle('powered-off', !isPowered);
+    document.getElementById('radioWrapper').classList.toggle('is-off', !isPowered);
+    document.getElementById('ledBusy').classList.toggle('on-green', isPowered);
+
+    if (!isPowered) {
+      needleValue = 0;
+      const box = document.getElementById('sdrFrameBox');
+      const iframe = document.getElementById('sdrIframe');
+      if (box && iframe) { box.style.display = 'none'; iframe.src = ''; }
+    }
+  }
+
+    /* ===================================================================== */
+  /* CUARTA PARTE (TRAMO B - PARTE 1): S-METER ANALÓGICO DE AGUJA          */
+  /* ===================================================================== */
+  const smCanvas = document.getElementById('smeterCanvas');
+  const smCtx = smCanvas.getContext('2d');
+
+  function drawAnalogSMeter(targetVal) {
+    const rect = smCanvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    if (smCanvas.width !== Math.floor(rect.width) || smCanvas.height !== Math.floor(rect.height)) {
+      smCanvas.width = Math.floor(rect.width);
+      smCanvas.height = Math.floor(rect.height);
+    }
+    const w = smCanvas.width, h = smCanvas.height;
+    needleValue += (targetVal - needleValue) * 0.18;
+
+    const bgGrad = smCtx.createRadialGradient(w * 0.5, h * 0.35, w * 0.05, w * 0.5, h * 0.5, w * 0.65);
+    if (isPowered) {
+      bgGrad.addColorStop(0, '#fffdf5');
+      bgGrad.addColorStop(0.7, '#f2ebd9');
+      bgGrad.addColorStop(1, '#d6ccb8');
+    } else {
+      bgGrad.addColorStop(0, '#2a2d34');
+      bgGrad.addColorStop(1, '#181a1f');
+    }
+    smCtx.fillStyle = bgGrad;
+    smCtx.fillRect(0, 0, w, h);
+
+    smCtx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+    smCtx.fillRect(0, 0, w, Math.max(2, h * 0.07));
+
+    const cx = w * 0.5;
+    const cy = h * 1.62;
+    const rMain = h * 1.38;
+    const rMid  = h * 1.15;
+    const rLow  = h * 0.94;
+    const startAng = Math.PI * 1.24;
+    const endAng = Math.PI * 1.76;
+    const s9Ang = startAng + (endAng - startAng) * 0.60;
+
+    smCtx.lineWidth = Math.max(1.5, h * 0.03);
+    smCtx.beginPath();
+    smCtx.strokeStyle = '#1e293b';
+    smCtx.arc(cx, cy, rMain, startAng, s9Ang);
+    smCtx.stroke();
+
+    smCtx.beginPath();
+    smCtx.strokeStyle = '#dc2626';
+    smCtx.arc(cx, cy, rMain, s9Ang, endAng);
+    smCtx.stroke();
+
+    const sLabels = ['1', '3', '5', '7', '9', '+20', '+40', '+60'];
+    const fontSz = Math.max(6, Math.floor(h * 0.135));
+    smCtx.font = `bold ${fontSz}px Arial, sans-serif`;
+    smCtx.textAlign = 'center';
+
+    smCtx.fillStyle = '#0f172a';
+    smCtx.fillText('S', cx + Math.cos(startAng - 0.06) * (rMain + 3), cy + Math.sin(startAng - 0.06) * (rMain + 3));
+
+    sLabels.forEach((lbl, idx) => {
+      const frac = idx / (sLabels.length - 1);
+      const ang = startAng + frac * (endAng - startAng);
+      const isOver9 = idx >= 5;
+      smCtx.strokeStyle = isOver9 ? '#dc2626' : '#0f172a';
+      smCtx.lineWidth = 1.2;
+      smCtx.beginPath();
+      smCtx.moveTo(cx + Math.cos(ang) * (rMain - 3), cy + Math.sin(ang) * (rMain - 3));
+      smCtx.lineTo(cx + Math.cos(ang) * (rMain + 2), cy + Math.sin(ang) * (rMain + 2));
+      smCtx.stroke();
+
+      smCtx.fillStyle = isOver9 ? '#dc2626' : '#0f172a';
+      smCtx.fillText(lbl, cx + Math.cos(ang) * (rMain + fontSz * 0.9), cy + Math.sin(ang) * (rMain + fontSz * 0.9));
+    });
+
+    smCtx.lineWidth = 1;
+    smCtx.beginPath();
+    smCtx.strokeStyle = '#334155';
+    smCtx.arc(cx, cy, rMid, startAng, endAng);
+    smCtx.stroke();
+
+    const poLabels = ['10', '25', '50', '100'];
+    smCtx.font = `bold ${Math.max(5, Math.floor(h * 0.105))}px Arial, sans-serif`;
+    smCtx.fillStyle = '#1e293b';
+    smCtx.fillText('Po', cx + Math.cos(startAng - 0.06) * rMid, cy + Math.sin(startAng - 0.06) * rMid);
+    poLabels.forEach((lbl, idx) => {
+      const frac = (idx + 0.35) / 4.2;
+      const ang = startAng + frac * (endAng - startAng);
+      smCtx.fillText(lbl, cx + Math.cos(ang) * (rMid - fontSz * 0.7), cy + Math.sin(ang) * (rMid - fontSz * 0.7));
+    });
+
+    smCtx.beginPath();
+    smCtx.strokeStyle = '#475569';
+    smCtx.arc(cx, cy, rLow, startAng, startAng + (endAng - startAng) * 0.65);
+    smCtx.stroke();
+
+    smCtx.beginPath();
+    smCtx.strokeStyle = '#dc2626';
+    smCtx.arc(cx, cy, rLow, startAng + (endAng - startAng) * 0.65, endAng);
+    smCtx.stroke();
+
+    smCtx.font = `bold ${Math.max(5, Math.floor(h * 0.095))}px Arial, sans-serif`;
+    smCtx.fillStyle = '#334155';
+    smCtx.fillText('ALC', cx + Math.cos(startAng + 0.18) * (rLow - 5), cy + Math.sin(startAng + 0.18) * (rLow - 5));
+    smCtx.fillStyle = '#dc2626';
+    smCtx.fillText('SWR 1.5  3  ∞', cx + Math.cos(endAng - 0.25) * (rLow - 5), cy + Math.sin(endAng - 0.25) * (rLow - 5));
+
+    const clamped = Math.min(1, Math.max(0, needleValue));
+    const needleAng = startAng + clamped * (endAng - startAng);
+    const tipX = cx + Math.cos(needleAng) * (rMain + 3);
+    const tipY = cy + Math.sin(needleAng) * (rMain + 3);
+
+    smCtx.beginPath();
+    smCtx.moveTo(cx + 2, cy);
+    smCtx.lineTo(tipX + 2, tipY + 2);
+    smCtx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+    smCtx.lineWidth = 2;
+    smCtx.stroke();
+
+    smCtx.beginPath();
+    smCtx.moveTo(cx, cy);
+    smCtx.lineTo(tipX, tipY);
+    smCtx.strokeStyle = '#111827';
+    smCtx.lineWidth = Math.max(1.5, w * 0.008);
+    smCtx.stroke();
+
+    smCtx.beginPath();
+    smCtx.moveTo(cx + Math.cos(needleAng) * (rMid * 0.92), cy + Math.sin(needleAng) * (rMid * 0.92));
+    smCtx.lineTo(tipX, tipY);
+    smCtx.strokeStyle = '#ea580c';
+    smCtx.lineWidth = Math.max(1.8, w * 0.009);
+    smCtx.stroke();
+
+      }
+
+  /* ===================================================================== */
+  /* CUARTA PARTE (TRAMO B - PARTE 2): CASCADA, SLOTS SDR Y CIERRE         */
+  /* ===================================================================== */
+  const kwCanvas = document.getElementById('kwCanvas');
+  const kwCtx = kwCanvas.getContext('2d', { willReadFrequently: true });
+  let wfKw = null;
+
+  function renderKwLoop() {
+    const rect = kwCanvas.parentElement.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0 && (!wfKw || kwCanvas.width !== Math.floor(rect.width))) {
+      kwCanvas.width = Math.floor(rect.width);
+      kwCanvas.height = Math.floor(rect.height);
+      wfKw = document.createElement('canvas');
+      wfKw.width = kwCanvas.width;
+      wfKw.height = Math.floor(kwCanvas.height * 0.55);
+      wfKw.getContext('2d').fillStyle = '#030812';
+      wfKw.getContext('2d').fillRect(0, 0, wfKw.width, wfKw.height);
+    }
+
+    if (isPowered && wfKw && kwCanvas.width > 0) {
+      const w = kwCanvas.width, h = kwCanvas.height;
+      const specH = Math.floor(h * 0.42);
+      const wfH = h - specH;
+      const now = Date.now() * 0.004;
+      const boost = preampState === 1 ? 0.16 : (preampState === 2 ? -0.18 : 0);
+      const nr = document.getElementById('btnNr').classList.contains('is-on') ? 0.45 : 1.0;
+
+      const sig = new Float32Array(w);
+      for (let x = 0; x < w; x++) {
+        const norm = x / w;
+        const dist = Math.abs(norm - 0.5);
+        let v = (0.12 + Math.random() * 0.14 * nr) + boost;
+        v += (0.48 + 0.25 * Math.sin(now * 2.2)) * Math.exp(-(dist * dist) / 0.0005);
+        v += 0.32 * Math.exp(-Math.pow(norm - 0.28, 2) / 0.0004);
+        v += 0.28 * Math.exp(-Math.pow(norm - 0.74, 2) / 0.0004);
+        sig[x] = Math.max(0.03, Math.min(0.98, v));
+      }
+
+      drawAnalogSMeter(sig[Math.floor(w * 0.5)]);
+
+      kwCtx.fillStyle = '#030812';
+      kwCtx.fillRect(0, 0, w, specH);
+      kwCtx.beginPath();
+      for (let x = 0; x < w; x++) {
+        const y = specH - sig[x] * (specH - 3);
+        if (x === 0) kwCtx.moveTo(x, y); else kwCtx.lineTo(x, y);
+      }
+      kwCtx.strokeStyle = '#38bdf8';
+      kwCtx.lineWidth = 1.2;
+      kwCtx.stroke();
+
+      const bCtx = wfKw.getContext('2d');
+      bCtx.drawImage(wfKw, 0, 1);
+      const row = bCtx.createImageData(w, 1);
+      for (let x = 0; x < w; x++) {
+        const v = sig[x], i = x * 4;
+        row.data[i] = v > 0.65 ? 255 : Math.round(v * 60);
+        row.data[i+1] = Math.round(v * 210);
+        row.data[i+2] = Math.round(90 + v * 165);
+        row.data[i+3] = 255;
+      }
+      bCtx.putImageData(row, 0, 0);
+      kwCtx.drawImage(wfKw, 0, specH, w, wfH);
+
+      kwCtx.fillStyle = 'rgba(255, 70, 70, 0.85)';
+      kwCtx.fillRect(Math.floor(w * 0.5), 0, 1.5, h);
+    } else {
+      drawAnalogSMeter(0);
+    }
+
+    const d = new Date();
+    document.getElementById('kwUtcClock').textContent = d.toISOString().substring(11, 19) + 'U';
+    setTimeout(() => requestAnimationFrame(renderKwLoop), 55);
+  }
+
+  function toggleManualModal(abrir) { document.getElementById('manualModal').classList.toggle('open', abrir); }
+  function setUiLang(lang) {
+    localStorage.setItem('sdr_ui_lang', lang);
+    const isEn = lang === 'en';
+    document.getElementById('btnSaveSdr').textContent = isEn ? '💾 Save' : '💾 Guardar';
+    document.getElementById('btnEmbedSdr').textContent = isEn ? '📺 Embed SDR here' : '📺 Incrustar SDR aquí';
+    document.getElementById('btnExtSdr').textContent = isEn ? '↗ Open SDR directly' : '↗ Abrir SDR directo';
+    document.getElementById('btnMapSdr').textContent = isEn ? '🌍 KiwiSDR Map' : '🌍 Mapa KiwiSDR';
+  }
+  function abrirManualIdioma(lang) {
+    setUiLang(lang);
+    document.getElementById('manualContentEs').style.display = lang === 'en' ? 'none' : 'block';
+    document.getElementById('manualContentEn').style.display = lang === 'en' ? 'block' : 'none';
+    toggleManualModal(true);
+  }
+  function abrirMapaKiwi() { window.open('http://' + 'kiwisdr' + '.com' + '/pub' + 'lic/', '_blank'); }
+  function cargarPresetGuardado() {
+    const id = document.getElementById('sdrSelector').value;
+    document.getElementById('sdrCustomUrl').value = sdrSlots[id] || '';
+    const box = document.getElementById('sdrFrameBox');
+    if (box && box.style.display === 'block' && sdrSlots[id]) document.getElementById('sdrIframe').src = getSdrUrl();
+  }
+  function guardarSdrSlot() {
+    const id = document.getElementById('sdrSelector').value;
+    let url = document.getElementById('sdrCustomUrl').value.trim().replace(/\/+$/, '');
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    sdrSlots[id] = url;
+    localStorage.setItem('ic7300_slots', JSON.stringify(sdrSlots));
+    document.getElementById('sdrCustomUrl').value = url;
+  }
+  function getSdrUrl() {
+    const id = document.getElementById('sdrSelector').value;
+    let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
+    if (!baseUrl) return '';
+    if (!/^https?:\/\//i.test(baseUrl)) baseUrl = 'https://' + baseUrl;
+    const khz = (freqA / 1000).toFixed(2);
+    const mode = modes[modeIdxA].toLowerCase().replace('data', 'usb');
+    return /kiwisdr|kiwi\.|:8073|:8075|888/i.test(baseUrl) ? `${baseUrl}/?f=${khz}${mode}` : `${baseUrl}/#freq=${freqA},mod=${mode}`;
+  }
+  function openExternalSDR() {
+    const url = getSdrUrl();
+    if (!url) { alert('Pega primero la URL de un receptor SDR.'); return; }
+    if (!isPowered) togglePower();
+    window.open(url, '_blank');
+  }
+  function toggleEmbedSDR() {
+    const box = document.getElementById('sdrFrameBox');
+    const iframe = document.getElementById('sdrIframe');
+    if (box.style.display === 'block') {
+      box.style.display = 'none'; iframe.src = '';
+    } else {
+      const url = getSdrUrl();
+      if (!url) { alert('Pega primero la URL de un receptor SDR.'); return; }
+      if (!isPowered) togglePower();
+      iframe.src = url; box.style.display = 'block';
+    }
+  }
+
+  const savedLang = localStorage.getItem('sdr_ui_lang');
+  if (savedLang) setUiLang(savedLang);
+  cargarPresetGuardado();
+  updateDisplay(false);
+  renderKwLoop();
+</script>
+</body>
+</html>
