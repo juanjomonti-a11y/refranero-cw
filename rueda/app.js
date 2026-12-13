@@ -285,12 +285,16 @@ function setupEvents() {
     }
   };
 
-  document.getElementById('btn-back-lobby').onclick = () => {
+    document.getElementById('btn-back-lobby').onclick = () => {
     const ok = confirm(state.lang === 'es' ? '¿Salir de la rueda actual?' : 'Leave current net?');
     if (!ok) return;
+    if (FIREBASE_URL.startsWith('http') && state.roomCode) {
+      fetch(`${FIREBASE_URL}/presencia/${state.roomCode}/activos/${sessionId}.json`, { method: 'DELETE' }).catch(() => {});
+    }
     sessionStorage.removeItem('active_room');
     document.getElementById('lobby-modal').classList.remove('hidden');
   };
+
 
   document.getElementById('inp-call').addEventListener('input', (e) => {
     if (editingIndex !== null) return;
@@ -845,20 +849,67 @@ document.getElementById('btn-close-help-bottom').onclick = () => {
   document.getElementById('help-modal').classList.add('hidden');
 };
 
-let presenceTimer = null;
-let knownSessions = new Set();
-let firstPresenceLoad = true;
-const sessionId = Math.random().toString(36).substring(2, 9);
+function playRadioChime(type = 'join') {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const now = ctx.currentTime;
 
-function showToast(text) {
-  const container = document.getElementById('toast-container');
-  if (!container) return;
-  const el = document.createElement('div');
-  el.className = 'toast-msg';
-  el.innerHTML = text;
-  container.appendChild(el);
-  setTimeout(() => el.remove(), 4300);
+    // Entrada: 3 tonos ascendentes | Salida: 2 tonos descendentes de cierre
+    const notes = type === 'leave' ? [1318.5, 880.0] : [1046.5, 1318.5, 1568.0];
+
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * 0.22);
+
+      gain.gain.setValueAtTime(0.01, now + i * 0.22);
+      gain.gain.linearRampToValueAtTime(0.7, now + i * 0.22 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.22 + 0.48);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.22);
+      osc.stop(now + i * 0.22 + 0.52);
+    });
+  } catch (e) {}
 }
+
+let alertHideTimer = null;
+
+function showCenterAlert(callsign, type = 'join') {
+  const overlay = document.getElementById('center-alert-overlay');
+  if (!overlay) return;
+
+  const isLeave = type === 'leave';
+  const icon = isLeave ? '🚪' : '📡';
+  const msgText = isLeave
+    ? (state.lang === 'es' ? 'HA SALIDO DE LA SALA' : 'LEFT THE ROOM')
+    : (state.lang === 'es' ? 'SE HA UNIDO A LA SALA' : 'JOINED THE ROOM');
+
+  overlay.classList.toggle('is-leave', isLeave);
+  overlay.innerHTML = `
+    <div class="ca-icon">${icon}</div>
+    <div class="ca-call">${callsign}</div>
+    <div class="ca-text">${msgText}</div>
+  `;
+
+  overlay.classList.remove('hidden');
+  playRadioChime(type);
+
+  clearTimeout(alertHideTimer);
+  alertHideTimer = setTimeout(() => {
+    overlay.classList.add('hidden');
+  }, 10000);
+}
+
+let presenceTimer = null;
+let knownSessions = new Map();
+let isFirstCheck = true;
+const sessionId = 'S_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
 
 document.getElementById('online-users-badge').onclick = (e) => {
   e.stopPropagation();
@@ -874,19 +925,19 @@ function startPresenceHeartbeat() {
   if (!FIREBASE_URL.startsWith('http') || !state.roomCode) return;
   if (presenceTimer) clearInterval(presenceTimer);
 
-  firstPresenceLoad = true;
+  isFirstCheck = true;
   knownSessions.clear();
+
+  const roomBase = `${FIREBASE_URL}/presencia/${state.roomCode}`;
+  const presBase = `${roomBase}/activos`;
 
   const visitKey = `visited_${state.roomCode}`;
   const isNewVisit = !sessionStorage.getItem(visitKey);
   if (isNewVisit) sessionStorage.setItem(visitKey, '1');
 
-  const beat = async () => {
+  const syncPresence = async () => {
     try {
-      const roomBase = `${FIREBASE_URL}/presencia/${state.roomCode}`;
-      const presBase = `${roomBase}/activos`;
-
-      if (isNewVisit && firstPresenceLoad) {
+      if (isNewVisit && isFirstCheck) {
         const vRes = await fetch(`${roomBase}/visitas.json`);
         const vCount = (await vRes.json()) || 0;
         await fetch(`${roomBase}/visitas.json`, {
@@ -911,22 +962,34 @@ function startPresenceHeartbeat() {
       const totalVisits = (await resVis.json()) || 1;
       const now = Date.now();
       const activeCalls = [];
+      const currentIds = new Set();
 
       Object.keys(all).forEach(k => {
-        if (now - all[k].ts < 35000) {
+        if (all[k] && now - all[k].ts < 25000) {
+          currentIds.add(k);
           activeCalls.push(all[k].call);
-          if (!firstPresenceLoad && !knownSessions.has(k) && k !== sessionId) {
-            const joinedTxt = I18N[state.lang].joined_toast || 'se ha unido a la sala';
-            showToast(`📡 <strong style="color:#38bdf8;">${all[k].call}</strong> ${joinedTxt}`);
+
+          if (!isFirstCheck && !knownSessions.has(k) && k !== sessionId) {
+            showCenterAlert(all[k].call, 'join');
           }
-          knownSessions.add(k);
+          knownSessions.set(k, all[k].call);
         } else {
-          knownSessions.delete(k);
           fetch(`${presBase}/${k}.json`, { method: 'DELETE' }).catch(() => {});
         }
       });
 
-      firstPresenceLoad = false;
+      if (!isFirstCheck) {
+        knownSessions.forEach((leftCall, k) => {
+          if (!currentIds.has(k)) {
+            if (k !== sessionId) {
+              showCenterAlert(leftCall, 'leave');
+            }
+            knownSessions.delete(k);
+          }
+        });
+      }
+
+      isFirstCheck = false;
 
       const badge = document.getElementById('online-users-badge');
       const popover = document.getElementById('online-popover');
@@ -946,8 +1009,8 @@ function startPresenceHeartbeat() {
     } catch (e) {}
   };
 
-  beat();
-  presenceTimer = setInterval(beat, 10000);
+  syncPresence();
+  presenceTimer = setInterval(syncPresence, 4000);
 }
 
 window.addEventListener('resize', renderWheel);
