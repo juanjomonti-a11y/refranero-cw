@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor de Ruedas QSO - EA5FAY</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <img src="mapa.svg" alt="" class="world-map-bg">
+  <div class="radar-grid-bg"></div>
+
+
+  <!-- MODAL DE INICIO (CREAR O UNIRSE) -->
+  <div id="lobby-modal" class="modal-overlay">
+    <div class="lobby-card">
+      <div class="lobby-header">
+        <h1>GESTOR DE RUEDAS QSO</h1>
+        <span class="badge-version">v2.1 WEB</span>
+      </div>
+      <p class="lobby-subtitle" data-i18n="lobby_desc">Control visual de turnos en fonía en tiempo real</p>
+
+      <div class="lobby-grid">
+        <div class="lobby-box">
+          <h3 data-i18n="create_net">Crear Nueva Rueda</h3>
+          <input type="text" id="create-callsign" placeholder="Tu Indicativo (ej. EA5FAY)" maxlength="12">
+          <input type="text" id="create-name" placeholder="Tu Nombre (ej. Paco)" maxlength="20">
+          <input type="text" id="create-qth" placeholder="Tu QTH (ej. Valencia)" maxlength="20">
+          <div class="row-2">
+            <input type="text" id="create-freq" value="7.095.00" placeholder="Frecuencia">
+            <select id="create-mode">
+              <option value="LSB">LSB</option>
+              <option value="USB">USB</option>
+              <option value="FM">FM</option>
+              <option value="AM">AM</option>
+            </select>
+          </div>
+          <button id="btn-create-net" class="btn btn-primary" data-i18n="btn_create">👑 Crear y Tomar Control</button>
+        </div>
+
+        <div class="lobby-box">
+          <h3 data-i18n="join_net">Unirse a Rueda en Curso</h3>
+          <input type="text" id="join-code" placeholder="Código de Sala (ej. 4829)" maxlength="6">
+          <input type="text" id="join-callsign" placeholder="Tu Indicativo (Opcional SWL)" maxlength="12">
+          <button id="btn-join-net" class="btn btn-secondary" data-i18n="btn_join">📡 Entrar a la Rueda</button>
+          <p class="hint-text" data-i18n="local_hint">Modo Local activo: prueba todas las funciones en tu PC antes de conectar Firebase.</p>
+        </div>
+      </div>
+      <div class="lobby-footer">Powered by <strong>EA5FAY</strong></div>
+    </div>
+  </div>
+
+    <!-- MODAL RÁPIDO DE QSY (FRECUENCIA Y MODO) -->
+  <div id="qsy-modal" class="modal-overlay hidden">
+    <form id="qsy-form" class="lobby-card" style="width: 360px; padding: 20px;">
+      <h3 style="color: #38bdf8; margin-bottom: 12px; font-size: 1rem;" data-i18n="qsy_title">📡 CAMBIO DE FRECUENCIA (QSY)</h3>
+      <div class="row-2">
+        <div>
+          <label data-i18n="freq_label">Frecuencia (MHz)</label>
+          <input type="text" id="qsy-freq-input" placeholder="7.095.00" required>
+        </div>
+        <div>
+          <label data-i18n="mode_label">Modo</label>
+          <select id="qsy-mode-select">
+            <option value="LSB">LSB</option>
+            <option value="USB">USB</option>
+            <option value="FM">FM</option>
+            <option value="AM">AM</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-2 mt-8" style="margin-top: 14px;">
+        <button type="button" id="btn-qsy-cancel" class="btn btn-dark" data-i18n="cancel">Cancelar</button>
+        <button type="submit" id="btn-qsy-save" class="btn btn-cyan" data-i18n="apply">Aplicar QSY</button>
+      </div>
+    </form>
+  </div>
+
+
+  <!-- MODAL MANUAL DE USO (ES / EN) -->
+  <div id="help-modal" class="modal-overlay hidden">
+    <div class="lobby-card" style="width: 640px; max-height: 85vh; overflow-y: auto; padding: 24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:10px; margin-bottom:14px;">
+        <h2 style="font-size:1.15rem; color:#38bdf8;" data-i18n="help_title">📖 MANUAL DE USO - GESTOR DE RUEDAS QSO</h2>
+        <button id="btn-close-help" class="btn-mini" style="font-size:1.2rem;">✕</button>
+      </div>
+      <div id="help-content" style="font-size:0.84rem; line-height:1.55; color:#cbd5e1; display:flex; flex-direction:column; gap:10px;"></div>
+      <div style="margin-top:16px; text-align:right;">
+        <button id="btn-close-help-bottom" class="btn btn-cyan" style="width:auto; padding:8px 20px;" data-i18n="close_btn">Entendido / Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="brand">
+            <div class="brand-title"><span data-i18n="app_title">GESTOR DE RUEDAS QSO</span> <span class="ver">v2.1</span></div>
+
+      <div class="brand-sub">
+        <span class="dot-live"></span>
+        <span data-i18n="control_station">ESTACIÓN CONTROL:</span>
+        <strong id="header-admin" class="gold-text">👑 ---</strong>
+      </div>
+    </div>
+
+    <div class="rig-display">
+      <div class="freq-readout"><span id="display-freq">7.095.00</span> <small>MHz <span id="display-mode">LSB</span></small></div>
+      <div class="rig-badges">
+        <span class="tag-dark" id="display-band">40m</span>
+        <span class="tag-dark" id="display-mode-badge">LSB</span>
+        <div class="s-meter">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+
+            <div class="top-right">
+      <button id="btn-open-help" class="btn-help-pill" data-i18n="help_btn">    Ayuda?</button>
+      <div class="lang-switch">
+
+      <div class="lang-switch">
+        <button id="lang-es" class="flag-btn active" title="Español">
+          <svg width="24" height="16" viewBox="0 0 3 2" style="display:block; border-radius:2px;">
+            <rect width="3" height="2" fill="#c60b1e"/>
+            <rect width="3" height="1" y="0.5" fill="#ffc400"/>
+          </svg>
+        </button>
+        <button id="lang-en" class="flag-btn" title="English">
+          <svg width="24" height="16" viewBox="0 0 60 30" style="display:block; border-radius:2px;">
+            <rect width="60" height="30" fill="#012169"/>
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+            <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+            <path d="M30,0 v30 M0,15 h60" stroke="#c8102e" stroke-width="6"/>
+          </svg>
+        </button>
+      </div>
+      <div class="clock-box">
+        <div id="utc-clock" class="utc-time">00:00:00 UTC</div>
+        <div id="local-clock" class="local-time">00:00:00 LOCAL</div>
+      </div>
+      <div id="conn-badge" class="status-pill">LOCAL</div>
+    </div>
+
+  </header>
+
+    <!-- CONTENEDOR PRINCIPAL Y RUEDA -->
+  <main class="main-layout">
+    <section class="wheel-arena">
+      <div class="wheel-container" id="wheel-container">
+        <div class="red-ring"></div>
+        <div class="top-pointer" title="Turno Actual (12h)"></div>
+
+        <div class="wheel-center">
+          <svg id="orbit-arrows" class="orbit-svg" viewBox="0 0 220 220">
+            <defs>
+              <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#38bdf8" />
+              </marker>
+            </defs>
+            <path d="M 110,12 A 98,98 0 0,1 205,85" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="2" stroke-linecap="round" marker-end="url(#arrowhead)"/>
+            <path d="M 110,208 A 98,98 0 0,1 15,135" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="2" stroke-linecap="round" marker-end="url(#arrowhead)"/>
+          </svg>
+          <svg class="progress-ring" viewBox="0 0 200 200">
+            <circle class="progress-ring-bg" cx="100" cy="100" r="94" />
+            <circle id="timer-progress-circle" class="progress-ring-fill" cx="100" cy="100" r="94" />
+          </svg>
+          <div id="turn-timer" class="timer-digits">00:00</div>
+          <div class="timer-label" data-i18n="turn_time">TIEMPO DE TURNO</div>
+          <div class="round-info">
+            <span data-i18n="round">RONDA</span> <strong id="round-num">1</strong> · <strong id="station-count">0</strong> <span data-i18n="stations">ESTACIONES</span>
+          </div>
+          <div id="direction-badge" class="dir-pill">↻ HORARIO</div>
+        </div>
+
+        <div id="stations-layer"></div>
+      </div>
+    </section>
+
+
+    <!-- PANEL LATERAL DERECHO -->
+    <aside class="control-sidebar">
+
+      <div class="panel-card room-card">
+        <div class="room-top">
+          <span class="live-tag" data-i18n="live_session">SESIÓN EN VIVO</span>
+          <button id="btn-back-lobby" class="btn-mini" title="Salir / Cambiar sala">✕</button>
+        </div>
+        <div class="room-code-row">
+          <div>
+            <small data-i18n="room_code">CÓDIGO DE SALA:</small>
+            <strong id="display-room-code" class="code-digits">----</strong>
+          </div>
+                              <div class="room-actions">
+            <button id="btn-copy-link" class="btn btn-dark-sm" data-i18n="share_link">🔗 Copiar Enlace</button>
+            <button id="btn-transfer-crown" class="btn btn-gold-sm" data-i18n="transfer_crown">👑 Ceder Control</button>
+            <button id="btn-claim-crown" class="btn btn-dark-sm hidden" data-i18n="claim_crown">🙋 Reclamar Control</button>
+          </div>
+
+
+        </div>
+        <div id="transfer-panel" class="transfer-box hidden">
+          <small data-i18n="select_new_admin">Selecciona nueva estación control:</small>
+          <select id="select-admin-target"></select>
+          <button id="btn-confirm-transfer" class="btn btn-gold-sm" data-i18n="confirm">Confirmar Traspaso</button>
+        </div>
+      </div>
+
+      <div class="panel-card" id="admin-add-card">
+        <h3 data-i18n="add_station_title">AÑADIR ESTACIÓN A LA RUEDA (F1)</h3>
+        <form id="add-station-form" autocomplete="off">
+          <div class="form-grid">
+            <div>
+              <label data-i18n="callsign">Indicativo</label>
+              <input type="text" id="inp-call" placeholder="EA4..." required maxlength="12">
+            </div>
+            <div>
+              <label data-i18n="name">Nombre</label>
+              <input type="text" id="inp-name" placeholder="Carlos" maxlength="18">
+            </div>
+            <div>
+              <label>QTH</label>
+              <input type="text" id="inp-qth" placeholder="Madrid" maxlength="20">
+            </div>
+            <div>
+              <label>RST</label>
+              <input type="text" id="inp-rst" value="59" maxlength="5">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-cyan" data-i18n="btn_add">⊕ AÑADIR A LA RUEDA (ENTER)</button>
+        </form>
+      </div>
+
+      <div class="panel-card" id="admin-controls-card">
+        <h3 data-i18n="wheel_controls">CONTROLES DE RUEDA Y TURNOS</h3>
+        <button id="btn-next-turn" class="btn btn-green-lg" data-i18n="next_turn">→ PASAR TURNO (ESPACIO)</button>
+        <div class="row-2 mt-8">
+          <button id="btn-prev-turn" class="btn btn-dark" data-i18n="prev_turn">← ANTERIOR</button>
+          <button id="btn-pause-timer" class="btn btn-dark" data-i18n="pause_timer">⏸ PAUSAR RELOJ</button>
+        </div>
+        <div class="sub-label" data-i18n="rotation_dir">Sentido de giro</div>
+        <div class="row-3">
+          <button id="btn-dir-cw" class="btn btn-dark active-dir" data-i18n="cw">↻ HORARIO</button>
+          <button id="btn-dir-ccw" class="btn btn-dark" data-i18n="ccw">↺ INVERTIR</button>
+          <button id="btn-shuffle" class="btn btn-dark" data-i18n="random">⇄ ALEATORIO</button>
+        </div>
+        <div class="sub-label" data-i18n="operations">Operaciones sobre turno actual</div>
+        <div class="row-2">
+          <button id="btn-toggle-qrt" class="btn btn-dark" data-i18n="mark_qrt">💡 MARCAR / QUITAR QRT</button>
+          <button id="btn-remove-current" class="btn btn-danger-outline" data-i18n="remove_st">🗑 QUITAR DE RUEDA</button>
+
+        </div>
+        <button id="btn-reset-session" class="btn btn-dark mt-8" style="border-color:#f59e0b; color:#fbbf24;" data-i18n="reset_session">🧹 NUEVA SESIÓN (LIMPIAR RUEDA)</button>
+
+      </div>
+
+      <div class="panel-card">
+        <h3 data-i18n="quick_stats">ESTADÍSTICAS Y LOG</h3>
+        <div class="stats-line">
+          <span>TOTAL QSO: <strong id="stat-total">0</strong></span>
+          <span>ACTIVOS: <strong id="stat-active">0</strong></span>
+        </div>
+        <div class="row-2 mt-8">
+          <button id="btn-export-adif" class="btn btn-dark">⬇ EXPORTAR ADIF</button>
+          <button id="btn-export-csv" class="btn btn-dark">⬇ EXPORTAR CSV</button>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <footer class="watermark">Powered by <span>EA5FAY</span> | v2.1 Web</footer>
+  <script src="app.js"></script>
+</body>
+</html>
