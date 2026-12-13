@@ -183,10 +183,15 @@
     <aside class="control-sidebar">
 
       <div class="panel-card room-card">
-        <div class="room-top">
+                <div class="room-top">
           <span class="live-tag" data-i18n="live_session">SESIÓN EN VIVO</span>
-          <button id="btn-back-lobby" class="btn-mini" title="Salir / Cambiar sala">✕</button>
+          <div style="position:relative;">
+            <button id="online-users-badge" class="online-pill-btn" title="Ver conectados">👁 1 conectado</button>
+            <div id="online-popover" class="online-popover hidden"></div>
+          </div>
+          <button id="btn-back-lobby" class="btn-mini" style="color:#f87171; font-size:0.72rem; font-weight:700;" title="Salir de la sala">🚪 Salir</button>
         </div>
+
         <div class="room-code-row">
           <div>
             <small data-i18n="room_code">CÓDIGO DE SALA:</small>
@@ -228,7 +233,11 @@
               <input type="text" id="inp-rst" value="59" maxlength="5">
             </div>
           </div>
-          <button type="submit" class="btn btn-cyan" data-i18n="btn_add">⊕ AÑADIR A LA RUEDA (ENTER)</button>
+                    <div style="display:flex; gap:6px;">
+            <button type="submit" id="btn-submit-station" class="btn btn-cyan" data-i18n="btn_add">⊕ AÑADIR A LA RUEDA (ENTER)</button>
+            <button type="button" id="btn-cancel-edit" class="btn btn-dark hidden" style="width:42px;" title="Cancelar edición">✕</button>
+          </div>
+
         </form>
       </div>
 
@@ -269,6 +278,7 @@
 
     </aside>
   </main>
+  <div id="toast-container" class="toast-container"></div>
 
   <footer class="watermark">Powered by <span>EA5FAY</span> | v2.1 Web</footer>
   <script src="app.js"></script>

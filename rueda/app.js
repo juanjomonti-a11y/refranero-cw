@@ -4,39 +4,40 @@
 
 const I18N = {
   es: {
-help_btn: "Ayuda?",
-help_title: "📖 MANUAL DE USO - GESTOR DE RUEDAS QSO",
-close_btn: "Entendido / Cerrar",
-reset_session: "🧹 NUEVA SESIÓN (LIMPIAR RUEDA)",
-
     app_title: "GESTOR DE RUEDAS QSO",
+    help_btn: "Ayuda?",
+    help_title: "📖 MANUAL DE USO - GESTOR DE RUEDAS QSO",
+    close_btn: "Entendido / Cerrar",
     qsy_title: "📡 CAMBIO DE FRECUENCIA (QSY)",
     freq_label: "Frecuencia (MHz)",
     mode_label: "Modo",
     cancel: "Cancelar",
     apply: "Aplicar QSY",
-
     lobby_desc: "Control visual de turnos en fonía en tiempo real",
     create_net: "Crear Nueva Rueda",
     btn_create: "👑 Crear y Tomar Control",
     claim_crown: "🙋 Reclamar Control",
     join_net: "Unirse a Rueda en Curso",
     btn_join: "📡 Entrar a la Rueda",
-    local_hint: "Modo Local activo: prueba todas las funciones en tu PC antes de conectar Firebase.",
+    local_hint: "Sincronización en vivo activa: introduce el código de sala para seguir el QSO en directo.",
     control_station: "ESTACIÓN CONTROL:",
     turn_time: "TIEMPO DE TURNO",
     round: "RONDA",
     stations: "ESTACIONES",
     live_session: "SESIÓN EN VIVO",
+    online_word: "conectados",
+    joined_toast: "se ha unido a la sala",
+    visits_label: "Visitas totales:",
     room_code: "CÓDIGO DE SALA:",
     share_link: "🔗 Copiar Enlace",
     transfer_crown: "👑 Ceder Control",
     select_new_admin: "Selecciona nueva estación control:",
     confirm: "Confirmar Traspaso",
-    add_station_title: "AÑADIR ESTACIÓN A LA RUEDA (F1)",
+    add_station_title: "AÑADIR / EDITAR ESTACIÓN (F1)",
     callsign: "Indicativo",
     name: "Nombre",
     btn_add: "⊕ AÑADIR A LA RUEDA (ENTER)",
+    btn_save_edit: "💾 GUARDAR CAMBIOS (ENTER)",
     wheel_controls: "CONTROLES DE RUEDA Y TURNOS",
     next_turn: "→ PASAR TURNO (ESPACIO)",
     prev_turn: "← ANTERIOR",
@@ -49,6 +50,7 @@ reset_session: "🧹 NUEVA SESIÓN (LIMPIAR RUEDA)",
     operations: "Operaciones sobre turno actual",
     mark_qrt: "💡 MARCAR / QUITAR QRT",
     remove_st: "🗑 QUITAR DE RUEDA",
+    reset_session: "🧹 NUEVA SESIÓN (LIMPIAR RUEDA)",
     quick_stats: "ESTADÍSTICAS Y LOG",
     tx_badge: "EN EL AIRE / TX",
     next_badge: "SIGUIENTE",
@@ -56,39 +58,40 @@ reset_session: "🧹 NUEVA SESIÓN (LIMPIAR RUEDA)",
     qrt_badge: "QRT"
   },
   en: {
-help_btn: "Help!",
-help_title: "📖 USER MANUAL - QSO NET CONTROLLER",
-close_btn: "Got it / Close",
-reset_session: "🧹 NEW SESSION (CLEAR WHEEL)",
-
     app_title: "QSO NET CONTROLLER",
+    help_btn: "Help!",
+    help_title: "📖 USER MANUAL - QSO NET CONTROLLER",
+    close_btn: "Got it / Close",
     qsy_title: "📡 FREQUENCY CHANGE (QSY)",
     freq_label: "Frequency (MHz)",
     mode_label: "Mode",
     cancel: "Cancel",
     apply: "Apply QSY",
-
     lobby_desc: "Real-time voice QSO net turn controller",
     create_net: "Create New Net",
     btn_create: "👑 Create & Take Control",
     claim_crown: "🙋 Claim Control",
     join_net: "Join Active Net",
     btn_join: "📡 Enter Net",
-    local_hint: "Local Mode active: test all features on your PC before connecting Firebase.",
+    local_hint: "Live sync active: enter the room code to follow the QSO in real time.",
     control_station: "NET CONTROL:",
     turn_time: "TURN TIMER",
     round: "ROUND",
     stations: "STATIONS",
     live_session: "LIVE SESSION",
+    online_word: "online",
+    joined_toast: "joined the room",
+    visits_label: "Total visits:",
     room_code: "ROOM CODE:",
     share_link: "🔗 Copy Link",
     transfer_crown: "👑 Transfer Control",
     select_new_admin: "Select new Net Control station:",
     confirm: "Confirm Transfer",
-    add_station_title: "ADD STATION TO WHEEL (F1)",
+    add_station_title: "ADD / EDIT STATION (F1)",
     callsign: "Callsign",
     name: "Name",
     btn_add: "⊕ ADD TO WHEEL (ENTER)",
+    btn_save_edit: "💾 SAVE CHANGES (ENTER)",
     wheel_controls: "WHEEL & TURN CONTROLS",
     next_turn: "→ PASS TURN (SPACEBAR)",
     prev_turn: "← PREVIOUS",
@@ -101,6 +104,7 @@ reset_session: "🧹 NEW SESSION (CLEAR WHEEL)",
     operations: "Current station actions",
     mark_qrt: "💡 TOGGLE QRT",
     remove_st: "🗑 REMOVE STATION",
+    reset_session: "🧹 NEW SESSION (CLEAR WHEEL)",
     quick_stats: "STATS & LOGBOOK",
     tx_badge: "ON AIR / TX",
     next_badge: "NEXT UP",
@@ -109,9 +113,10 @@ reset_session: "🧹 NEW SESSION (CLEAR WHEEL)",
   }
 };
 
+const FIREBASE_HOST = "rueda-qso-ea5fay-default-rtdb.europe-west1.firebasedatabase.app";
 const FIREBASE_URL = "https://rueda-qso-ea5fay-default-rtdb.europe-west1.firebasedatabase.app";
 let roomStream = null;
-
+let editingIndex = null;
 
 let state = {
   lang: 'es',
@@ -165,7 +170,6 @@ function startClocks() {
   }, 500);
 }
 
-
 function updateTimerDisplay() {
   const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
   const secs = String(state.timerSeconds % 60).padStart(2, '0');
@@ -175,7 +179,7 @@ function updateTimerDisplay() {
   el.textContent = `${mins}:${secs}`;
   el.classList.remove('warn', 'danger');
 
-  const maxSeconds = 180; // 3 minutos para completar el círculo
+  const maxSeconds = 180;
   const circumference = 590.6;
   const progress = Math.min(state.timerSeconds / maxSeconds, 1);
   if (ring) {
@@ -192,13 +196,13 @@ function updateTimerDisplay() {
   }
 }
 
-
-
 function setupEvents() {
   document.getElementById('lang-es').onclick = () => setLanguage('es');
   document.getElementById('lang-en').onclick = () => setLanguage('en');
 
-  document.getElementById('btn-create-net').onclick = () => {
+
+
+    document.getElementById('btn-create-net').onclick = () => {
     const call = document.getElementById('create-callsign').value.trim().toUpperCase() || 'EA5FAY';
     const name = document.getElementById('create-name').value.trim() || 'Control';
     const qth = document.getElementById('create-qth').value.trim() || 'QTH';
@@ -214,11 +218,11 @@ function setupEvents() {
           Object.keys(all).forEach(k => {
             if (!all[k].lastUpdate || all[k].lastUpdate < limit) {
               fetch(`${FIREBASE_URL}/salas/${k}.json`, { method: 'DELETE' });
+              fetch(`${FIREBASE_URL}/presencia/${k}.json`, { method: 'DELETE' });
             }
           });
         }).catch(() => {});
     }
-
 
     state.roomCode = String(Math.floor(1000 + Math.random() * 9000));
     state.myCallsign = call;
@@ -230,17 +234,47 @@ function setupEvents() {
     state.round = 1;
     state.timerSeconds = 0;
     state.turnStartTime = Date.now();
+
     saveLocalState();
     enterRoom();
     subscribeToRoom(state.roomCode);
+    startPresenceHeartbeat();
   };
 
-      document.getElementById('btn-join-net').onclick = async () => {
+  document.getElementById('btn-join-net').onclick = async () => {
     const code = document.getElementById('join-code').value.trim().toUpperCase();
     const call = document.getElementById('join-callsign').value.trim().toUpperCase() || 'SWL-' + Math.floor(10 + Math.random() * 89);
     if (!code) return;
 
-    if (FIREBASE_URL && FIREBASE_URL.startsWith('http')) {
+    if (FIREBASE_URL.startsWith('http')) {
+      try {
+        const res = await fetch(`${FIREBASE_URL}/salas/${code}.json`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        if (data && data.stations) {
+          state = { ...state, ...data, myCallsign: call };
+          enterRoom();
+          subscribeToRoom(code);
+          startPresenceHeartbeat();
+          return;
+        } else {
+          alert(`La sala ${code} no existe en Firebase.`);
+          return;
+        }
+      } catch (err) {
+        alert(`Error de conexión: ${err.message}`);
+        return;
+      }
+    }
+  };
+
+  document.getElementById('btn-join-net').onclick = async () => {
+    const code = document.getElementById('join-code').value.trim().toUpperCase();
+    const call = document.getElementById('join-callsign').value.trim().toUpperCase() || 'SWL-' + Math.floor(10 + Math.random() * 89);
+    if (!code) return;
+
+    if (FIREBASE_URL.startsWith('http')) {
       try {
         const res = await fetch(`${FIREBASE_URL}/salas/${code}.json`);
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -256,12 +290,11 @@ function setupEvents() {
           return;
         }
       } catch (err) {
-        alert(`Error de conexión: ${err.message}. Prueba subiéndolo a GitHub o usando un servidor local.`);
+        alert(`Error de conexión: ${err.message}`);
         return;
       }
     }
   };
-
 
   document.getElementById('btn-claim-crown').onclick = () => {
     if (!state.roomCode || state.myCallsign.startsWith('SWL')) {
@@ -277,20 +310,33 @@ function setupEvents() {
     }
   };
 
-
-    document.getElementById('btn-back-lobby').onclick = () => {
+  document.getElementById('btn-back-lobby').onclick = () => {
+    const ok = confirm(state.lang === 'es' ? '¿Salir de la rueda actual?' : 'Leave current net?');
+    if (!ok) return;
     sessionStorage.removeItem('active_room');
     document.getElementById('lobby-modal').classList.remove('hidden');
   };
 
-
   document.getElementById('inp-call').addEventListener('input', (e) => {
+    if (editingIndex !== null) return;
     const c = e.target.value.trim().toUpperCase();
     if (callbook[c]) {
       document.getElementById('inp-name').value = callbook[c].name || '';
       document.getElementById('inp-qth').value = callbook[c].qth || '';
     }
   });
+
+  function resetStationForm() {
+    editingIndex = null;
+    document.getElementById('inp-call').value = '';
+    document.getElementById('inp-name').value = '';
+    document.getElementById('inp-qth').value = '';
+    document.getElementById('inp-rst').value = '59';
+    document.getElementById('btn-submit-station').textContent = I18N[state.lang].btn_add;
+    document.getElementById('btn-cancel-edit').classList.add('hidden');
+  }
+
+  document.getElementById('btn-cancel-edit').onclick = resetStationForm;
 
   document.getElementById('add-station-form').onsubmit = (e) => {
     e.preventDefault();
@@ -302,34 +348,45 @@ function setupEvents() {
     const rst = document.getElementById('inp-rst').value.trim() || '59';
 
     if (!call) return;
-    if (state.stations.some(s => s.callsign === call)) {
-      alert(state.lang === 'es' ? 'Ese indicativo ya está en la rueda.' : 'Callsign already in the wheel.');
-      return;
+
+    if (editingIndex !== null && state.stations[editingIndex]) {
+      const oldCall = state.stations[editingIndex].callsign;
+      if (call !== oldCall && state.stations.some((s, i) => i !== editingIndex && s.callsign === call)) {
+        alert(state.lang === 'es' ? 'Ese indicativo ya existe en la rueda.' : 'Callsign already exists in the wheel.');
+        return;
+      }
+      state.stations[editingIndex].callsign = call;
+      state.stations[editingIndex].name = name;
+      state.stations[editingIndex].qth = qth;
+      state.stations[editingIndex].rst = rst;
+
+      if (oldCall === state.adminCallsign) state.adminCallsign = call;
+      if (oldCall === state.myCallsign) state.myCallsign = call;
+    } else {
+      if (state.stations.some(s => s.callsign === call)) {
+        alert(state.lang === 'es' ? 'Ese indicativo ya está en la rueda.' : 'Callsign already in the wheel.');
+        return;
+      }
+      state.stations.push({ callsign: call, name, qth, rst, qrt: false, turns: 0 });
     }
 
-    state.stations.push({ callsign: call, name, qth, rst, qrt: false, turns: 0 });
-    callbook[call] = { name, qth };
+    callbook[call] = { name: name === '---' ? '' : name, qth: qth === '---' ? '' : qth };
     localStorage.setItem('ea5fay_callbook', JSON.stringify(callbook));
 
-    document.getElementById('inp-call').value = '';
-    document.getElementById('inp-name').value = '';
-    document.getElementById('inp-qth').value = '';
-    document.getElementById('inp-rst').value = '59';
-
+    resetStationForm();
     saveAndRender();
   };
 
   document.getElementById('btn-next-turn').onclick = () => advanceTurn(1);
   document.getElementById('btn-prev-turn').onclick = () => advanceTurn(-1);
 
-    document.getElementById('btn-pause-timer').onclick = () => {
+  document.getElementById('btn-pause-timer').onclick = () => {
     state.timerPaused = !state.timerPaused;
     if (!state.timerPaused) {
       state.turnStartTime = Date.now() - (state.timerSeconds * 1000);
     }
     updateTexts();
   };
-
 
   document.getElementById('btn-dir-cw').onclick = () => {
     state.clockwise = true;
@@ -339,7 +396,7 @@ function setupEvents() {
     state.clockwise = !state.clockwise;
     saveAndRender();
   };
-    document.getElementById('btn-shuffle').onclick = () => {
+  document.getElementById('btn-shuffle').onclick = () => {
     if (!isAdmin() || state.stations.length < 2) return;
     const btn = document.getElementById('btn-shuffle');
     btn.classList.add('active-dir');
@@ -353,7 +410,6 @@ function setupEvents() {
     saveAndRender();
   };
 
-
   document.getElementById('btn-toggle-qrt').onclick = () => {
     if (!isAdmin() || !state.stations.length) return;
     state.stations[state.activeIndex].qrt = !state.stations[state.activeIndex].qrt;
@@ -362,14 +418,26 @@ function setupEvents() {
 
   document.getElementById('btn-remove-current').onclick = () => {
     if (!isAdmin() || state.stations.length <= 1) return;
+    const targetSt = state.stations[state.activeIndex];
+
+    if (targetSt.callsign === state.adminCallsign) {
+      const nextAdmin = state.stations.find((s, i) => i !== state.activeIndex && !s.qrt)
+                     || state.stations.find((_, i) => i !== state.activeIndex);
+      if (!nextAdmin) return;
+
+      const msg = state.lang === 'es'
+        ? `Vas a salir de la rueda y ceder el control (👑) automáticamente a ${nextAdmin.callsign}. ¿Continuar?`
+        : `You are leaving the wheel and transferring control (👑) to ${nextAdmin.callsign}. Continue?`;
+      if (!confirm(msg)) return;
+
+      state.adminCallsign = nextAdmin.callsign;
+    }
+
     state.stations.splice(state.activeIndex, 1);
     if (state.activeIndex >= state.stations.length) state.activeIndex = 0;
-    saveAndRender();
-  };
-  document.getElementById('btn-remove-current').onclick = () => {
-    if (!isAdmin() || state.stations.length <= 1) return;
-    state.stations.splice(state.activeIndex, 1);
-    if (state.activeIndex >= state.stations.length) state.activeIndex = 0;
+    state.timerSeconds = 0;
+    state.turnStartTime = Date.now();
+    updateTimerDisplay();
     saveAndRender();
   };
 
@@ -389,7 +457,6 @@ function setupEvents() {
     updateTimerDisplay();
     saveAndRender();
   };
-
 
   document.getElementById('btn-copy-link').onclick = () => {
     const url = `${window.location.origin}${window.location.pathname}?sala=${state.roomCode}`;
@@ -438,7 +505,6 @@ function setupEvents() {
   });
 }
 
-
 function isAdmin() {
   return state.myCallsign === state.adminCallsign;
 }
@@ -472,7 +538,7 @@ function advanceTurn(step) {
   state.activeIndex = nextIdx;
   state.stations[state.activeIndex].turns = (state.stations[state.activeIndex].turns || 0) + 1;
   state.timerSeconds = 0;
- state.turnStartTime = Date.now();
+  state.turnStartTime = Date.now();
   updateTimerDisplay();
   saveAndRender();
 }
@@ -488,7 +554,6 @@ function renderWheel() {
   const minR = isMobile ? 115 : 220;
   const radius = Math.max(minR, Math.min(arena.clientHeight, arena.clientWidth) / 2 - margin);
   document.getElementById('wheel-container').style.setProperty('--ring-r', `${radius}px`);
-
 
   document.getElementById('header-admin').textContent = `👑 ${state.adminCallsign}`;
   document.getElementById('round-num').textContent = state.round;
@@ -513,7 +578,7 @@ function renderWheel() {
     btnCw.classList.remove('active-dir');
   }
 
-    document.getElementById('btn-transfer-crown').classList.toggle('hidden', !isAdmin());
+  document.getElementById('btn-transfer-crown').classList.toggle('hidden', !isAdmin());
   document.getElementById('btn-claim-crown').classList.toggle('hidden', isAdmin());
 
   if (isAdmin()) {
@@ -521,7 +586,6 @@ function renderWheel() {
   } else {
     document.body.classList.add('read-only-mode');
   }
-
 
   let autoScale = 1;
   if (total >= 7 && total <= 9) autoScale = 0.86;
@@ -551,8 +615,7 @@ function renderWheel() {
     const ty = `calc(-50% + ${y.toFixed(1)}px)`;
     card.style.setProperty('--tx', tx);
     card.style.setProperty('--ty', ty);
-        card.style.transform = `translate(${tx}, ${ty}) scale(${idx === state.activeIndex ? (isMobile ? 0.68 : 1.06) : autoScale})`;
-
+    card.style.transform = `translate(${tx}, ${ty}) scale(${idx === state.activeIndex ? (isMobile ? 0.68 : 1.06) : autoScale})`;
 
     const t = I18N[state.lang];
     let badgeHtml = `<span class="badge-wait">${t.wait_badge}</span>`;
@@ -574,11 +637,29 @@ function renderWheel() {
       </div>
     `;
 
+    let clickTimer = null;
+
+    card.onclick = () => {
+      if (!isAdmin()) return;
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => {
+        editingIndex = idx;
+        document.getElementById('inp-call').value = st.callsign;
+        document.getElementById('inp-name').value = st.name === '---' ? '' : st.name;
+        document.getElementById('inp-qth').value = st.qth === '---' ? '' : st.qth;
+        document.getElementById('inp-rst').value = st.rst || '59';
+        document.getElementById('btn-submit-station').textContent = I18N[state.lang].btn_save_edit;
+        document.getElementById('btn-cancel-edit').classList.remove('hidden');
+        document.getElementById('inp-call').focus();
+      }, 220);
+    };
+
     card.ondblclick = () => {
       if (!isAdmin()) return;
+      clearTimeout(clickTimer);
       state.activeIndex = idx;
       state.timerSeconds = 0;
-  state.turnStartTime = Date.now();
+      state.turnStartTime = Date.now();
       updateTimerDisplay();
       saveAndRender();
     };
@@ -593,9 +674,9 @@ function saveLocalState() {
 
   if (FIREBASE_URL.startsWith('http')) {
     const payload = { ...state };
- payload.lastUpdate = Date.now();
-    delete payload.myCallsign; // Cada usuario conserva su propio indicativo local
-    delete payload.lang;       // Cada usuario conserva su propio idioma
+    payload.lastUpdate = Date.now();
+    delete payload.myCallsign;
+    delete payload.lang;
     fetch(`${FIREBASE_URL}/salas/${state.roomCode}.json`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -703,7 +784,6 @@ function detectBand(freqStr) {
   return 'HF';
 }
 
-
 document.querySelector('.rig-display').style.cursor = 'pointer';
 document.querySelector('.rig-display').title = 'Clic para cambiar frecuencia / modo (QSY)';
 
@@ -740,8 +820,9 @@ document.getElementById('qsy-form').onsubmit = (e) => {
 };
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !document.getElementById('qsy-modal').classList.contains('hidden')) {
+  if (e.key === 'Escape') {
     document.getElementById('qsy-modal').classList.add('hidden');
+    document.getElementById('help-modal').classList.add('hidden');
   }
 });
 
@@ -757,21 +838,21 @@ const MANUAL_HTML = {
   es: `
     <p><strong style="color:#38bdf8;">1. Crear o Unirse a una Rueda:</strong> Al iniciar, la Estación Control crea la sala (recibiendo la corona dorada 👑) y obtiene un código de 4 dígitos. El resto de participantes entran solo con ese código para ver la rueda girar en tiempo real sin instalar nada. Si recargas la página (F5), volverás a entrar automáticamente en tu sitio.</p>
     <p><strong style="color:#38bdf8;">2. Gestión de Turnos (Triángulo a las 12:00):</strong> La estación situada bajo el triángulo rojo tiene el cambio activo (TX). Pulsa <strong>Espacio</strong> (o el botón verde) para pasar el turno al siguiente corresponsal.</p>
-    <p><strong style="color:#38bdf8;">3. Dar paso urgente / Despedida (Doble Clic):</strong> Si un participante necesita intervenir fuera de turno para despedirse (QRT) o dar un aviso, haz <strong>doble clic sobre su tarjeta</strong> y la rueda girará para colocarlo bajo el triángulo rojo al instante.</p>
+    <p><strong style="color:#38bdf8;">3. Editar Ficha (1 Clic) o Dar Paso Urgente (Doble Clic):</strong> Haz <strong>un clic</strong> sobre cualquier tarjeta para cargar su indicativo, nombre, QTH y RST en el panel derecho y corregirlos al vuelo. Haz <strong>doble clic</strong> sobre una tarjeta para colocarla bajo el triángulo rojo al instante (QRT o aviso urgente).</p>
     <p><strong style="color:#38bdf8;">4. Simbología del Reloj Central:</strong> Muestra el tiempo de intervención actual, el número de ronda y las estaciones activas. Su anillo exterior se llena en <strong>azul</strong> hasta los 3 minutos, cambia a <strong>ámbar</strong> a partir de los 3 minutos como aviso y a <strong>rojo</strong> a los 5 minutos. Las dos flechas curvas exteriores indican el sentido de rotación activo.</p>
     <p><strong style="color:#38bdf8;">5. Sentido de Giro y Aleatorio:</strong> Usa <strong>↻ Horario</strong> o <strong>↺ Invertir</strong> para cambiar el sentido visual de giro de las fichas y de las flechas del reloj. El botón <strong>⇄ Aleatorio</strong> mezcla al azar el orden de los corresponsales en espera manteniendo en antena al que está hablando.</p>
     <p><strong style="color:#38bdf8;">6. Atajos de Teclado y QSY:</strong> Pulsa <strong>F1</strong> para escribir rápido un nuevo indicativo y <strong>Enter</strong> para añadirlo. Haz clic sobre la <strong>frecuencia</strong> en la barra superior para cambiar frecuencia y modo en un solo paso.</p>
-    <p><strong style="color:#38bdf8;">7. Traspaso de Control (👑) y Ruedas Diarias:</strong> Pulsa <em>Ceder Control</em> para pasar la corona a otro colega (o <em>Reclamar Control</em> si el administrador cae). Si reutilizas la misma sala otro día, pulsa <strong>🧹 Nueva Sesión</strong> para limpiar las fichas anteriores y reiniciar los logs.</p>
+    <p><strong style="color:#38bdf8;">7. Traspaso de Control (👑) y Ruedas Diarias:</strong> Pulsa <em>Ceder Control</em> para pasar la corona a otro colega (o <em>Reclamar Control</em> si el administrador cae). Si reutilizas la misma sala otro día, pulsa <strong>🧹 Nueva Sesión</strong> para limpiar las fichas anteriores.</p>
     <p><strong style="color:#38bdf8;">8. Exportación de Log (ADIF / CSV):</strong> Cada participante puede descargar su propio registro en formato <strong>ADIF (.adi)</strong> o <strong>CSV</strong> en cualquier momento directamente en su navegador.</p>
   `,
   en: `
     <p><strong style="color:#38bdf8;">1. Create or Join a Net:</strong> Net Control creates a room (receiving the golden crown 👑) and gets a 4-digit room code. Other participants enter using that code to follow the wheel live with zero installation. Reloading the page (F5) automatically reconnects you to your room.</p>
     <p><strong style="color:#38bdf8;">2. Turn Management (12:00 Triangle):</strong> The station under the red top triangle is currently transmitting (TX). Press <strong>Spacebar</strong> (or the green button) to pass the turn to the next station.</p>
-    <p><strong style="color:#38bdf8;">3. Priority Break / Quick QRT (Double Click):</strong> If a station needs to break in out of turn to say goodbye (QRT) or make an announcement, <strong>double-click directly on their card</strong> to rotate them under the top red triangle immediately.</p>
+    <p><strong style="color:#38bdf8;">3. Edit Card (Single Click) or Priority Break (Double Click):</strong> <strong>Single-click</strong> any card to load its callsign, name, QTH, and RST into the right panel to edit on the fly. <strong>Double-click</strong> a card to rotate them under the top red triangle immediately (quick QRT or priority announcement).</p>
     <p><strong style="color:#38bdf8;">4. Center Clock Symbology:</strong> Displays current turn duration, round number, and active stations. Its outer progress ring fills in <strong>blue</strong> up to 3 minutes, turns <strong>amber</strong> at 3 minutes as a courtesy alert, and <strong>red</strong> at 5 minutes. The two curved outer arrows show the active rotation direction.</p>
     <p><strong style="color:#38bdf8;">5. Rotation Direction & Shuffle:</strong> Use <strong>↻ Clockwise</strong> or <strong>↺ Reverse</strong> to flip the visual rotation of the wheel and clock arrows. The <strong>⇄ Shuffle</strong> button randomly reorders waiting stations while keeping the active speaker on air.</p>
     <p><strong style="color:#38bdf8;">6. Keyboard Shortcuts & QSY:</strong> Press <strong>F1</strong> to focus the Callsign box and <strong>Enter</strong> to add them. Click the <strong>frequency readout</strong> in the top bar to change frequency and mode in one step.</p>
-    <p><strong style="color:#38bdf8;">7. Transfer Control (👑) & Daily Nets:</strong> Click <em>Transfer Control</em> to pass the crown to another operator (or <em>Claim Control</em> if the admin disconnects). If reusing the same room on another day, click <strong>🧹 New Session</strong> to clear previous cards and reset logs.</p>
+    <p><strong style="color:#38bdf8;">7. Transfer Control (👑) & Daily Nets:</strong> Click <em>Transfer Control</em> to pass the crown to another operator (or <em>Claim Control</em> if the admin disconnects). If reusing the same room on another day, click <strong>🧹 New Session</strong> to clear previous cards.</p>
     <p><strong style="color:#38bdf8;">8. Logbook Export (ADIF / CSV):</strong> Any participant can download their own session log as an <strong>ADIF (.adi)</strong> or <strong>CSV</strong> file anytime directly in their browser.</p>
   `
 };
@@ -789,8 +870,109 @@ document.getElementById('btn-close-help-bottom').onclick = () => {
   document.getElementById('help-modal').classList.add('hidden');
 };
 
+let presenceTimer = null;
+let knownSessions = new Set();
+let firstPresenceLoad = true;
+const sessionId = Math.random().toString(36).substring(2, 9);
+
+function showToast(text) {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  const el = document.createElement('div');
+  el.className = 'toast-msg';
+  el.innerHTML = text;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 4300);
+}
+
+document.getElementById('online-users-badge').onclick = (e) => {
+  e.stopPropagation();
+  document.getElementById('online-popover').classList.toggle('hidden');
+};
+
+document.addEventListener('click', () => {
+  const pop = document.getElementById('online-popover');
+  if (pop) pop.classList.add('hidden');
+});
+
+function startPresenceHeartbeat() {
+  if (!FIREBASE_URL.startsWith('http') || !state.roomCode) return;
+  if (presenceTimer) clearInterval(presenceTimer);
+
+  firstPresenceLoad = true;
+  knownSessions.clear();
+
+  const visitKey = `visited_${state.roomCode}`;
+  const isNewVisit = !sessionStorage.getItem(visitKey);
+  if (isNewVisit) sessionStorage.setItem(visitKey, '1');
+
+  const beat = async () => {
+    try {
+      const roomBase = `${FIREBASE_URL}/presencia/${state.roomCode}`;
+      const presBase = `${roomBase}/activos`;
+
+      if (isNewVisit && firstPresenceLoad) {
+        const vRes = await fetch(`${roomBase}/visitas.json`);
+        const vCount = (await vRes.json()) || 0;
+        await fetch(`${roomBase}/visitas.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(vCount + 1)
+        });
+      }
+
+      await fetch(`${presBase}/${sessionId}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ call: state.myCallsign || 'SWL', ts: Date.now() })
+      });
+
+      const [resPres, resVis] = await Promise.all([
+        fetch(`${presBase}.json`),
+        fetch(`${roomBase}/visitas.json`)
+      ]);
+
+      const all = (await resPres.json()) || {};
+      const totalVisits = (await resVis.json()) || 1;
+      const now = Date.now();
+      const activeCalls = [];
+
+      Object.keys(all).forEach(k => {
+        if (now - all[k].ts < 35000) {
+          activeCalls.push(all[k].call);
+          if (!firstPresenceLoad && !knownSessions.has(k) && k !== sessionId) {
+            const joinedTxt = I18N[state.lang].joined_toast || 'se ha unido a la sala';
+            showToast(`📡 <strong style="color:#38bdf8;">${all[k].call}</strong> ${joinedTxt}`);
+          }
+          knownSessions.add(k);
+        } else {
+          knownSessions.delete(k);
+          fetch(`${presBase}/${k}.json`, { method: 'DELETE' }).catch(() => {});
+        }
+      });
+
+      firstPresenceLoad = false;
+
+      const badge = document.getElementById('online-users-badge');
+      const popover = document.getElementById('online-popover');
+      if (badge) {
+        const word = I18N[state.lang].online_word || 'conectados';
+        badge.textContent = `👁 ${activeCalls.length} ${word}`;
+      }
+      if (popover) {
+        const vLabel = I18N[state.lang].visits_label || 'Visitas totales:';
+        popover.innerHTML = `
+          <div style="color:#38bdf8; font-weight:700; margin-bottom:6px; border-bottom:1px solid #1e293b; padding-bottom:4px;">
+            ${vLabel} ${totalVisits}
+          </div>
+          <div style="line-height:1.5;">${activeCalls.map(c => `• <strong>${c}</strong>`).join('<br>')}</div>
+        `;
+      }
+    } catch (e) {}
+  };
+
+  beat();
+  presenceTimer = setInterval(beat, 10000);
+}
 
 window.addEventListener('resize', renderWheel);
-
-
-
