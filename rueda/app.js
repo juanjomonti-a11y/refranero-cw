@@ -269,32 +269,7 @@ function setupEvents() {
     }
   };
 
-  document.getElementById('btn-join-net').onclick = async () => {
-    const code = document.getElementById('join-code').value.trim().toUpperCase();
-    const call = document.getElementById('join-callsign').value.trim().toUpperCase() || 'SWL-' + Math.floor(10 + Math.random() * 89);
-    if (!code) return;
-
-    if (FIREBASE_URL.startsWith('http')) {
-      try {
-        const res = await fetch(`${FIREBASE_URL}/salas/${code}.json`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-
-        if (data && data.stations) {
-          state = { ...state, ...data, myCallsign: call };
-          enterRoom();
-          subscribeToRoom(code);
-          return;
-        } else {
-          alert(`La sala ${code} no existe en Firebase.`);
-          return;
-        }
-      } catch (err) {
-        alert(`Error de conexión: ${err.message}`);
-        return;
-      }
-    }
-  };
+ 
 
   document.getElementById('btn-claim-crown').onclick = () => {
     if (!state.roomCode || state.myCallsign.startsWith('SWL')) {
