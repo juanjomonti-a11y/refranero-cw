@@ -4,6 +4,7 @@
 
 const I18N = {
   es: {
+    active_rooms_btn: "Salas",
     app_title: "GESTOR DE RUEDAS QSO",
     help_btn: "Ayuda?",
     help_title: "📖 MANUAL DE USO - GESTOR DE RUEDAS QSO",
@@ -58,6 +59,7 @@ const I18N = {
     qrt_badge: "QRT"
   },
   en: {
+    active_rooms_btn: "Rooms",
     app_title: "QSO NET CONTROLLER",
     help_btn: "Help!",
     help_title: "📖 USER MANUAL - QSO NET CONTROLLER",
@@ -285,15 +287,17 @@ function setupEvents() {
     }
   };
 
-    document.getElementById('btn-back-lobby').onclick = () => {
+     document.getElementById('btn-back-lobby').onclick = () => {
     const ok = confirm(state.lang === 'es' ? '¿Salir de la rueda actual?' : 'Leave current net?');
     if (!ok) return;
+    if (presenceTimer) clearInterval(presenceTimer);
     if (FIREBASE_URL.startsWith('http') && state.roomCode) {
       fetch(`${FIREBASE_URL}/presencia/${state.roomCode}/activos/${sessionId}.json`, { method: 'DELETE' }).catch(() => {});
     }
     sessionStorage.removeItem('active_room');
     document.getElementById('lobby-modal').classList.remove('hidden');
   };
+
 
 
   document.getElementById('inp-call').addEventListener('input', (e) => {
@@ -496,8 +500,14 @@ function enterRoom() {
   document.getElementById('display-room-code').textContent = state.roomCode;
   document.getElementById('display-freq').textContent = state.freq;
   document.getElementById('display-mode').textContent = state.mode;
-  document.getElementById('display-mode-badge').textContent = state.mode;
   document.getElementById('display-band').textContent = detectBand(state.freq);
+
+  const myBadge = document.getElementById('my-callsign-pill');
+  if (myBadge) {
+    const isSwl = !state.myCallsign || state.myCallsign.startsWith('SWL');
+    myBadge.textContent = `${isSwl ? '🎧' : '👤'} ${state.myCallsign}`;
+  }
+
   renderWheel();
 }
 
@@ -590,6 +600,10 @@ function renderWheel() {
     else if (idx === nextIdx && !st.qrt) card.classList.add('next-up');
     if (st.qrt) card.classList.add('is-qrt');
 
+    if (Array.from(knownSessions.values()).includes(st.callsign)) {
+      card.classList.add('is-online');
+    }
+
     const tx = `calc(-50% + ${x.toFixed(1)}px)`;
     const ty = `calc(-50% + ${y.toFixed(1)}px)`;
     card.style.setProperty('--tx', tx);
@@ -645,7 +659,36 @@ function renderWheel() {
 
     layer.appendChild(card);
   });
+
+   // Dibujar flechas direccionales rojas clavadas sobre la circunferencia
+  const ringSvg = document.getElementById('red-ring-arrows');
+  const ringEl = document.querySelector('.red-ring');
+  if (ringSvg && ringEl) {
+    if (total < 2) {
+      ringSvg.innerHTML = '';
+    } else {
+      const stepDeg = 360 / total;
+      const cx = ringEl.clientWidth / 2;
+      const cy = ringEl.clientHeight / 2;
+      const r = cx + 3;
+      let arrowsHtml = '';
+
+      for (let i = 0; i < total; i++) {
+        const midDeg = -90 + stepDeg * i + stepDeg / 2;
+        const rad = (midDeg * Math.PI) / 180;
+        const px = cx + Math.cos(rad) * r;
+        const py = cy + Math.sin(rad) * r;
+        const rotDeg = state.clockwise ? midDeg + 90 : midDeg - 90;
+
+        arrowsHtml += `<polygon points="20,0 -13,-14 -6,0 -13,14" fill="#ef4444" style="filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.95));" transform="translate(${px.toFixed(1)}, ${py.toFixed(1)}) rotate(${rotDeg.toFixed(1)})" />`;
+      }
+      ringSvg.innerHTML = arrowsHtml;
+    }
+  }
 }
+
+
+
 
 function saveLocalState() {
   if (!state.roomCode) return;
@@ -766,6 +809,41 @@ function detectBand(freqStr) {
 document.querySelector('.rig-display').style.cursor = 'pointer';
 document.querySelector('.rig-display').title = 'Clic para cambiar frecuencia / modo (QSY)';
 
+
+function normalizeFrequency(raw) {
+  let str = String(raw).trim().replace(/,/g, '.');
+  if (!str) return null;
+
+  // Eliminar puntos de miles si hay más de uno (ej: 7.095.00 -> 7095.00)
+  const parts = str.split('.');
+  if (parts.length > 2) {
+    str = parts[0] + parts.slice(1).join('');
+    // Si venía como 7.095.00 (5 o 6 dígitos tras quitar puntos), reubicar decimal
+    if (str.length >= 6 && str.startsWith('7') || str.startsWith('3') || str.startsWith('1')) {
+      const num = parseFloat(parts[0] + '.' + parts.slice(1).join(''));
+      if (!isNaN(num)) str = String(num);
+    }
+  }
+
+  let val = parseFloat(str);
+  if (isNaN(val) || val <= 0) return null;
+
+  // Detectar automáticamente si el usuario escribió en Hz, kHz o MHz
+  let mhz = val;
+  if (val >= 1000000) {
+    mhz = val / 1000000; // Ej: 7095000 Hz -> 7.095 MHz
+  } else if (val >= 1000) {
+    mhz = val / 1000;    // Ej: 7095 kHz o 145500 kHz -> 7.095 / 145.500 MHz
+  }
+
+  // Formatear estilo transceptor: MHz.kHz.Hz (ej: 7.095.00 o 145.500.00)
+  const fixed = mhz.toFixed(5); // 5 decimales cubren hasta decenas de Hz
+  const [intPart, decPart] = fixed.split('.');
+  const khz = decPart.slice(0, 3);
+  const hz = decPart.slice(3, 5);
+  return { formatted: `${intPart}.${khz}.${hz}`, mhz };
+}
+
 document.querySelector('.rig-display').onclick = () => {
   if (!isAdmin()) return;
   const modal = document.getElementById('qsy-modal');
@@ -784,15 +862,16 @@ document.getElementById('btn-qsy-cancel').onclick = () => {
 
 document.getElementById('qsy-form').onsubmit = (e) => {
   e.preventDefault();
-  const newFreq = document.getElementById('qsy-freq-input').value.trim();
+  const rawFreq = document.getElementById('qsy-freq-input').value;
   const newMode = document.getElementById('qsy-mode-select').value;
-  if (newFreq) {
-    state.freq = newFreq;
+  const parsed = normalizeFrequency(rawFreq);
+
+  if (parsed) {
+    state.freq = parsed.formatted;
     state.mode = newMode;
     document.getElementById('display-freq').textContent = state.freq;
     document.getElementById('display-mode').textContent = state.mode;
-    document.getElementById('display-mode-badge').textContent = state.mode;
-    document.getElementById('display-band').textContent = detectBand(state.freq);
+    document.getElementById('display-band').textContent = detectBand(String(parsed.mhz));
     saveLocalState();
   }
   document.getElementById('qsy-modal').classList.add('hidden');
@@ -806,35 +885,42 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.getElementById('qsy-freq-input').addEventListener('input', (e) => {
-  let val = parseFloat(e.target.value.replace(/,/g, '.'));
-  if (val > 1000) val /= 1000;
-  if (!isNaN(val) && val > 0) {
-    document.getElementById('qsy-mode-select').value = val < 10 ? 'LSB' : 'USB';
+  const parsed = normalizeFrequency(e.target.value);
+  if (parsed && parsed.mhz > 0) {
+    if (parsed.mhz >= 144) {
+      document.getElementById('qsy-mode-select').value = 'FM';
+    } else {
+      document.getElementById('qsy-mode-select').value = parsed.mhz < 10 ? 'LSB' : 'USB';
+    }
   }
 });
 
+
 const MANUAL_HTML = {
   es: `
-    <p><strong style="color:#38bdf8;">1. Crear o Unirse a una Rueda:</strong> Al iniciar, la Estación Control crea la sala (recibiendo la corona dorada 👑) y obtiene un código de 4 dígitos. El resto de participantes entran solo con ese código para ver la rueda girar en tiempo real sin instalar nada. Si recargas la página (F5), volverás a entrar automáticamente en tu sitio.</p>
-    <p><strong style="color:#38bdf8;">2. Gestión de Turnos (Triángulo a las 12:00):</strong> La estación situada bajo el triángulo rojo tiene el cambio activo (TX). Pulsa <strong>Espacio</strong> (o el botón verde) para pasar el turno al siguiente corresponsal.</p>
-    <p><strong style="color:#38bdf8;">3. Editar Ficha (1 Clic) o Dar Paso Urgente (Doble Clic):</strong> Haz <strong>un clic</strong> sobre cualquier tarjeta para cargar su indicativo, nombre, QTH y RST en el panel derecho y corregirlos al vuelo. Haz <strong>doble clic</strong> sobre una tarjeta para colocarla bajo el triángulo rojo al instante (QRT o aviso urgente).</p>
-    <p><strong style="color:#38bdf8;">4. Simbología del Reloj Central:</strong> Muestra el tiempo de intervención actual, el número de ronda y las estaciones activas. Su anillo exterior se llena en <strong>azul</strong> hasta los 3 minutos, cambia a <strong>ámbar</strong> a partir de los 3 minutos como aviso y a <strong>rojo</strong> a los 5 minutos. Las dos flechas curvas exteriores indican el sentido de rotación activo.</p>
-    <p><strong style="color:#38bdf8;">5. Sentido de Giro y Aleatorio:</strong> Usa <strong>↻ Horario</strong> o <strong>↺ Invertir</strong> para cambiar el sentido visual de giro de las fichas y de las flechas del reloj. El botón <strong>⇄ Aleatorio</strong> mezcla al azar el orden de los corresponsales en espera manteniendo en antena al que está hablando.</p>
-    <p><strong style="color:#38bdf8;">6. Atajos de Teclado y QSY:</strong> Pulsa <strong>F1</strong> para escribir rápido un nuevo indicativo y <strong>Enter</strong> para añadirlo. Haz clic sobre la <strong>frecuencia</strong> en la barra superior para cambiar frecuencia y modo en un solo paso.</p>
-    <p><strong style="color:#38bdf8;">7. Traspaso de Control (👑) y Ruedas Diarias:</strong> Pulsa <em>Ceder Control</em> para pasar la corona a otro colega (o <em>Reclamar Control</em> si el administrador cae). Si reutilizas la misma sala otro día, pulsa <strong>🧹 Nueva Sesión</strong> para limpiar las fichas anteriores.</p>
+    <p><strong style="color:#38bdf8;">1. Crear, Unirse o Cambiar de Sala:</strong> La Estación Control crea la sala (recibiendo la corona dorada 👑) y obtiene un código de 4 dígitos. El resto entran con ese código o desde el desplegable superior <strong>📡 Salas</strong> para saltar entre ruedas activas en tiempo real. Tu indicativo propio se muestra siempre a la izquierda de la frecuencia.</p>
+        <p><strong style="color:#38bdf8;">2. Conectados en Vivo y Alertas en el Reloj:</strong> Las tarjetas rodeadas por un <strong>segundo borde discontinuo azul</strong> indican quiénes tienen la web abierta en directo (pulsa sobre <em>👁 conectados</em> para ver la lista y las visitas totales). Cuando alguien entra o sale de tu sala —o se abre otra sala en la red—, el reloj central muestra un aviso visual y sonoro; si eres el Administrador y entra un nuevo colega, basta con <strong>hacer clic sobre ese aviso</strong> para añadirlo directo a la rueda.</p>
+
+    <p><strong style="color:#38bdf8;">3. Gestión de Turnos (Triángulo a las 12:00):</strong> La estación situada bajo el triángulo rojo tiene el cambio activo (TX). Pulsa <strong>Espacio</strong> (o el botón verde) para pasar el turno al siguiente corresponsal.</p>
+    <p><strong style="color:#38bdf8;">4. Editar Ficha (1 Clic) o Paso Urgente (Doble Clic):</strong> Haz <strong>un clic</strong> sobre cualquier tarjeta para cargar su indicativo, nombre, QTH y RST en el panel derecho y corregirlos al vuelo. Haz <strong>doble clic</strong> sobre una tarjeta para colocarla bajo el triángulo rojo al instante (QRT o aviso urgente).</p>
+    <p><strong style="color:#38bdf8;">5. Simbología del Reloj Central:</strong> Muestra la duración del turno, la ronda y las estaciones activas. Su anillo exterior se llena en <strong>azul</strong> hasta los 3 minutos, cambia a <strong>ámbar</strong> a los 3 minutos como aviso y a <strong>rojo</strong> a los 5 minutos. Las dos flechas curvas exteriores indican el sentido de rotación.</p>
+    <p><strong style="color:#38bdf8;">6. Sentido de Giro, Aleatorio y QSY Inteligente:</strong> Usa <strong>↻ Horario</strong>, <strong>↺ Invertir</strong> o <strong>⇄ Aleatorio</strong> para organizar la rueda. Haz clic sobre la <strong>frecuencia</strong> en la barra superior para hacer QSY escribiendo directamente en <strong>Hz, kHz o MHz</strong> (ej. <em>7095</em> o <em>145500</em>); el sistema formatea el dial, la banda y el modo automáticamente.</p>
+    <p><strong style="color:#38bdf8;">7. Traspaso de Control (👑) y Ruedas Diarias:</strong> Pulsa <em>Ceder Control</em> para pasar la corona a otro colega (o <em>Reclamar Control</em> si el administrador cae). Para empezar limpio otro día en la misma sala, pulsa <strong>🧹 Nueva Sesión</strong>.</p>
     <p><strong style="color:#38bdf8;">8. Exportación de Log (ADIF / CSV):</strong> Cada participante puede descargar su propio registro en formato <strong>ADIF (.adi)</strong> o <strong>CSV</strong> en cualquier momento directamente en su navegador.</p>
   `,
   en: `
-    <p><strong style="color:#38bdf8;">1. Create or Join a Net:</strong> Net Control creates a room (receiving the golden crown 👑) and gets a 4-digit room code. Other participants enter using that code to follow the wheel live with zero installation. Reloading the page (F5) automatically reconnects you to your room.</p>
-    <p><strong style="color:#38bdf8;">2. Turn Management (12:00 Triangle):</strong> The station under the red top triangle is currently transmitting (TX). Press <strong>Spacebar</strong> (or the green button) to pass the turn to the next station.</p>
-    <p><strong style="color:#38bdf8;">3. Edit Card (Single Click) or Priority Break (Double Click):</strong> <strong>Single-click</strong> any card to load its callsign, name, QTH, and RST into the right panel to edit on the fly. <strong>Double-click</strong> a card to rotate them under the top red triangle immediately (quick QRT or priority announcement).</p>
-    <p><strong style="color:#38bdf8;">4. Center Clock Symbology:</strong> Displays current turn duration, round number, and active stations. Its outer progress ring fills in <strong>blue</strong> up to 3 minutes, turns <strong>amber</strong> at 3 minutes as a courtesy alert, and <strong>red</strong> at 5 minutes. The two curved outer arrows show the active rotation direction.</p>
-    <p><strong style="color:#38bdf8;">5. Rotation Direction & Shuffle:</strong> Use <strong>↻ Clockwise</strong> or <strong>↺ Reverse</strong> to flip the visual rotation of the wheel and clock arrows. The <strong>⇄ Shuffle</strong> button randomly reorders waiting stations while keeping the active speaker on air.</p>
-    <p><strong style="color:#38bdf8;">6. Keyboard Shortcuts & QSY:</strong> Press <strong>F1</strong> to focus the Callsign box and <strong>Enter</strong> to add them. Click the <strong>frequency readout</strong> in the top bar to change frequency and mode in one step.</p>
-    <p><strong style="color:#38bdf8;">7. Transfer Control (👑) & Daily Nets:</strong> Click <em>Transfer Control</em> to pass the crown to another operator (or <em>Claim Control</em> if the admin disconnects). If reusing the same room on another day, click <strong>🧹 New Session</strong> to clear previous cards.</p>
+    <p><strong style="color:#38bdf8;">1. Create, Join or Switch Nets:</strong> Net Control creates a room (receiving the golden crown 👑) and gets a 4-digit code. Others join with that code or via the top <strong>📡 Rooms</strong> dropdown to jump between live active nets. Your own callsign is always displayed to the left of the frequency.</p>
+        <p><strong style="color:#38bdf8;">2. Live Online Presence & Clock Alerts:</strong> Cards outlined with a <strong>second dashed blue border</strong> indicate operators watching live online (click <em>👁 online</em> to view the list and total visits). Whenever someone joins or leaves your net —or a new net opens—, the center clock displays a visual and audio alert; as Net Control, you can <strong>click directly on a join alert</strong> to add that station to the wheel immediately.</p>
+
+    <p><strong style="color:#38bdf8;">3. Turn Management (12:00 Triangle):</strong> The station under the red top triangle is transmitting (TX). Press <strong>Spacebar</strong> (or the green button) to pass the turn to the next station.</p>
+    <p><strong style="color:#38bdf8;">4. Edit Card (Single Click) or Priority Break (Double Click):</strong> <strong>Single-click</strong> any card to load its callsign, name, QTH, and RST into the right panel to edit on the fly. <strong>Double-click</strong> a card to rotate them under the top red triangle immediately (quick QRT or priority announcement).</p>
+    <p><strong style="color:#38bdf8;">5. Center Clock Symbology:</strong> Displays turn duration, round number, and active stations. Its outer ring fills in <strong>blue</strong> up to 3 minutes, turns <strong>amber</strong> at 3 minutes as a courtesy alert, and <strong>red</strong> at 5 minutes. The two curved outer arrows show the active rotation direction.</p>
+    <p><strong style="color:#38bdf8;">6. Rotation, Shuffle & Smart QSY:</strong> Use <strong>↻ Clockwise</strong>, <strong>↺ Reverse</strong>, or <strong>⇄ Shuffle</strong> to manage the order. Click the <strong>frequency readout</strong> in the top bar to QSY by typing directly in <strong>Hz, kHz, or MHz</strong> (e.g., <em>7095</em> or <em>145500</em>); dial formatting, band, and mode update automatically.</p>
+    <p><strong style="color:#38bdf8;">7. Transfer Control (👑) & Daily Nets:</strong> Click <em>Transfer Control</em> to pass the crown to another operator (or <em>Claim Control</em> if the admin disconnects). To start fresh on another day, click <strong>🧹 New Session</strong>.</p>
     <p><strong style="color:#38bdf8;">8. Logbook Export (ADIF / CSV):</strong> Any participant can download their own session log as an <strong>ADIF (.adi)</strong> or <strong>CSV</strong> file anytime directly in their browser.</p>
   `
 };
+
 
 document.getElementById('btn-open-help').onclick = () => {
   document.getElementById('help-content').innerHTML = MANUAL_HTML[state.lang] || MANUAL_HTML.es;
@@ -857,43 +943,80 @@ function playRadioChime(type = 'join') {
     if (ctx.state === 'suspended') ctx.resume();
     const now = ctx.currentTime;
 
-    // Entrada: 3 tonos ascendentes | Salida: 2 tonos descendentes de cierre
-    const notes = type === 'leave' ? [1318.5, 880.0] : [1046.5, 1318.5, 1568.0];
+    let notes = [1046.5, 1318.5, 1568.0]; // join: 3 tonos ascendentes
+    if (type === 'leave') notes = [1318.5, 880.0]; // leave: 2 tonos descendentes
+    else if (type === 'new_room') notes = [880.0, 1318.5, 1760.0]; // new_room: acorde brillante
+    else if (type === 'other_room') notes = [1174.66, 1568.0]; // other_room: 2 tonos cortos
 
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now + i * 0.22);
+      osc.frequency.setValueAtTime(freq, now + i * 0.2);
 
-      gain.gain.setValueAtTime(0.01, now + i * 0.22);
-      gain.gain.linearRampToValueAtTime(0.7, now + i * 0.22 + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.22 + 0.48);
+      gain.gain.setValueAtTime(0.01, now + i * 0.2);
+      gain.gain.linearRampToValueAtTime(0.65, now + i * 0.2 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.2 + 0.45);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(now + i * 0.22);
-      osc.stop(now + i * 0.22 + 0.52);
+      osc.start(now + i * 0.2);
+      osc.stop(now + i * 0.2 + 0.48);
     });
   } catch (e) {}
 }
 
 let alertHideTimer = null;
 
-function showCenterAlert(callsign, type = 'join') {
+function showCenterAlert(titleText, type = 'join', customSubText = '') {
   const overlay = document.getElementById('center-alert-overlay');
   if (!overlay) return;
 
-  const isLeave = type === 'leave';
-  const icon = isLeave ? '🚪' : '📡';
-  const msgText = isLeave
-    ? (state.lang === 'es' ? 'HA SALIDO DE LA SALA' : 'LEFT THE ROOM')
-    : (state.lang === 'es' ? 'SE HA UNIDO A LA SALA' : 'JOINED THE ROOM');
+  overlay.classList.remove('is-leave', 'is-new-room', 'is-other-room');
+  overlay.style.cursor = 'default';
+  overlay.onclick = null;
 
-  overlay.classList.toggle('is-leave', isLeave);
+  let icon = '📡';
+  let msgText = state.lang === 'es' ? 'SE HA UNIDO A LA SALA' : 'JOINED THE ROOM';
+
+  // Si es una entrada a MI sala, soy Admin y no es un SWL, permitir clic para añadir directo
+  const canQuickAdd = type === 'join' && isAdmin() && !titleText.startsWith('SWL')
+    && !state.stations.some(s => s.callsign === titleText);
+
+  if (type === 'join' && canQuickAdd) {
+    msgText += state.lang === 'es' ? '<br><span style="color:#34d399; font-size:0.65rem;">[CLIC PARA AÑADIR]</span>' : '<br><span style="color:#34d399; font-size:0.65rem;">[CLICK TO ADD]</span>';
+    overlay.style.cursor = 'pointer';
+    overlay.onclick = () => {
+      const saved = callbook[titleText] || {};
+      state.stations.push({
+        callsign: titleText,
+        name: saved.name || '---',
+        qth: saved.qth || '---',
+        rst: '59',
+        qrt: false,
+        turns: 0
+      });
+      clearTimeout(alertHideTimer);
+      overlay.classList.add('hidden');
+      saveAndRender();
+    };
+  } else if (type === 'leave') {
+    overlay.classList.add('is-leave');
+    icon = '🚪';
+    msgText = state.lang === 'es' ? 'HA SALIDO DE LA SALA' : 'LEFT THE ROOM';
+  } else if (type === 'new_room') {
+    overlay.classList.add('is-new-room');
+    icon = '🆕';
+    msgText = customSubText;
+  } else if (type === 'other_room') {
+    overlay.classList.add('is-other-room');
+    icon = '🌐';
+    msgText = customSubText;
+  }
+
   overlay.innerHTML = `
     <div class="ca-icon">${icon}</div>
-    <div class="ca-call">${callsign}</div>
+    <div class="ca-call">${titleText}</div>
     <div class="ca-text">${msgText}</div>
   `;
 
@@ -906,8 +1029,11 @@ function showCenterAlert(callsign, type = 'join') {
   }, 10000);
 }
 
+
 let presenceTimer = null;
 let knownSessions = new Map();
+let knownGlobalRooms = new Set();
+let knownGlobalUsers = new Set();
 let isFirstCheck = true;
 const sessionId = 'S_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
 
@@ -916,10 +1042,18 @@ document.getElementById('online-users-badge').onclick = (e) => {
   document.getElementById('online-popover').classList.toggle('hidden');
 };
 
+document.getElementById('btn-active-rooms').onclick = (e) => {
+  e.stopPropagation();
+  document.getElementById('active-rooms-popover').classList.toggle('hidden');
+};
+
 document.addEventListener('click', () => {
   const pop = document.getElementById('online-popover');
   if (pop) pop.classList.add('hidden');
+  const rPop = document.getElementById('active-rooms-popover');
+  if (rPop) rPop.classList.add('hidden');
 });
+
 
 function startPresenceHeartbeat() {
   if (!FIREBASE_URL.startsWith('http') || !state.roomCode) return;
@@ -927,6 +1061,8 @@ function startPresenceHeartbeat() {
 
   isFirstCheck = true;
   knownSessions.clear();
+  knownGlobalRooms.clear();
+  knownGlobalUsers.clear();
 
   const roomBase = `${FIREBASE_URL}/presencia/${state.roomCode}`;
   const presBase = `${roomBase}/activos`;
@@ -953,44 +1089,141 @@ function startPresenceHeartbeat() {
         body: JSON.stringify({ call: state.myCallsign || 'SWL', ts: Date.now() })
       });
 
-      const [resPres, resVis] = await Promise.all([
-        fetch(`${presBase}.json`),
+      // Leer presencia global (todas las salas) y salas activas
+      const [resAllPres, resAllRooms, resVis] = await Promise.all([
+        fetch(`${FIREBASE_URL}/presencia.json`),
+        fetch(`${FIREBASE_URL}/salas.json`),
         fetch(`${roomBase}/visitas.json`)
       ]);
 
-      const all = (await resPres.json()) || {};
+      const allPresData = (await resAllPres.json()) || {};
+      const allRoomsData = (await resAllRooms.json()) || {};
       const totalVisits = (await resVis.json()) || 1;
       const now = Date.now();
+
+
+              // 1. Procesar MI sala actual (margen de 30s para microcortes de móvil)
+      const myRoomActivos = (allPresData[state.roomCode] && allPresData[state.roomCode].activos) || {};
       const activeCalls = [];
       const currentIds = new Set();
 
-      Object.keys(all).forEach(k => {
-        if (all[k] && now - all[k].ts < 25000) {
+      Object.keys(myRoomActivos).forEach(k => {
+        const item = myRoomActivos[k];
+        if (item && now - item.ts < 30000) {
           currentIds.add(k);
-          activeCalls.push(all[k].call);
-
+          activeCalls.push(item.call);
           if (!isFirstCheck && !knownSessions.has(k) && k !== sessionId) {
-            showCenterAlert(all[k].call, 'join');
+            showCenterAlert(item.call, 'join');
           }
-          knownSessions.set(k, all[k].call);
+          knownSessions.set(k, item.call);
         } else {
           fetch(`${presBase}/${k}.json`, { method: 'DELETE' }).catch(() => {});
         }
       });
 
       if (!isFirstCheck) {
-        knownSessions.forEach((leftCall, k) => {
+        for (const [k, leftCall] of knownSessions.entries()) {
           if (!currentIds.has(k)) {
             if (k !== sessionId) {
               showCenterAlert(leftCall, 'leave');
             }
             knownSessions.delete(k);
           }
-        });
+        }
       }
 
-      isFirstCheck = false;
+      // 2. Vigilar creación de OTRAS salas nuevas en la red (Círculo Verde)
+      Object.keys(allRoomsData).forEach(rCode => {
+        const rInfo = allRoomsData[rCode];
+        if (rInfo && rInfo.lastUpdate && now - rInfo.lastUpdate < 86400000) {
+          if (!isFirstCheck && !knownGlobalRooms.has(rCode) && rCode !== state.roomCode) {
+            const sub = state.lang === 'es'
+              ? `NUEVA SALA · ${rInfo.freq} ${rInfo.mode} (${rInfo.adminCallsign})`
+              : `NEW ROOM · ${rInfo.freq} ${rInfo.mode} (${rInfo.adminCallsign})`;
+            showCenterAlert(`SALA ${rCode}`, 'new_room', sub);
+          }
+          knownGlobalRooms.add(rCode);
+        }
+      });
 
+      // 3. Vigilar conexiones nuevas en OTRAS salas (Círculo Violeta)
+      Object.keys(allPresData).forEach(rCode => {
+        if (rCode === state.roomCode) return;
+        const otrosActivos = (allPresData[rCode] && allPresData[rCode].activos) || {};
+        Object.keys(otrosActivos).forEach(uId => {
+          const uItem = otrosActivos[uId];
+          if (uItem && now - uItem.ts < 30000) {
+            const globalKey = `${rCode}_${uId}`;
+            if (!isFirstCheck && !knownGlobalUsers.has(globalKey)) {
+              const sub = state.lang === 'es'
+                ? `CONECTÓ EN SALA ${rCode}`
+                : `JOINED ROOM ${rCode}`;
+              showCenterAlert(uItem.call, 'other_room', sub);
+            }
+            knownGlobalUsers.add(globalKey);
+          }
+        });
+      });
+
+            isFirstCheck = false;
+      renderWheel();
+
+      // Actualizar desplegable global de SALAS ACTIVAS (solo #Sala e Indicativo)
+      const activeRoomsList = [];
+      Object.keys(allRoomsData).forEach(rCode => {
+        const rInfo = allRoomsData[rCode];
+        const rActivos = (allPresData[rCode] && allPresData[rCode].activos) || {};
+        const onlineUsers = Object.values(rActivos).filter(u => u && now - u.ts < 30000);
+
+        if (rInfo && onlineUsers.length > 0) {
+          const displayCall = rInfo.adminCallsign || onlineUsers[0].call || '---';
+          activeRoomsList.push({
+            code: rCode,
+            call: displayCall
+          });
+        }
+      });
+
+      const roomsCountEl = document.getElementById('active-rooms-count');
+      const roomsPopEl = document.getElementById('active-rooms-popover');
+      if (roomsCountEl) roomsCountEl.textContent = activeRoomsList.length;
+
+      if (roomsPopEl) {
+        if (activeRoomsList.length === 0) {
+          roomsPopEl.innerHTML = `<div style="color:#94a3b8; text-align:center;">${state.lang === 'es' ? 'No hay salas activas' : 'No active rooms'}</div>`;
+        } else {
+          roomsPopEl.innerHTML = activeRoomsList.map(r => {
+            const isCurrent = r.code === state.roomCode;
+            const actionBtn = isCurrent
+              ? `<span style="color:#10b981; font-weight:700; font-size:0.7rem;">${state.lang === 'es' ? 'ACTUAL' : 'CURRENT'}</span>`
+              : `<button class="btn-switch-room" data-code="${r.code}" style="background:#0ea5e9; color:#04101c; border:none; border-radius:5px; padding:3px 8px; font-weight:700; font-size:0.7rem; cursor:pointer;">${state.lang === 'es' ? 'Entrar' : 'Join'}</button>`;
+            return `
+              <div class="room-pop-item">
+                <div>
+                  <strong style="color:#fbbf24;">#${r.code}</strong> · <strong style="color:#f1f5f9;">${r.call}</strong>
+                </div>
+                ${actionBtn}
+              </div>
+            `;
+          }).join('');
+
+          roomsPopEl.querySelectorAll('.btn-switch-room').forEach(btn => {
+            btn.onclick = () => {
+              const targetCode = btn.getAttribute('data-code');
+              roomsPopEl.classList.add('hidden');
+              if (presenceTimer) clearInterval(presenceTimer);
+              fetch(`${FIREBASE_URL}/presencia/${state.roomCode}/activos/${sessionId}.json`, { method: 'DELETE' }).catch(() => {});
+              document.getElementById('join-code').value = targetCode;
+              document.getElementById('join-callsign').value = state.myCallsign;
+              document.getElementById('btn-join-net').click();
+            };
+          });
+        }
+      }
+
+     
+
+      // 4. Actualizar contador y desplegable de mi sala
       const badge = document.getElementById('online-users-badge');
       const popover = document.getElementById('online-popover');
       if (badge) {
@@ -1010,7 +1243,7 @@ function startPresenceHeartbeat() {
   };
 
   syncPresence();
-  presenceTimer = setInterval(syncPresence, 4000);
+  presenceTimer = setInterval(syncPresence, 4500);
 }
 
 window.addEventListener('resize', renderWheel);

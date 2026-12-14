@@ -105,16 +105,24 @@
       </div>
     </div>
 
-    <div class="rig-display">
-      <div class="freq-readout"><span id="display-freq">7.095.00</span> <small>MHz <span id="display-mode">LSB</span></small></div>
-      <div class="rig-badges">
-        <span class="tag-dark" id="display-band">40m</span>
-        <span class="tag-dark" id="display-mode-badge">LSB</span>
-        <div class="s-meter">
-          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <div class="rig-center-group">
+      <div id="my-callsign-pill" class="my-call-badge" title="Tu indicativo en esta sesión">👤 ---</div>
+
+      <div class="rig-display">
+        <div class="freq-readout"><span id="display-freq">7.095.00</span> <small>MHz</small></div>
+        <div class="rig-badges">
+          <span class="tag-dark" id="display-band">40m</span>
+          <span class="tag-dark" id="display-mode">LSB</span>
+          <div class="s-meter"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         </div>
       </div>
+
+      <div style="position:relative;">
+        <button id="btn-active-rooms" class="active-rooms-btn">📡 <span data-i18n="active_rooms_btn">Salas</span> (<span id="active-rooms-count">0</span>) ▾</button>
+        <div id="active-rooms-popover" class="rooms-popover hidden"></div>
+      </div>
     </div>
+
 
             <div class="top-right">
       <button id="btn-open-help" class="btn-help-pill" data-i18n="help_btn">    Ayuda?</button>
@@ -149,21 +157,26 @@
   <main class="main-layout">
     <section class="wheel-arena">
       <div class="wheel-container" id="wheel-container">
-        <div class="red-ring"></div>
+                <div class="red-ring">
+          <svg id="red-ring-arrows" class="red-ring-svg"></svg>
+        </div>
+
         <div class="top-pointer" title="Turno Actual (12h)"></div>
 
                 <div class="wheel-center">
           <div id="center-alert-overlay" class="center-alert hidden"></div>
-          <svg id="orbit-arrows" class="orbit-svg" viewBox="0 0 220 220">
-
-            <defs>
-              <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
-                <path d="M0,0 L6,3 L0,6 Z" fill="#38bdf8" />
-              </marker>
-            </defs>
-            <path d="M 110,12 A 98,98 0 0,1 205,85" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="2" stroke-linecap="round" marker-end="url(#arrowhead)"/>
-            <path d="M 110,208 A 98,98 0 0,1 15,135" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="2" stroke-linecap="round" marker-end="url(#arrowhead)"/>
+                                        <svg id="orbit-arrows" class="orbit-svg" viewBox="0 0 220 220">
+            <!-- Carril exterior gris fijo -->
+            <circle cx="110" cy="110" r="102" fill="none" stroke="rgba(148, 163, 184, 0.45)" stroke-width="2.6" />
+            <!-- Grupo giratorio con las dos flechas cónicas más estilizadas -->
+            <g class="orbit-rotator">
+              <path d="M 110 6.5 A 103.5 103.5 0 0 1 209 134 L 213.5 132.5 L 206 145 L 199 135 L 204 134.5 A 101 101 0 0 0 110 10.5 Z" fill="#38bdf8" />
+              <path d="M 110 213.5 A 103.5 103.5 0 0 1 11 86 L 6.5 87.5 L 14 75 L 21 85 L 16 85.5 A 101 101 0 0 0 110 209.5 Z" fill="#38bdf8" />
+            </g>
           </svg>
+
+
+
           <svg class="progress-ring" viewBox="0 0 200 200">
             <circle class="progress-ring-bg" cx="100" cy="100" r="94" />
             <circle id="timer-progress-circle" class="progress-ring-fill" cx="100" cy="100" r="94" />
