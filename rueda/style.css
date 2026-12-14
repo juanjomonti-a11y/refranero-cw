@@ -438,9 +438,9 @@ input:focus, select:focus { outline: none; border-color: var(--cyan); }
     border-top-width: 16px;
   }
 
-    .wheel-center {
-    width: 118px;
-    height: 118px;
+      .wheel-center {
+    width: 132px;
+    height: 132px;
   }
 
   .progress-ring {
@@ -452,8 +452,12 @@ input:focus, select:focus { outline: none; border-color: var(--cyan); }
     stroke-width: 6;
   }
   .timer-display {
-    font-size: 1.35rem;
+    font-size: 1.18rem;
   }
+  .timer-label, .round-label {
+    font-size: 0.56rem;
+  }
+
 
 
   .timer-digits { font-size: 1.55rem; }
