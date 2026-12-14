@@ -438,10 +438,23 @@ input:focus, select:focus { outline: none; border-color: var(--cyan); }
     border-top-width: 16px;
   }
 
-  .wheel-center {
+    .wheel-center {
     width: 118px;
     height: 118px;
   }
+
+  .progress-ring {
+    inset: 3px;
+    width: calc(100% - 6px);
+    height: calc(100% - 6px);
+  }
+  .progress-ring-bg, .progress-ring-fill {
+    stroke-width: 6;
+  }
+  .timer-display {
+    font-size: 1.35rem;
+  }
+
 
   .timer-digits { font-size: 1.55rem; }
   .timer-label { font-size: 0.55rem; }
