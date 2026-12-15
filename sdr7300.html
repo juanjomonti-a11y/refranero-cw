@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ICOM IC-7300MK2+ · Frontal Real SDR</title>
 <style>
-  :root {
+    :root {
     --neon-blue: #00d2ff;
+    --neon-amber: #ffaa00;
     --neon-glow: 0 0 10px rgba(0, 210, 255, 0.85), inset 0 0 6px rgba(0, 210, 255, 0.5);
     --bg-dark: #0a0d12;
   }
+
 
   * {
     box-sizing: border-box;
@@ -267,7 +269,11 @@
     font-weight: bold;
   }
   .ov-btn:hover { background: var(--neon-blue); color: #000; }
-  .ov-btn.current-skin { border-color: var(--neon-amber); color: var(--neon-amber); }
+    .ov-btn.current-skin {
+    border-color: #ffaa00 !important;
+    color: #ffaa00 !important;
+  }
+
 
 
 
@@ -485,27 +491,24 @@
         </div>
       </div>
 
-                 <!-- Menú Selector de Skins de Fabricantes -->
+                       <!-- Menú Selector de Skins de Fabricantes -->
       <div class="band-overlay" id="skinOverlay">
         <div class="lcd-top-bar">
           <strong style="color:#ffaa00;">SELECT TRANSCEIVER SKIN</strong>
           <button class="band-btn" style="padding:2px 8px;" onclick="toggleSkinMenu()">CERRAR</button>
         </div>
-                <div class="skin-grid">
-          <button class="ov-btn current-skin" onclick="toggleOverlay('skinOverlay')">📻 ICOM IC-7300MK2+</button>
+        <div class="skin-grid">
+          <button class="ov-btn current-skin" onclick="toggleSkinMenu()">📻 ICOM IC-7300MK2+</button>
           <button class="ov-btn" onclick="window.location.href='sdrk4.html'">📻 Elecraft K4</button>
           <button class="ov-btn" onclick="window.location.href='sdrkenwood.html'">📻 Kenwood TS-890S</button>
           <button class="ov-btn" onclick="window.location.href='sdrftx1.html'">📻 Yaesu FTX-1</button>
           <button class="ov-btn" onclick="window.location.href='sdrflex.html'">📻 Flex 8400M</button>
         </div>
-
-
-
-        </div>
       </div>
 
     </div>
   </div>
+
 
 
   <div class="sdr-frame-container" id="sdrFrameBox">
