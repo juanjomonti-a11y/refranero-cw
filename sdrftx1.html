@@ -80,7 +80,7 @@
     width: 100%;
     max-width: 1260px;
     aspect-ratio: 1024 / 512;
-    background-image: url('chasis_ftx1.png');
+    background-image: url('chasis_ftx1.webp');
     background-size: 100% 100%;
     background-repeat: no-repeat;
   }
@@ -640,7 +640,8 @@
           <button class="ov-btn" onclick="cambiarSkin('sdrk4.html')">📻 Elecraft K4</button>
           <button class="ov-btn" onclick="cambiarSkin('sdr890s.html')">📻 Kenwood TS-890S</button>
           <button class="ov-btn current-skin" onclick="toggleOverlay('skinOverlay')">📻 Yaesu FTX-1</button>
-          <button class="ov-btn" style="opacity:0.45; cursor:not-allowed;" onclick="return false;">📻 Flex 8400M (Pronto)</button>
+          <button class="ov-btn" onclick="cambiarSkin('sdrflex.html')">📻 Flex 8400M</button>
+
         </div>
       </div>
     </div>
@@ -1195,6 +1196,77 @@
   cargarPresetGuardado();
   updateDisplay(false);
   renderFtxLoop();
+
+
+/* ===================================================================== */
+/* QUINTA PARTE: SINCRONIZACIÓN AHK SIN AVISOS DE PORTAPAPELES           */
+/* ===================================================================== */
+  const ahkBridge = document.createElement('input');
+  ahkBridge.type = 'text';
+  ahkBridge.id = 'ahkBridgeInput';
+  ahkBridge.style.cssText = 'position:fixed;top:-100px;left:-100px;opacity:0;';
+  document.body.appendChild(ahkBridge);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'V') {
+      e.preventDefault();
+      ahkBridge.value = '';
+      ahkBridge.focus();
+    }
+  });
+
+  ahkBridge.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const texto = ahkBridge.value.trim().toUpperCase();
+      ahkBridge.value = '';
+      ahkBridge.blur();
+
+      const matchNum = texto.match(/(\d+(?:[.,]\d+)?)/);
+      if (!matchNum) return;
+
+      const num = parseFloat(matchNum[1].replace(',', '.'));
+      if (isNaN(num) || num <= 0) return;
+
+      const hz = num < 1000000 ? Math.round(num * 1000) : Math.round(num);
+
+      // 1. Solo cambia el modo si coincide exactamente con las siglas completas
+      let detectedMode = null;
+      const modeMatch = texto.match(/\b(USB|LSB|CW|DATA|AM|FM)\b/);
+      if (modeMatch) {
+        detectedMode = modeMatch[1];
+      } else {
+        // Si AHK no detectó botón verde con certeza, aplica el modo estándar de la banda
+        if (hz >= 144000000) detectedMode = 'FM';
+        else if ((hz >= 3500000 && hz <= 3570000) || (hz >= 7000000 && hz <= 7040000) || (hz >= 14000000 && hz <= 14070000) || (hz >= 21000000 && hz <= 21070000) || (hz >= 28000000 && hz <= 28070000)) detectedMode = 'CW';
+        else if (hz >= 26965000 && hz <= 27405000) detectedMode = 'AM';
+        else if (hz < 10000000) detectedMode = 'LSB';
+        else detectedMode = 'USB';
+      }
+
+      // 2. Aplicar frecuencia y modo al VFO activo sin recargar el iframe
+      const mIndex = modes.indexOf(detectedMode);
+      if (typeof freqMain !== 'undefined') {
+        if (activeVfo === 'MAIN') {
+          freqMain = hz;
+          if (mIndex !== -1) modeIdxMain = mIndex;
+        } else {
+          freqSub = hz;
+          if (mIndex !== -1) modeIdxSub = mIndex;
+        }
+      } else if (typeof freqA !== 'undefined') {
+        freqA = hz;
+        if (mIndex !== -1) modeIdxA = mIndex;
+      }
+
+      updateDisplay(false);
+    }
+  });
+/* ===================================================================== */
+/* FIN QUINTA PARTE: SINCRONIZACIÓN AHK                                  */
+/* ===================================================================== */
+
+
 </script>
 </body>
 </html>

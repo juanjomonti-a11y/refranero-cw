@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlexRadio FLEX-8400M · Frontal Real SDR</title>
+<style>
+  :root {
+    --neon-blue: #00d2ff;
+    --neon-amber: #ffaa00;
+    --neon-green: #00ff66;
+    --neon-red: #ff3b30;
+    --neon-glow: 0 0 8px rgba(0, 210, 255, 0.65), inset 0 0 4px rgba(0, 210, 255, 0.35);
+    --bg-dark: #0a0d12;
+  }
+
+  * { box-sizing: border-box; user-select: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; padding: 15px; background-color: var(--bg-dark); color: #fff; display: flex; flex-direction: column; align-items: center; }
+
+  .sdr-toolbar {
+    width: 100%; max-width: 1200px; background: #141922; border: 1px solid #2a3444; border-radius: 8px;
+    padding: 10px 15px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  }
+  .sdr-toolbar select {
+    background: #0a0d12; color: var(--neon-blue); border: 1px solid var(--neon-blue);
+    padding: 6px 12px; border-radius: 5px; font-weight: bold; flex: 1; min-width: 240px; cursor: pointer;
+  }
+  .btn-open-sdr {
+    background: var(--neon-blue); color: #000; border: none; padding: 7px 14px;
+    border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.2s;
+  }
+  .btn-open-sdr:hover { background: #7ae8ff; box-shadow: var(--neon-glow); }
+
+      .radio-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 1260px;
+    aspect-ratio: 1024 / 530;
+    flex-shrink: 0;
+    background-image: url('chasis_flex8400.webp');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+
+
+  .active-ctrl {
+    position: absolute; border: 1.5px solid rgba(0, 210, 255, 0.65); box-shadow: var(--neon-glow);
+    background: rgba(20, 26, 34, 0.22); color: #e6f9ff; cursor: pointer; transition: all 0.15s ease;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(7px, 0.78vw, 11px); font-weight: bold; text-shadow: 0 1px 3px #000; padding: 0;
+  }
+  .radio-wrapper:not(.is-off) .active-ctrl {
+    border-color: #00e5ff; box-shadow: 0 0 10px rgba(0, 229, 255, 0.85), inset 0 0 5px rgba(0, 210, 255, 0.45);
+  }
+  .active-ctrl:hover { background: rgba(0, 210, 255, 0.25); }
+  .active-ctrl.is-on {
+    background: rgba(0, 210, 255, 0.42); border-color: var(--neon-amber) !important;
+    color: #fff; box-shadow: 0 0 12px var(--neon-amber), inset 0 0 6px #fff !important;
+  }
+
+  /* Controles físicos FLEX-8400M */
+  .btn-power { top: 6.5%; left: 6.7%; width: 4.2%; height: 3.8%; border-radius: 5px; border-color: rgba(0, 255, 102, 0.7); }
+  .btn-power.is-on { background: rgba(0, 255, 102, 0.35) !important; border-color: #00ff66 !important; box-shadow: 0 0 14px #00ff66 !important; }
+
+  .knob-af-a   { top: 10.2%; left: 62.6%; width: 5.8%; aspect-ratio: 1/1; border-radius: 50%; }
+  .knob-filt-a { top: 10.2%; left: 72.1%; width: 5.8%; aspect-ratio: 1/1; border-radius: 50%; }
+  .knob-af-b   { top: 10.2%; left: 81.6%; width: 5.8%; aspect-ratio: 1/1; border-radius: 50%; }
+  .knob-filt-b { top: 10.2%; left: 91.1%; width: 5.8%; aspect-ratio: 1/1; border-radius: 50%; }
+
+  .btn-mox, .btn-tune, .btn-atu, .btn-f1, .btn-f2, .btn-f3 { background: rgba(8, 12, 18, 0.18); }
+  .btn-mox  { top: 28.2%; left: 63.4%; width: 4.2%; height: 3.8%; border-radius: 4px; }
+  .btn-tune { top: 28.2%; left: 73.1%; width: 4.2%; height: 3.8%; border-radius: 4px; }
+  .btn-atu  { top: 28.2%; left: 82.4%; width: 4.2%; height: 3.8%; border-radius: 4px; }
+  .knob-pwr { top: 31.8%; left: 90.8%; width: 6.2%; aspect-ratio: 1/1; border-radius: 50%; }
+
+  .btn-f1 { top: 38.8%; left: 63.4%; width: 4.2%; height: 3.8%; border-radius: 4px; }
+  .btn-f2 { top: 38.8%; left: 73.1%; width: 4.2%; height: 3.8%; border-radius: 4px; }
+  .btn-f3 { top: 38.8%; left: 82.4%; width: 4.2%; height: 3.8%; border-radius: 4px; }
+
+  .btn-rx-a, .btn-tx-a, .btn-ab-swap, .btn-rx-b, .btn-tx-b,
+  .btn-step-a, .btn-lock-a, .btn-step-b, .btn-lock-b {
+    background: rgba(8, 12, 18, 0.18); border-radius: 50%; aspect-ratio: 1 / 1;
+  }
+  .btn-rx-a    { top: 48.8%; left: 65.0%; width: 2.4%; }
+  .btn-tx-a    { top: 48.7%; left: 72.1%; width: 2.4%; }
+  .btn-ab-swap { top: 48.7%; left: 79.6%; width: 2.4%; }
+  .btn-rx-b    { top: 48.7%; left: 86.9%; width: 2.4%; }
+  .btn-tx-b    { top: 48.7%; left: 94.0%; width: 2.4%; }
+
+  .btn-step-a  { top: 58.4%; left: 78.9%; width: 2.1%; }
+  .btn-lock-a  { top: 77.7%; left: 78.9%; width: 2.1%; }
+  .btn-step-b  { top: 58.4%; left: 83.2%; width: 2.1%; }
+  .btn-lock-b  { top: 77.7%; left: 83.6%; width: 2.1%; }
+
+  .btn-rx-a.rx-active, .btn-rx-b.rx-active { background: rgba(0, 255, 102, 0.38) !important; border-color: #00ff66 !important; box-shadow: 0 0 12px #00ff66 !important; }
+  .radio-wrapper.is-off .rx-active,
+  .radio-wrapper.is-off .tx-active {
+    background: rgba(8, 12, 18, 0.18) !important;
+    border-color: rgba(0, 210, 255, 0.65) !important;
+    box-shadow: var(--neon-glow) !important;
+  }
+
+  .btn-tx-a.tx-active, .btn-tx-b.tx-active, .btn-mox.is-on, .btn-tune.is-on { background: rgba(255, 59, 48, 0.42) !important; border-color: #ff3b30 !important; box-shadow: 0 0 12px #ff3b30 !important; }
+
+  .knob-vfo-a { top: 58.8%; left: 62.9%; width: 14.5%; aspect-ratio: 1/1; border-radius: 50%; background: radial-gradient(circle, rgba(40,46,54,0.18) 0%, rgba(20,24,30,0.38) 100%); transform: rotate(225deg); }
+  .knob-vfo-b { top: 58.8%; left: 87.6%; width: 10.1%; aspect-ratio: 1/1; border-radius: 50%; background: radial-gradient(circle, rgba(40,46,54,0.18) 0%, rgba(20,24,30,0.38) 100%); transform: rotate(150deg); }
+  .vfo-dimple { position: absolute; width: 18%; height: 18%; border-radius: 50%; border: 1px solid var(--neon-blue); top: 13%; left: 41%; background: rgba(0, 210, 255, 0.35); box-shadow: inset 0 0 6px rgba(0,0,0,0.85); }
+
+
+  /* Pantalla SmartSDR FLEX-8400M */
+  .lcd-screen {
+    position: absolute; top: 15.2%; left: 6.4%; width: 50.8%; height: 62.6%;
+    border-radius: 3px; background: #000; border: 2px solid #1e3a5f;
+    box-shadow: inset 0 0 18px rgba(0, 140, 255, 0.2); overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .lcd-screen.powered-off { filter: brightness(0.03); pointer-events: none; }
+
+  .flex-orig-header { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; padding: 4px 7px 2px; background: #000; border-bottom: 1px solid #1a2639; align-items: start; }
+  .flex-slice-panel { display: flex; gap: 6px; cursor: pointer; opacity: 0.65; transition: opacity 0.15s; }
+  .flex-slice-panel.selected { opacity: 1; }
+  .flex-badges-col { display: flex; flex-direction: column; gap: 3px; width: 24px; }
+  .flex-box-letter { background: #0284c7; color: #000; font-weight: 900; font-size: clamp(10px, 1.15vw, 15px); text-align: center; border-radius: 3px; line-height: 1.25; }
+  .flex-box-tx { background: #1e293b; color: #475569; font-weight: 900; font-size: clamp(8px, 0.85vw, 11px); text-align: center; border-radius: 3px; line-height: 1.3; }
+  .flex-box-tx.tx-on { background: #ef4444; color: #000; box-shadow: 0 0 8px rgba(239, 68, 68, 0.7); }
+
+  .flex-meters-col { flex: 1; display: flex; flex-direction: column; }
+  .flex-ant-row { display: flex; justify-content: space-between; font-size: clamp(7px, 0.75vw, 10px); font-weight: 700; color: #38bdf8; line-height: 1.1; }
+  .flex-scale-po, .flex-scale-s { display: flex; justify-content: space-between; font-size: clamp(5.5px, 0.56vw, 7.5px); font-weight: 700; color: #94a3b8; line-height: 1.1; }
+  .flex-scale-po span.red, .flex-scale-s span.red { color: #ef4444; }
+  .flex-meter-line { width: 100%; height: 3px; background: #1e293b; margin: 1px 0; }
+  .flex-meter-fill-po { height: 100%; width: 0%; background: linear-gradient(90deg, #e2e8f0 70%, #ef4444 70%); }
+  .flex-meter-fill-s { height: 100%; width: 18%; background: linear-gradient(90deg, #38bdf8 0%, #38bdf8 68%, #ef4444 68%); transition: width 0.08s linear; }
+
+  .flex-dsp-strip { display: flex; gap: 4px; font-size: clamp(5.8px, 0.6vw, 8px); font-weight: 800; color: #475569; margin-top: 2px; }
+  .flex-dsp-strip span.lit { color: #38bdf8; }
+  .flex-big-freq { font-variant-numeric: tabular-nums; font-size: clamp(13px, 1.65vw, 22px); font-weight: 600; color: #f8fafc; text-align: right; letter-spacing: 0.4px; line-height: 1.1; margin-top: 1px; }
+
+  .flex-center-col { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100%; padding: 0 4px; }
+  .flex-menu-btn { background: #090d16; border: 1px solid #94a3b8; color: #f8fafc; font-size: clamp(7.5px, 0.8vw, 10.5px); font-weight: 700; padding: 2px 10px; border-radius: 3px; cursor: pointer; }
+  .flex-menu-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+  .flex-rfpwr-box { text-align: center; line-height: 1; margin-top: 4px; }
+  .flex-rfpwr-lbl { font-size: clamp(5px, 0.52vw, 7px); color: #ef4444; font-weight: 800; }
+  .flex-rfpwr-val { font-size: clamp(10px, 1.15vw, 15px); color: #ef4444; font-weight: 700; font-family: monospace; }
+
+  .flex-scope-container { position: relative; flex: 1; width: 100%; background: #061224; cursor: crosshair; overflow: hidden; }
+  #flexCanvas { width: 100%; height: 100%; display: block; }
+
+  .flex-orig-footer { height: 8.5%; background: #000; border-top: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; padding: 0 8px; font-size: clamp(7px, 0.72vw, 9.5px); font-weight: 700; color: #e2e8f0; }
+  .flex-foot-link { cursor: pointer; }
+  .flex-foot-link:hover { color: #38bdf8; }
+  .flex-foot-tools { display: flex; gap: 4px; align-items: center; }
+  .flex-mini-pill { background: #0f172a; border: 1px solid #334155; color: #cbd5e1; padding: 1px 5px; border-radius: 2px; font-size: clamp(6px, 0.6vw, 8px); cursor: pointer; }
+  .flex-mini-pill.skin-hl { border-color: #f59e0b; color: #fbbf24; }
+
+    .lcd-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 9, 18, 0.96);
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3%;
+  }
+  .lcd-overlay.open { display: flex; }
+  .skin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .ov-btn {
+    background: #0d2137;
+    border: 1px solid var(--neon-blue);
+    color: #fff;
+    padding: 7px 4px;
+    border-radius: 4px;
+    font-size: clamp(9px, 0.9vw, 12px);
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .ov-btn:hover { background: var(--neon-blue); color: #000; }
+  .ov-btn.current-skin { border-color: var(--neon-amber); color: var(--neon-amber); }
+
+  .sdr-frame-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-top: 15px;
+    border: 1px solid var(--neon-blue);
+    border-radius: 8px;
+    overflow: hidden;
+    display: none;
+    flex-shrink: 0;
+  }
+  .sdr-frame-container iframe {
+    display: block;
+    width: 100%;
+    height: 480px;
+    border: none;
+  }
+
+  .info-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 7, 14, 0.88);
+    z-index: 1000;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+  .info-modal-backdrop.open { display: flex; }
+  .info-modal-box {
+    background: #111622;
+    border: 2px solid var(--neon-blue);
+    border-radius: 10px;
+    max-width: 720px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px 24px;
+    color: #e2e8f0;
+    line-height: 1.55;
+    user-select: text;
+  }
+  .info-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #2a3444;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .info-modal-header h3 { margin: 0; color: var(--neon-blue); font-size: 1.15rem; }
+</style>
+</head>
+
+
+
+<body>
+
+  <div style="width:100%; max-width:1200px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+    <span id="topBannerTitle" style="font-size:0.85rem; font-weight:bold; color:#7ee8fa; letter-spacing:0.5px;">📻 FLEXRADIO FLEX-8400M · RECEPTOR VIRTUAL DIRECT SAMPLING SDR</span>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button class="btn-open-sdr" onclick="setUiLang('es')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">ES</button>
+      <button class="btn-open-sdr" onclick="setUiLang('en')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">EN</button>
+      <button class="btn-open-sdr" onclick="abrirManualIdioma('es')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇪🇸 Manual de Usuario</button>
+      <button class="btn-open-sdr" onclick="abrirManualIdioma('en')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇬🇧 User Manual</button>
+    </div>
+  </div>
+
+  <div class="sdr-toolbar">
+    <select id="sdrSelector" onchange="cargarPresetGuardado()">
+      <option id="optSlot1" value="slot1">📡 Slot 1 · 770net.de (HTTPS · Listo)</option>
+      <option id="optSlot2" value="slot2">📡 Slot 2 · DB0NAS (HTTPS · Listo)</option>
+      <option id="optSlot3" value="slot3">📡 Slot 3 · Personalizado 1 (Pega URL)</option>
+      <option id="optSlot4" value="slot4">📡 Slot 4 · Personalizado 2 (Pega URL)</option>
+      <option id="optSlot5" value="slot5">📡 Slot 5 · Personalizado 3 (Pega URL)</option>
+      <option id="optSlot6" value="slot6">📡 Slot 6 · Personalizado 4 (Pega URL)</option>
+    </select>
+    <input type="text" id="sdrCustomUrl" placeholder="Pega aquí la URL de un SDR activo (ej. https://...)" style="background:#0a0d12;color:#00d2ff;border:1px solid #2a3444;padding:6px 10px;border-radius:5px;flex:2;min-width:220px;user-select:text;" onkeydown="if(event.key==='Enter') guardarSdrSlot()">
+    <button class="btn-open-sdr" id="btnSaveSdr" onclick="guardarSdrSlot()">💾 Guardar</button>
+    <button class="btn-open-sdr" id="btnEmbedSdr" onclick="toggleEmbedSDR()">📺 Incrustar SDR aquí</button>
+    <button class="btn-open-sdr" id="btnExtSdr" onclick="openExternalSDR()">↗ Abrir SDR directo</button>
+    <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
+  </div>
+
+  <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+    <div class="info-modal-box">
+      <div class="info-modal-header">
+        <h3 id="manualTitle">📖 Manual de Usuario · FlexRadio FLEX-8400M Virtual</h3>
+        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
+      </div>
+      <div id="manualContentEs">
+        <p><strong>1. Encendido y Doble Receptor SmartSDR (Slice A y Slice B):</strong> Pulsa el botón verde superior izquierdo para encender el transceptor. Utiliza el <strong>Dial Grande A</strong> con la rueda del ratón para sintonizar <strong>Slice A</strong> y el <strong>Dial Mediano B</strong> para sintonizar <strong>Slice B</strong>, o pulsa <strong>A•B</strong> para intercambiarlos.</p>
+        <p><strong>2. Ruedas Superiores y Teclas de Función:</strong> Las dos ruedas superiores izquierdas controlan volumen AF y ancho de filtro de <strong>Slice A</strong>; las dos derechas controlan volumen AF y ancho de filtro de <strong>Slice B</strong>. Pulsa <strong>F1</strong> (Banda), <strong>F2</strong> (Modo), <strong>F3</strong> (PRE/ATT) y <strong>ATU</strong> (NR).</p>
+        <p><strong>3. Panadaptador SmartSDR y Selector SKIN:</strong> Haz clic en cualquier punto del espectro o cascada para sintonizar. Pulsa <strong>MENU</strong> o <strong>SKIN ▾</strong> para cambiar entre <strong>ICOM IC-7300MK2+</strong>, <strong>Elecraft K4</strong>, <strong>Kenwood TS-890S</strong>, <strong>Yaesu FTX-1</strong> y <strong>Flex-8400M</strong>.</p>
+      </div>
+      <div id="manualContentEn" style="display:none;">
+        <p><strong>1. Power &amp; Dual SmartSDR Receivers (Slice A &amp; Slice B):</strong> Click the top-left green power button to turn on the transceiver. Use the <strong>Large Dial A</strong> with your mouse wheel to tune <strong>Slice A</strong> and the <strong>Medium Dial B</strong> to tune <strong>Slice B</strong>, or press <strong>A•B</strong> to swap them.</p>
+        <p><strong>2. Top Knobs &amp; Function Keys:</strong> The left two top knobs control AF gain and filter width for <strong>Slice A</strong>; the right two control <strong>Slice B</strong>. Press <strong>F1</strong> (Band), <strong>F2</strong> (Mode), <strong>F3</strong> (PRE/ATT), and <strong>ATU</strong> (NR).</p>
+        <p><strong>3. SmartSDR Panadapter &amp; SKIN Selector:</strong> Click anywhere on the panadapter or waterfall to tune directly. Click <strong>MENU</strong> or <strong>SKIN ▾</strong> to switch between <strong>ICOM IC-7300MK2+</strong>, <strong>Elecraft K4</strong>, <strong>Kenwood TS-890S</strong>, <strong>Yaesu FTX-1</strong>, and <strong>Flex-8400M</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="radio-wrapper is-off" id="radioWrapper">
+    <button class="active-ctrl btn-power" id="btnPower" onclick="togglePower()" title="Encender / Apagar FLEX-8400M"></button>
+
+    <!-- 4 Perillas superiores: 2 VFO A y 2 VFO B -->
+    <div class="active-ctrl knob-af-a"   onwheel="adjustGainSlice(event, 'A')" onclick="selectSlice('A')" title="Rueda: Volumen AF Slice A / Clic: Activar Slice A"><span id="afLabelA">85%</span></div>
+    <div class="active-ctrl knob-filt-a" onwheel="cycleFilterWheelA(event)"   onclick="cycleFilterSlice('A')" title="Rueda/Clic: Ancho filtro Slice A"></div>
+    <div class="active-ctrl knob-af-b"   onwheel="adjustGainSlice(event, 'B')" onclick="selectSlice('B')" title="Rueda: Volumen AF Slice B / Clic: Activar Slice B"><span id="afLabelB">70%</span></div>
+    <div class="active-ctrl knob-filt-b" onwheel="cycleFilterWheelB(event)"   onclick="cycleFilterSlice('B')" title="Rueda/Clic: Ancho filtro Slice B"></div>
+
+    <!-- Fila intermedia MOX, TUNE, ATU y Perilla TX/PWR -->
+    <button class="active-ctrl btn-mox"  id="btnMox"  onclick="toggleTxSim(this)" title="MOX: Simular transmisión TX"></button>
+    <button class="active-ctrl btn-tune" id="btnTune" onclick="toggleTxSim(this)" title="TUNE: Portadora de ajuste"></button>
+    <button class="active-ctrl btn-atu"  id="btnAtu"  onclick="toggleNr()"        title="ATU / DSP: Reducción de ruido NR"></button>
+    <div    class="active-ctrl knob-pwr" onwheel="adjustRfGain(event)" onclick="promptFreq()" title="Rueda: Ganancia RF / Clic: Entrada directa de frecuencia"></div>
+
+    <!-- Teclas F1, F2, F3 -->
+    <button class="active-ctrl btn-f1" onclick="cycleBand()"   title="F1: Cambiar Banda"></button>
+    <button class="active-ctrl btn-f2" onclick="cycleMode()"   title="F2: Cambiar Modo"></button>
+    <button class="active-ctrl btn-f3" onclick="cyclePreamp()" title="F3: Previo / Atenuador"></button>
+
+    <!-- Botones RX / TX / A•B / STEP A-B / LOCK A-B -->
+        <!-- Botones RX / TX independientes (permiten Simplex y Split A/B) -->
+    <button class="active-ctrl btn-rx-a" id="btnRxA" onclick="toggleRxSlice('A')" title="RX A: Activar/Silenciar recepción Slice A"></button>
+    <button class="active-ctrl btn-tx-a" id="btnTxA" onclick="setTxSlice('A')"    title="TX A: Asignar transmisión a Slice A"></button>
+    <button class="active-ctrl btn-ab-swap"          onclick="swapSlices()"       title="A•B: Intercambiar Slice A y B"></button>
+    <button class="active-ctrl btn-rx-b" id="btnRxB" onclick="toggleRxSlice('B')" title="RX B: Activar/Silenciar recepción Slice B"></button>
+    <button class="active-ctrl btn-tx-b" id="btnTxB" onclick="setTxSlice('B')"    title="TX B: Asignar transmisión a Slice B"></button>
+
+
+    <button class="active-ctrl btn-step-a"              onclick="cycleStepSlice('A')"  title="STEP A: Paso de sintonía VFO A"></button>
+    <button class="active-ctrl btn-lock-a" id="btnLockA" onclick="toggleLockSlice('A')" title="LOCK A: Bloquear dial VFO A"></button>
+    <button class="active-ctrl btn-step-b"              onclick="cycleStepSlice('B')"  title="STEP B: Paso de sintonía VFO B"></button>
+    <button class="active-ctrl btn-lock-b" id="btnLockB" onclick="toggleLockSlice('B')" title="LOCK B: Bloquear dial VFO B"></button>
+
+    <!-- Diales principales VFO A y VFO B -->
+    <div class="active-ctrl knob-vfo-a" id="knobVfoA" onwheel="tuneSliceWheel(event, 'A')" title="Rueda ratón: Sintonizar Slice A">
+      <div class="vfo-dimple"></div>
+    </div>
+    <div class="active-ctrl knob-vfo-b" id="knobVfoB" onwheel="tuneSliceWheel(event, 'B')" title="Rueda ratón: Sintonizar Slice B">
+      <div class="vfo-dimple"></div>
+    </div>
+
+
+    <!-- Pantalla Original SmartSDR FLEX-8400M -->
+    <div class="lcd-screen powered-off" id="lcdScreen">
+      <div class="flex-orig-header">
+        <!-- Slice A -->
+        <div class="flex-slice-panel selected" id="cardSliceA" onclick="selectSlice('A')">
+          <div class="flex-badges-col">
+            <div class="flex-box-letter">A</div>
+            <div class="flex-box-tx tx-on" id="badgeTxA">TX</div>
+          </div>
+          <div class="flex-meters-col">
+            <div class="flex-ant-row">
+              <span>ANT1 <span style="color:#ef4444;margin-left:3px;">ANT1</span></span>
+              <span style="color:#22c55e;">▂▄▆█</span>
+            </div>
+            <div class="flex-scale-po"><span>Po</span><span>25</span><span>50</span><span>75</span><span class="red">100</span><span class="red">120</span></div>
+            <div class="flex-meter-line"><div class="flex-meter-fill-po" id="poMeterA"></div></div>
+            <div class="flex-meter-line"><div class="flex-meter-fill-s" id="smeterA"></div></div>
+            <div class="flex-scale-s"><span>S</span><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span></div>
+            <div class="flex-dsp-strip">
+              <span class="lit" id="modeTagA">USB</span>
+              <span class="lit" id="pillFilt" onclick="event.stopPropagation(); cycleFilterSlice('A')">2.4k</span>
+              <span id="pillPre" onclick="event.stopPropagation(); cyclePreamp()">PRE</span>
+              <span id="pillNr" onclick="event.stopPropagation(); toggleNr()">NR</span>
+              <span id="pillAtt" onclick="event.stopPropagation(); cyclePreamp()">ATT</span>
+              <span>AGC-M</span>
+            </div>
+            <div class="flex-big-freq" id="freqDisplayA" onclick="event.stopPropagation(); selectSlice('A'); promptFreq();" title="Clic: Introducir frecuencia Slice A">14.255.000</div>
+
+          </div>
+        </div>
+
+        <!-- Centro: MENU + RF PWR 100 -->
+        <div class="flex-center-col">
+          <button class="flex-menu-btn" onclick="toggleOverlay('skinOverlay')">MENU</button>
+          <div class="flex-rfpwr-box">
+            <div class="flex-rfpwr-lbl">RF PWR</div>
+            <div class="flex-rfpwr-val">100</div>
+          </div>
+        </div>
+
+        <!-- Slice B -->
+        <div class="flex-slice-panel" id="cardSliceB" onclick="selectSlice('B')">
+          <div class="flex-badges-col">
+            <div class="flex-box-letter">B</div>
+            <div class="flex-box-tx" id="badgeTxB">TX</div>
+          </div>
+          <div class="flex-meters-col">
+            <div class="flex-ant-row">
+              <span>RXA</span>
+              <span style="color:#64748b;font-family:monospace;" id="flexUtcClock">12:00:00Z</span>
+            </div>
+            <div class="flex-scale-po"><span>Po</span><span>25</span><span>50</span><span>75</span><span class="red">100</span><span class="red">120</span></div>
+            <div class="flex-meter-line"><div class="flex-meter-fill-po" id="poMeterB"></div></div>
+            <div class="flex-meter-line"><div class="flex-meter-fill-s" id="smeterB"></div></div>
+            <div class="flex-scale-s"><span>S</span><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span></div>
+            <div class="flex-dsp-strip">
+              <span class="lit" id="modeTagB">LSB</span>
+              <span class="lit" id="pillFiltB" onclick="event.stopPropagation(); cycleFilterSlice('B')">2.4k</span>
+              <span id="pillPreB" onclick="event.stopPropagation(); cyclePreamp()">PRE</span>
+              <span id="pillNrB" onclick="event.stopPropagation(); toggleNr()">NR</span>
+              <span id="pillAttB" onclick="event.stopPropagation(); cyclePreamp()">ATT</span>
+              <span>AGC-M</span>
+            </div>
+            <div class="flex-big-freq" id="freqDisplayB" onclick="event.stopPropagation(); selectSlice('B'); promptFreq();" title="Clic: Introducir frecuencia Slice B">7.120.000</div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Panadaptador + Cascada -->
+      <div class="flex-scope-container" onclick="clickScopeTune(event)">
+        <canvas id="flexCanvas"></canvas>
+      </div>
+
+            <!-- Barra inferior negra -->
+      <div class="flex-orig-footer">
+        <span class="flex-foot-link" onclick="cycleBand()">◀ DISPLAY</span>
+        <div class="flex-foot-tools" style="margin: 0 auto;">
+          <span class="flex-mini-pill" onclick="cycleBand()">BAND</span>
+          <span class="flex-mini-pill" onclick="cycleMode()">MODE</span>
+          <span class="flex-mini-pill" onclick="promptFreq()" style="border-color:#00e5ff;color:#00e5ff;">FREQ</span>
+          <span class="flex-mini-pill" id="pillStepA" onclick="cycleStepSlice('A')">A:100Hz</span>
+          <span class="flex-mini-pill" id="pillStepB" onclick="cycleStepSlice('B')">B:100Hz</span>
+          <span class="flex-mini-pill skin-hl" onclick="toggleOverlay('skinOverlay')">SKIN ▾</span>
+        </div>
+        <span class="flex-foot-link" onclick="toggleOverlay('skinOverlay')">METERS ▶</span>
+      </div>
+
+
+      <!-- Selector SKIN -->
+      <div class="lcd-overlay" id="skinOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:var(--neon-amber);font-size:12px;">SELECT TRANSCEIVER SKIN</strong>
+          <button class="ov-btn" style="padding:2px 8px;" onclick="toggleOverlay('skinOverlay')">CERRAR</button>
+        </div>
+        <div class="skin-grid">
+          <button class="ov-btn" onclick="cambiarSkin('sdr7300.html')">📻 ICOM IC-7300MK2+</button>
+          <button class="ov-btn" onclick="cambiarSkin('sdrk4.html')">📻 Elecraft K4</button>
+          <button class="ov-btn" onclick="cambiarSkin('sdrkenwood.html')">📻 Kenwood TS-890S</button>
+          <button class="ov-btn" onclick="cambiarSkin('sdrftx1.html')">📻 Yaesu FTX-1</button>
+          <button class="ov-btn current-skin" onclick="toggleOverlay('skinOverlay')">📻 Flex 8400M</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sdr-frame-container" id="sdrFrameBox">
+    <iframe id="sdrIframe" src=""></iframe>
+  </div>
+
+
+<script>
+  let activeSlice = 'A';
+  let txSlice = 'A';
+  let rxOnA = true;
+  let rxOnB = false;
+  let freqA = 14255000;
+  let freqB = 7120000;
+  const modes = ['USB', 'LSB', 'CW', 'DATA', 'AM', 'FM'];
+  let modeIdxA = 0;
+  let modeIdxB = 1;
+
+  const bands = [
+    { freq: 3705000, mode: 'LSB' },
+    { freq: 7120000, mode: 'LSB' },
+    { freq: 14255000, mode: 'USB' },
+    { freq: 21250000, mode: 'USB' },
+    { freq: 28450000, mode: 'USB' },
+    { freq: 50150000, mode: 'USB' }
+  ];
+  let bandIdx = 2;
+
+  const steps = new Array(10, 100, 1000, 5000);
+  let stepIdxA = 1;
+  let stepIdxB = 1;
+  const filters = ['2.4k', '1.8k', '500Hz', '250Hz'];
+  let filIdxA = 0;
+  let filIdxB = 0;
+
+  let preampState = 0;
+  let afGainA = 85;
+  let afGainB = 70;
+  let rfGain = 100;
+  let angleVfoA = 225;
+  let angleVfoB = 150;
+  let isPowered = false;
+  let isLockedA = false;
+  let isLockedB = false;
+  let nrActive = false;
+  let isTxActive = false;
+  let syncTimer = null;
+
+  const SLOTS_DEFECTO = {
+    slot1: 'https://' + 'kiwi.' + '770net' + '.de:8073',
+    slot2: 'https://' + 'kwsdr.' + 'db0nas' + '.de',
+    slot3: '', slot4: '', slot5: '', slot6: ''
+  };
+
+  let sdrSlots = Object.assign({}, SLOTS_DEFECTO, JSON.parse(localStorage.getItem('ic7300_slots') || '{}'));
+  if (!sdrSlots.slot1) sdrSlots.slot1 = SLOTS_DEFECTO.slot1;
+  if (!sdrSlots.slot2) sdrSlots.slot2 = SLOTS_DEFECTO.slot2;
+
+  function formatFreqFlex(hz) {
+    let str = Math.round(hz).toString().padStart(8, '0');
+    let len = str.length;
+    let hzPart = str.slice(len - 3);
+    let khzPart = str.slice(len - 6, len - 3);
+    let mhzPart = parseInt(str.slice(0, len - 6), 10);
+    return `${mhzPart}.${khzPart}.${hzPart}`;
+  }
+
+  function updateDisplay(syncSdr = true) {
+    document.getElementById('freqDisplayA').textContent = formatFreqFlex(freqA);
+    document.getElementById('freqDisplayB').textContent = formatFreqFlex(freqB);
+    document.getElementById('modeTagA').textContent = modes[modeIdxA];
+    document.getElementById('modeTagB').textContent = modes[modeIdxB];
+    document.getElementById('pillStepA').textContent = 'A:' + steps[stepIdxA] + 'Hz';
+    document.getElementById('pillStepB').textContent = 'B:' + steps[stepIdxB] + 'Hz';
+    document.getElementById('pillFilt').textContent = filters[filIdxA];
+    document.getElementById('pillFiltB').textContent = filters[filIdxB];
+
+    document.getElementById('cardSliceA').classList.toggle('selected', isPowered && rxOnA);
+    document.getElementById('cardSliceB').classList.toggle('selected', isPowered && rxOnB);
+    document.getElementById('btnRxA').classList.toggle('rx-active', isPowered && rxOnA);
+    document.getElementById('btnRxB').classList.toggle('rx-active', isPowered && rxOnB);
+
+    document.getElementById('btnTxA').classList.toggle('tx-active', isPowered && txSlice === 'A');
+    document.getElementById('btnTxB').classList.toggle('tx-active', isPowered && txSlice === 'B');
+    document.getElementById('badgeTxA').classList.toggle('tx-on', isPowered && txSlice === 'A');
+    document.getElementById('badgeTxB').classList.toggle('tx-on', isPowered && txSlice === 'B');
+
+    document.getElementById('poMeterA').style.width = (isPowered && isTxActive && txSlice === 'A') ? '82%' : '0%';
+    document.getElementById('poMeterB').style.width = (isPowered && isTxActive && txSlice === 'B') ? '82%' : '0%';
+
+    if (syncSdr && isPowered) {
+      const box = document.getElementById('sdrFrameBox');
+      if (box && box.style.display === 'block') {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          const url = getSdrUrl();
+          if (url) document.getElementById('sdrIframe').src = url;
+        }, 450);
+      }
+    }
+  }
+
+  function selectSlice(slice) {
+    if (!isPowered) return;
+    activeSlice = slice;
+    if (slice === 'A') rxOnA = true;
+    else rxOnB = true;
+    updateDisplay(true);
+  }
+
+  function toggleRxSlice(slice) {
+    if (!isPowered) return;
+    if (slice === 'A') {
+      if (rxOnA && !rxOnB) return;
+      rxOnA = !rxOnA;
+      if (rxOnA) activeSlice = 'A';
+    } else {
+      if (rxOnB && !rxOnA) return;
+      rxOnB = !rxOnB;
+      if (rxOnB) activeSlice = 'B';
+    }
+    updateDisplay(true);
+  }
+
+  function setTxSlice(slice) {
+    if (!isPowered) return;
+    txSlice = slice;
+    updateDisplay(false);
+  }
+
+  function tuneSliceWheel(e, slice) {
+    e.preventDefault();
+    if (!isPowered) return;
+    if (slice === 'A' && isLockedA) return;
+    if (slice === 'B' && isLockedB) return;
+    activeSlice = slice;
+    const dir = e.deltaY < 0 ? 1 : -1;
+    if (slice === 'A') {
+      freqA = Math.max(100000, freqA + dir * steps[stepIdxA]);
+      angleVfoA = (angleVfoA + dir * 15) % 360;
+      document.getElementById('knobVfoA').style.transform = `rotate(${angleVfoA}deg)`;
+    } else {
+      freqB = Math.max(100000, freqB + dir * steps[stepIdxB]);
+      angleVfoB = (angleVfoB + dir * 18) % 360;
+      document.getElementById('knobVfoB').style.transform = `rotate(${angleVfoB}deg)`;
+    }
+    updateDisplay(true);
+  }
+
+  function clickScopeTune(e) {
+    if (!isPowered) return;
+    if (activeSlice === 'A' && isLockedA) return;
+    if (activeSlice === 'B' && isLockedB) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width - 0.5;
+    const curStep = activeSlice === 'A' ? steps[stepIdxA] : steps[stepIdxB];
+    const delta = Math.round((relX * 120000) / curStep) * curStep;
+    if (activeSlice === 'A') freqA = Math.max(100000, freqA + delta);
+    else freqB = Math.max(100000, freqB + delta);
+    updateDisplay(true);
+  }
+
+  function adjustGainSlice(e, slice) {
+    e.preventDefault();
+    if (!isPowered) return;
+    const delta = e.deltaY < 0 ? 5 : -5;
+    if (slice === 'A') {
+      afGainA = Math.min(100, Math.max(0, afGainA + delta));
+      document.getElementById('afLabelA').textContent = `${afGainA}%`;
+    } else {
+      afGainB = Math.min(100, Math.max(0, afGainB + delta));
+      document.getElementById('afLabelB').textContent = `${afGainB}%`;
+    }
+  }
+
+  function adjustRfGain(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    rfGain = Math.min(130, Math.max(60, rfGain + (e.deltaY < 0 ? 5 : -5)));
+  }
+
+  function cycleFilterSlice(slice) {
+    if (!isPowered) return;
+    if (slice === 'A') filIdxA = (filIdxA + 1) % filters.length;
+    else filIdxB = (filIdxB + 1) % filters.length;
+    updateDisplay(false);
+  }
+
+  function cycleFilterWheelA(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    filIdxA = (filIdxA + (e.deltaY < 0 ? 1 : -1) + filters.length) % filters.length;
+    updateDisplay(false);
+  }
+
+  function cycleFilterWheelB(e) {
+    e.preventDefault();
+    if (!isPowered) return;
+    filIdxB = (filIdxB + (e.deltaY < 0 ? 1 : -1) + filters.length) % filters.length;
+    updateDisplay(false);
+  }
+
+
+  function cyclePreamp() {
+    if (!isPowered) return;
+    preampState = (preampState + 1) % 3;
+    document.getElementById('pillPre').classList.toggle('lit', preampState === 1);
+    document.getElementById('pillAtt').classList.toggle('lit', preampState === 2);
+    document.getElementById('pillPreB').classList.toggle('lit', preampState === 1);
+    document.getElementById('pillAttB').classList.toggle('lit', preampState === 2);
+  }
+
+  function toggleNr() {
+    if (!isPowered) return;
+    nrActive = !nrActive;
+    document.getElementById('pillNr').classList.toggle('lit', nrActive);
+    document.getElementById('pillNrB').classList.toggle('lit', nrActive);
+    document.getElementById('btnAtu').classList.toggle('is-on', nrActive);
+  }
+
+  function cycleBand() {
+    if (!isPowered) return;
+    bandIdx = (bandIdx + 1) % bands.length;
+    const b = bands[bandIdx];
+    if (activeSlice === 'A') { freqA = b.freq; modeIdxA = modes.indexOf(b.mode); }
+    else { freqB = b.freq; modeIdxB = modes.indexOf(b.mode); }
+    updateDisplay(true);
+  }
+
+  function cycleMode() {
+    if (!isPowered) return;
+    if (activeSlice === 'A') modeIdxA = (modeIdxA + 1) % modes.length;
+    else modeIdxB = (modeIdxB + 1) % modes.length;
+    updateDisplay(true);
+  }
+
+  function cycleStepSlice(slice) {
+    if (!isPowered) return;
+    if (slice === 'A') stepIdxA = (stepIdxA + 1) % steps.length;
+    else stepIdxB = (stepIdxB + 1) % steps.length;
+    updateDisplay(false);
+  }
+
+  function toggleLockSlice(slice) {
+    if (!isPowered) return;
+    if (slice === 'A') {
+      isLockedA = !isLockedA;
+      document.getElementById('btnLockA').classList.toggle('is-on', isLockedA);
+    } else {
+      isLockedB = !isLockedB;
+      document.getElementById('btnLockB').classList.toggle('is-on', isLockedB);
+    }
+  }
+
+  function swapSlices() {
+    if (!isPowered) return;
+    [freqA, freqB] = [freqB, freqA];
+    [modeIdxA, modeIdxB] = [modeIdxB, modeIdxA];
+    updateDisplay(true);
+  }
+
+  function toggleTxSim(btn) {
+    if (!isPowered) return;
+    const wasOn = btn.classList.contains('is-on');
+    document.getElementById('btnMox').classList.remove('is-on');
+    document.getElementById('btnTune').classList.remove('is-on');
+    isTxActive = !wasOn;
+    if (isTxActive) btn.classList.add('is-on');
+    updateDisplay(false);
+  }
+
+  function promptFreq() {
+    if (!isPowered) return;
+    const cur = activeSlice === 'A' ? freqA : freqB;
+    let input = prompt(`Frecuencia Slice ${activeSlice} en kHz (ej. 14255.000):`, (cur / 1000));
+    if (input && !isNaN(input)) {
+      const hz = Math.round(parseFloat(input) * 1000);
+      if (activeSlice === 'A') freqA = hz; else freqB = hz;
+      updateDisplay(true);
+    }
+  }
+
+  function toggleOverlay(id) {
+    if (!isPowered) return;
+    const target = document.getElementById(id);
+    const wasOpen = target.classList.contains('open');
+    document.querySelectorAll('.lcd-overlay').forEach(el => el.classList.remove('open'));
+    if (!wasOpen) target.classList.add('open');
+  }
+
+  function cambiarSkin(archivo) { window.location.href = archivo; }
+
+  function togglePower() {
+    isPowered = !isPowered;
+    document.getElementById('btnPower').classList.toggle('is-on', isPowered);
+    document.getElementById('lcdScreen').classList.toggle('powered-off', !isPowered);
+    document.getElementById('radioWrapper').classList.toggle('is-off', !isPowered);
+    if (!isPowered) {
+      isTxActive = false;
+      document.getElementById('btnMox').classList.remove('is-on');
+      document.getElementById('btnTune').classList.remove('is-on');
+      document.getElementById('smeterA').style.width = '0%';
+      document.getElementById('smeterB').style.width = '0%';
+      const box = document.getElementById('sdrFrameBox');
+      const iframe = document.getElementById('sdrIframe');
+      if (box && iframe) { box.style.display = 'none'; iframe.src = ''; }
+    }
+    updateDisplay(false);
+  }
+
+  const flexCanvas = document.getElementById('flexCanvas');
+  const flexCtx = flexCanvas.getContext('2d');
+  const WF_ROWS = 48;
+  const BINS = 180;
+  let wfHistory = [];
+  for (let r = 0; r < WF_ROWS; r++) {
+    wfHistory.push(new Float32Array(BINS).fill(0.10));
+  }
+
+  function renderSmartSdrLoop() {
+    const rect = flexCanvas.parentElement.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0 && (flexCanvas.width !== Math.floor(rect.width) || flexCanvas.height !== Math.floor(rect.height))) {
+      flexCanvas.width = Math.floor(rect.width);
+      flexCanvas.height = Math.floor(rect.height);
+    }
+
+    const w = flexCanvas.width, h = flexCanvas.height;
+    if (w > 0 && h > 0) {
+      flexCtx.clearRect(0, 0, w, h);
+
+      if (isPowered) {
+        const now = Date.now() * 0.003;
+        const nr = nrActive ? 0.50 : 1.0;
+        const boost = (preampState === 1 ? 0.16 : (preampState === 2 ? -0.18 : 0)) + (rfGain - 100) * 0.003;
+        const curFreq = activeSlice === 'A' ? freqA : freqB;
+        const shift = ((curFreq % 60000) / 60000 - 0.5) * 40;
+
+        const row = new Float32Array(BINS);
+        for (let i = 0; i < BINS; i++) {
+          let v = (0.10 + Math.random() * 0.09 * nr) + boost;
+          const dCenter = Math.abs(i - (BINS / 2 + shift * 0.25));
+          if (dCenter < 5) v += (0.55 + 0.22 * Math.sin(now * 2.3)) * Math.exp(-dCenter * 0.42);
+          const dSig1 = Math.abs(i - (BINS * 0.22));
+          if (dSig1 < 4) v += (0.48 + 0.15 * Math.cos(now * 1.6)) * Math.exp(-dSig1 * 0.55);
+          const dSig2 = Math.abs(i - (BINS * 0.78));
+          if (dSig2 < 3) v += 0.38 * Math.exp(-dSig2 * 0.65);
+          row[i] = Math.min(0.98, Math.max(0.02, v));
+        }
+
+        wfHistory.unshift(row);
+        if (wfHistory.length > WF_ROWS) wfHistory.pop();
+
+                const centerSig = row[Math.floor(BINS / 2)] * 100;
+        document.getElementById('smeterA').style.width = rxOnA ? Math.min(100, Math.max(6, centerSig * 1.15)) + '%' : '0%';
+        document.getElementById('smeterB').style.width = rxOnB ? Math.max(5, (16 + boost * 40 + Math.random() * 8)) + '%' : '0%';
+
+
+        const panTop = 4;
+        const panBottom = Math.floor(h * 0.45);
+        const panH = panBottom - panTop;
+        const rulerH = 15;
+        const wfTop = panBottom + rulerH;
+        const wfH = h - wfTop;
+
+        flexCtx.strokeStyle = 'rgba(30, 64, 104, 0.38)';
+        flexCtx.lineWidth = 1;
+        for (let gx = 1; gx < 10; gx++) {
+          const x = (w / 10) * gx;
+          flexCtx.beginPath(); flexCtx.moveTo(x, panTop); flexCtx.lineTo(x, panBottom); flexCtx.stroke();
+        }
+        const dbmLabels = ['-70', '-80', '-90', '-100', '-110', '-120'];
+        flexCtx.font = 'bold 8px monospace';
+        flexCtx.textAlign = 'right';
+        for (let gy = 0; gy < dbmLabels.length; gy++) {
+          const y = panTop + (panH / (dbmLabels.length - 1)) * gy;
+          flexCtx.beginPath(); flexCtx.moveTo(0, y); flexCtx.lineTo(w - 24, y); flexCtx.stroke();
+          flexCtx.fillStyle = '#64748b';
+          flexCtx.fillText(dbmLabels[gy], w - 3, y + 3);
+        }
+
+        flexCtx.beginPath();
+        flexCtx.moveTo(0, panBottom);
+        for (let i = 0; i < BINS; i++) {
+          const x = (i / (BINS - 1)) * w;
+          const y = panBottom - row[i] * (panH * 0.88);
+          flexCtx.lineTo(x, y);
+        }
+        flexCtx.lineTo(w, panBottom);
+        flexCtx.closePath();
+        const panGrad = flexCtx.createLinearGradient(0, panTop, 0, panBottom);
+        panGrad.addColorStop(0, 'rgba(0, 210, 255, 0.55)');
+        panGrad.addColorStop(1, 'rgba(2, 132, 199, 0.14)');
+        flexCtx.fillStyle = panGrad;
+        flexCtx.fill();
+
+        flexCtx.beginPath();
+        for (let i = 0; i < BINS; i++) {
+          const x = (i / (BINS - 1)) * w;
+          const y = panBottom - row[i] * (panH * 0.88);
+          if (i === 0) flexCtx.moveTo(x, y); else flexCtx.lineTo(x, y);
+        }
+        flexCtx.strokeStyle = '#7ee8fa';
+        flexCtx.lineWidth = 1.3;
+        flexCtx.stroke();
+
+        flexCtx.fillStyle = '#091322';
+        flexCtx.fillRect(0, panBottom, w, rulerH);
+        flexCtx.fillStyle = '#94a3b8';
+        flexCtx.font = 'bold 8.5px monospace';
+        flexCtx.textAlign = 'center';
+        const centerKhz = Math.round(curFreq / 1000);
+        for (let step = -4; step <= 4; step++) {
+          const rx = w * 0.5 + step * (w * 0.105);
+          flexCtx.fillText((centerKhz + step * 15).toString(), rx, panBottom + 11);
+        }
+
+        const rowH = wfH / WF_ROWS;
+        for (let r = 0; r < WF_ROWS; r++) {
+          const histRow = wfHistory[r];
+          for (let i = 0; i < BINS; i++) {
+            const v = histRow[i];
+            if (v > 0.68) flexCtx.fillStyle = '#ff3b30';
+            else if (v > 0.48) flexCtx.fillStyle = '#facc15';
+            else if (v > 0.30) flexCtx.fillStyle = '#00e676';
+            else flexCtx.fillStyle = `rgba(0, 110, 230, ${0.25 + v * 1.6})`;
+            flexCtx.fillRect((i / BINS) * w, wfTop + r * rowH, w / BINS + 0.6, rowH + 0.6);
+          }
+        }
+
+        const curFil = activeSlice === 'A' ? filIdxA : filIdxB;
+        const bwW = curFil === 0 ? w * 0.045 : (curFil === 1 ? w * 0.032 : w * 0.015);
+        flexCtx.fillStyle = 'rgba(0, 210, 255, 0.14)';
+        flexCtx.fillRect(w * 0.5 - bwW / 2, panTop, bwW, h - panTop);
+        flexCtx.fillStyle = '#ff3b30';
+        flexCtx.fillRect(Math.floor(w * 0.5), panTop, 1.5, h - panTop);
+      }
+    }
+
+    const d = new Date();
+    document.getElementById('flexUtcClock').textContent = d.toISOString().substring(11, 19) + 'Z';
+    setTimeout(() => requestAnimationFrame(renderSmartSdrLoop), 55);
+  }
+
+
+  function toggleManualModal(abrir) { document.getElementById('manualModal').classList.toggle('open', abrir); }
+
+  function setUiLang(lang) {
+    localStorage.setItem('sdr_ui_lang', lang);
+    const isEn = lang === 'en';
+    document.getElementById('topBannerTitle').textContent = isEn
+      ? '📻 FLEXRADIO FLEX-8400M · VIRTUAL DIRECT SAMPLING SDR TRANSCEIVER'
+      : '📻 FLEXRADIO FLEX-8400M · RECEPTOR VIRTUAL DIRECT SAMPLING SDR';
+    document.getElementById('manualTitle').textContent = isEn
+      ? '📖 User Manual · FlexRadio FLEX-8400M Virtual'
+      : '📖 Manual de Usuario · FlexRadio FLEX-8400M Virtual';
+    document.getElementById('sdrCustomUrl').placeholder = isEn
+      ? 'Paste an active SDR URL here (e.g. https://...)'
+      : 'Pega aquí la URL de un SDR activo (ej. https://...)';
+    document.getElementById('btnSaveSdr').textContent = isEn ? '💾 Save' : '💾 Guardar';
+    document.getElementById('btnEmbedSdr').textContent = isEn ? '📺 Embed SDR here' : '📺 Incrustar SDR aquí';
+    document.getElementById('btnExtSdr').textContent = isEn ? '↗ Open SDR directly' : '↗ Abrir SDR directo';
+    document.getElementById('btnMapSdr').textContent = isEn ? '🌍 KiwiSDR Map' : '🌍 Mapa KiwiSDR';
+  }
+
+  function abrirManualIdioma(lang) {
+    setUiLang(lang);
+    document.getElementById('manualContentEs').style.display = lang === 'en' ? 'none' : 'block';
+    document.getElementById('manualContentEn').style.display = lang === 'en' ? 'block' : 'none';
+    toggleManualModal(true);
+  }
+
+  function abrirMapaKiwi() { window.open('http://' + 'kiwisdr' + '.com' + '/pub' + 'lic/', '_blank'); }
+
+  function cargarPresetGuardado() {
+    const id = document.getElementById('sdrSelector').value;
+    document.getElementById('sdrCustomUrl').value = sdrSlots[id] || '';
+    const box = document.getElementById('sdrFrameBox');
+    if (box && box.style.display === 'block' && sdrSlots[id]) document.getElementById('sdrIframe').src = getSdrUrl();
+  }
+
+  function guardarSdrSlot() {
+    const id = document.getElementById('sdrSelector').value;
+    let url = document.getElementById('sdrCustomUrl').value.trim().replace(/\/+$/, '');
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    sdrSlots[id] = url;
+    localStorage.setItem('ic7300_slots', JSON.stringify(sdrSlots));
+    document.getElementById('sdrCustomUrl').value = url;
+  }
+
+  function getSdrUrl() {
+    const id = document.getElementById('sdrSelector').value;
+    let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
+    if (!baseUrl) return '';
+    if (!/^https?:\/\//i.test(baseUrl)) baseUrl = 'https://' + baseUrl;
+    const hz = activeSlice === 'A' ? freqA : freqB;
+    const mIdx = activeSlice === 'A' ? modeIdxA : modeIdxB;
+    const khz = (hz / 1000).toFixed(2);
+    const mode = modes[mIdx].toLowerCase().replace('data', 'usb');
+    return /kiwisdr|kiwi\.|:8073|:8075|888/i.test(baseUrl) ? `${baseUrl}/?f=${khz}${mode}` : `${baseUrl}/#freq=${hz},mod=${mode}`;
+  }
+
+  function openExternalSDR() {
+    const url = getSdrUrl();
+    if (!url) { alert('Pega primero la URL de un receptor SDR.'); return; }
+    if (!isPowered) togglePower();
+    window.open(url, '_blank');
+  }
+
+  function toggleEmbedSDR() {
+    const box = document.getElementById('sdrFrameBox');
+    const iframe = document.getElementById('sdrIframe');
+    if (box.style.display === 'block') {
+      box.style.display = 'none'; iframe.src = '';
+    } else {
+      const url = getSdrUrl();
+      if (!url) { alert('Pega primero la URL de un receptor SDR.'); return; }
+      if (!isPowered) togglePower();
+      iframe.src = url; box.style.display = 'block';
+    }
+  }
+
+  /* ===================================================================== */
+  /* QUINTA PARTE: SINCRONIZACIÓN AHK SIN AVISOS DE PORTAPAPELES           */
+  /* ===================================================================== */
+  const ahkBridge = document.createElement('input');
+  ahkBridge.type = 'text';
+  ahkBridge.id = 'ahkBridgeInput';
+  ahkBridge.style.cssText = 'position:fixed;top:-100px;left:-100px;opacity:0;';
+  document.body.appendChild(ahkBridge);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'V') {
+      e.preventDefault();
+      ahkBridge.value = '';
+      ahkBridge.focus();
+    }
+  });
+
+  ahkBridge.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const texto = ahkBridge.value.trim().toUpperCase();
+      ahkBridge.value = '';
+      ahkBridge.blur();
+
+      const matchNum = texto.match(/(\d+(?:[.,]\d+)?)/);
+      if (!matchNum) return;
+
+      const num = parseFloat(matchNum[1].replace(',', '.'));
+      if (isNaN(num) || num <= 0) return;
+
+      const hz = num < 1000000 ? Math.round(num * 1000) : Math.round(num);
+
+      let detectedMode = null;
+      const modeMatch = texto.match(/\b(USB|LSB|CW|DATA|AM|FM)\b/);
+      if (modeMatch) {
+        detectedMode = modeMatch[1];
+      } else {
+        if (hz >= 144000000) detectedMode = 'FM';
+        else if ((hz >= 3500000 && hz <= 3570000) || (hz >= 7000000 && hz <= 7040000) || (hz >= 14000000 && hz <= 14070000) || (hz >= 21000000 && hz <= 21070000) || (hz >= 28000000 && hz <= 28070000)) detectedMode = 'CW';
+        else if (hz >= 26965000 && hz <= 27405000) detectedMode = 'AM';
+        else if (hz < 10000000) detectedMode = 'LSB';
+        else detectedMode = 'USB';
+      }
+
+      const mIndex = modes.indexOf(detectedMode);
+      if (activeSlice === 'A') {
+        freqA = hz;
+        if (mIndex !== -1) modeIdxA = mIndex;
+      } else {
+        freqB = hz;
+        if (mIndex !== -1) modeIdxB = mIndex;
+      }
+
+      updateDisplay(false);
+    }
+  });
+
+  const savedLang = localStorage.getItem('sdr_ui_lang');
+  if (savedLang) setUiLang(savedLang);
+  cargarPresetGuardado();
+  updateDisplay(false);
+  renderSmartSdrLoop();
+</script>
+</body>
+</html>
