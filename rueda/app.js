@@ -600,7 +600,7 @@ function renderWheel() {
     else if (idx === nextIdx && !st.qrt) card.classList.add('next-up');
     if (st.qrt) card.classList.add('is-qrt');
 
-    if (Array.from(knownSessions.values()).includes(st.callsign)) {
+        if (knownCallsigns.has(st.callsign.toUpperCase())) {
       card.classList.add('is-online');
     }
 
@@ -1031,7 +1031,7 @@ function showCenterAlert(titleText, type = 'join', customSubText = '') {
 
 
 let presenceTimer = null;
-let knownSessions = new Map();
+let knownCallsigns = new Set();
 let knownGlobalRooms = new Set();
 let knownGlobalUsers = new Set();
 let isFirstCheck = true;
@@ -1054,13 +1054,12 @@ document.addEventListener('click', () => {
   if (rPop) rPop.classList.add('hidden');
 });
 
-
 function startPresenceHeartbeat() {
   if (!FIREBASE_URL.startsWith('http') || !state.roomCode) return;
   if (presenceTimer) clearInterval(presenceTimer);
 
   isFirstCheck = true;
-  knownSessions.clear();
+  knownCallsigns.clear();
   knownGlobalRooms.clear();
   knownGlobalUsers.clear();
 
@@ -1089,7 +1088,6 @@ function startPresenceHeartbeat() {
         body: JSON.stringify({ call: state.myCallsign || 'SWL', ts: Date.now() })
       });
 
-      // Leer presencia global (todas las salas) y salas activas
       const [resAllPres, resAllRooms, resVis] = await Promise.all([
         fetch(`${FIREBASE_URL}/presencia.json`),
         fetch(`${FIREBASE_URL}/salas.json`),
@@ -1101,38 +1099,36 @@ function startPresenceHeartbeat() {
       const totalVisits = (await resVis.json()) || 1;
       const now = Date.now();
 
-
-              // 1. Procesar MI sala actual (margen de 30s para microcortes de móvil)
+      // 1. Procesar MI sala actual (margen de 75s para pestañas en segundo plano)
       const myRoomActivos = (allPresData[state.roomCode] && allPresData[state.roomCode].activos) || {};
-      const activeCalls = [];
-      const currentIds = new Set();
+      const currentCalls = new Set();
 
       Object.keys(myRoomActivos).forEach(k => {
         const item = myRoomActivos[k];
-        if (item && now - item.ts < 30000) {
-          currentIds.add(k);
-          activeCalls.push(item.call);
-          if (!isFirstCheck && !knownSessions.has(k) && k !== sessionId) {
-            showCenterAlert(item.call, 'join');
+        if (item && now - item.ts < 75000) {
+          const cSign = (item.call || 'SWL').toUpperCase();
+          currentCalls.add(cSign);
+          if (!isFirstCheck && !knownCallsigns.has(cSign) && cSign !== state.myCallsign) {
+            showCenterAlert(cSign, 'join');
           }
-          knownSessions.set(k, item.call);
+          knownCallsigns.add(cSign);
         } else {
           fetch(`${presBase}/${k}.json`, { method: 'DELETE' }).catch(() => {});
         }
       });
 
       if (!isFirstCheck) {
-        for (const [k, leftCall] of knownSessions.entries()) {
-          if (!currentIds.has(k)) {
-            if (k !== sessionId) {
+        for (const leftCall of knownCallsigns) {
+          if (!currentCalls.has(leftCall)) {
+            if (leftCall !== state.myCallsign) {
               showCenterAlert(leftCall, 'leave');
             }
-            knownSessions.delete(k);
+            knownCallsigns.delete(leftCall);
           }
         }
       }
 
-      // 2. Vigilar creación de OTRAS salas nuevas en la red (Círculo Verde)
+      // 2. Vigilar creación de OTRAS salas nuevas en la red
       Object.keys(allRoomsData).forEach(rCode => {
         const rInfo = allRoomsData[rCode];
         if (rInfo && rInfo.lastUpdate && now - rInfo.lastUpdate < 86400000) {
@@ -1146,41 +1142,39 @@ function startPresenceHeartbeat() {
         }
       });
 
-      // 3. Vigilar conexiones nuevas en OTRAS salas (Círculo Violeta)
+      // 3. Vigilar conexiones nuevas en OTRAS salas
       Object.keys(allPresData).forEach(rCode => {
         if (rCode === state.roomCode) return;
         const otrosActivos = (allPresData[rCode] && allPresData[rCode].activos) || {};
         Object.keys(otrosActivos).forEach(uId => {
           const uItem = otrosActivos[uId];
-          if (uItem && now - uItem.ts < 30000) {
-            const globalKey = `${rCode}_${uId}`;
-            if (!isFirstCheck && !knownGlobalUsers.has(globalKey)) {
+          if (uItem && now - uItem.ts < 75000) {
+            const cSign = (uItem.call || 'SWL').toUpperCase();
+            const globalKey = `${rCode}_${cSign}`;
+            if (!isFirstCheck && !knownGlobalUsers.has(globalKey) && cSign !== state.myCallsign) {
               const sub = state.lang === 'es'
                 ? `CONECTÓ EN SALA ${rCode}`
                 : `JOINED ROOM ${rCode}`;
-              showCenterAlert(uItem.call, 'other_room', sub);
+              showCenterAlert(cSign, 'other_room', sub);
             }
             knownGlobalUsers.add(globalKey);
           }
         });
       });
 
-            isFirstCheck = false;
+      isFirstCheck = false;
       renderWheel();
 
-      // Actualizar desplegable global de SALAS ACTIVAS (solo #Sala e Indicativo)
+      // Actualizar desplegable global de SALAS ACTIVAS
       const activeRoomsList = [];
       Object.keys(allRoomsData).forEach(rCode => {
         const rInfo = allRoomsData[rCode];
         const rActivos = (allPresData[rCode] && allPresData[rCode].activos) || {};
-        const onlineUsers = Object.values(rActivos).filter(u => u && now - u.ts < 30000);
+        const onlineUsers = Object.values(rActivos).filter(u => u && now - u.ts < 75000);
 
         if (rInfo && onlineUsers.length > 0) {
           const displayCall = rInfo.adminCallsign || onlineUsers[0].call || '---';
-          activeRoomsList.push({
-            code: rCode,
-            call: displayCall
-          });
+          activeRoomsList.push({ code: rCode, call: displayCall });
         }
       });
 
@@ -1221,14 +1215,13 @@ function startPresenceHeartbeat() {
         }
       }
 
-     
-
       // 4. Actualizar contador y desplegable de mi sala
+      const activeCallsArr = Array.from(currentCalls);
       const badge = document.getElementById('online-users-badge');
       const popover = document.getElementById('online-popover');
       if (badge) {
         const word = I18N[state.lang].online_word || 'conectados';
-        badge.textContent = `👁 ${activeCalls.length} ${word}`;
+        badge.textContent = `👁 ${activeCallsArr.length} ${word}`;
       }
       if (popover) {
         const vLabel = I18N[state.lang].visits_label || 'Visitas totales:';
@@ -1236,14 +1229,25 @@ function startPresenceHeartbeat() {
           <div style="color:#38bdf8; font-weight:700; margin-bottom:6px; border-bottom:1px solid #1e293b; padding-bottom:4px;">
             ${vLabel} ${totalVisits}
           </div>
-          <div style="line-height:1.5;">${activeCalls.map(c => `• <strong>${c}</strong>`).join('<br>')}</div>
+          <div style="line-height:1.5;">${activeCallsArr.map(c => `• <strong>${c}</strong>`).join('<br>')}</div>
         `;
       }
     } catch (e) {}
   };
 
   syncPresence();
-  presenceTimer = setInterval(syncPresence, 4500);
+  presenceTimer = setInterval(syncPresence, 15000);
 }
+
+// Enviar latido inmediato al volver a poner una pestaña en primer plano
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.roomCode && FIREBASE_URL.startsWith('http')) {
+    fetch(`${FIREBASE_URL}/presencia/${state.roomCode}/activos/${sessionId}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ call: state.myCallsign || 'SWL', ts: Date.now() })
+    }).catch(() => {});
+  }
+});
 
 window.addEventListener('resize', renderWheel);
