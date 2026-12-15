@@ -204,11 +204,13 @@ function setupEvents() {
 
 
 
-    document.getElementById('btn-create-net').onclick = () => {
+      document.getElementById('btn-create-net').onclick = () => {
     const call = document.getElementById('create-callsign').value.trim().toUpperCase() || 'EA5FAY';
     const name = document.getElementById('create-name').value.trim() || 'Control';
     const qth = document.getElementById('create-qth').value.trim() || 'QTH';
-    const freq = document.getElementById('create-freq').value.trim() || '7.095.00';
+    const rawFreq = document.getElementById('create-freq').value.trim() || '7.095.00';
+    const parsedFreq = normalizeFrequency(rawFreq);
+    const freq = parsedFreq ? parsedFreq.formatted : '7.095.00';
     const mode = document.getElementById('create-mode').value;
 
     if (FIREBASE_URL.startsWith('http')) {
@@ -242,6 +244,15 @@ function setupEvents() {
     subscribeToRoom(state.roomCode);
     startPresenceHeartbeat();
   };
+
+  document.getElementById('create-freq').addEventListener('input', (e) => {
+    const parsed = normalizeFrequency(e.target.value);
+    if (parsed && parsed.mhz > 0) {
+      if (parsed.mhz >= 144) document.getElementById('create-mode').value = 'FM';
+      else document.getElementById('create-mode').value = parsed.mhz < 10 ? 'LSB' : 'USB';
+    }
+  });
+
 
   document.getElementById('btn-join-net').onclick = async () => {
     const code = document.getElementById('join-code').value.trim().toUpperCase();
@@ -671,6 +682,7 @@ function renderWheel() {
       const cx = ringEl.clientWidth / 2;
       const cy = ringEl.clientHeight / 2;
       const r = cx + 3;
+      const arrowScale = isMobile ? (total >= 6 ? 0.45 : 0.58) : (total >= 10 ? 0.72 : 1);
       let arrowsHtml = '';
 
       for (let i = 0; i < total; i++) {
@@ -680,12 +692,13 @@ function renderWheel() {
         const py = cy + Math.sin(rad) * r;
         const rotDeg = state.clockwise ? midDeg + 90 : midDeg - 90;
 
-        arrowsHtml += `<polygon points="20,0 -13,-14 -6,0 -13,14" fill="#ef4444" style="filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.95));" transform="translate(${px.toFixed(1)}, ${py.toFixed(1)}) rotate(${rotDeg.toFixed(1)})" />`;
+        arrowsHtml += `<polygon points="20,0 -13,-14 -6,0 -13,14" fill="#ef4444" style="filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.95));" transform="translate(${px.toFixed(1)}, ${py.toFixed(1)}) rotate(${rotDeg.toFixed(1)}) scale(${arrowScale})" />`;
       }
       ringSvg.innerHTML = arrowsHtml;
     }
   }
 }
+
 
 
 
