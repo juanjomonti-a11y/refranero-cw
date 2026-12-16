@@ -292,7 +292,22 @@ function setupEvents() {
           }
         }
 
-        state = { ...state, ...data, myCallsign: call };
+                state = { ...state, ...data, myCallsign: call };
+
+        // Si entra el Administrador de la sala y no está en la rueda, añadirlo automáticamente
+        if (call === state.adminCallsign && !state.stations.some(s => s.callsign === call)) {
+          const saved = callbook[call] || {};
+          state.stations.push({
+            callsign: call,
+            name: saved.name || 'Control',
+            qth: saved.qth || 'QTH',
+            rst: '59',
+            qrt: false,
+            turns: 0
+          });
+          saveLocalState();
+        }
+
         enterRoom();
         subscribeToRoom(code);
         startPresenceHeartbeat();
@@ -303,6 +318,7 @@ function setupEvents() {
       }
     }
   };
+
 
 
  
