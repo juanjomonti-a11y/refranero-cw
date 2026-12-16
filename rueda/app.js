@@ -1236,14 +1236,46 @@ function startPresenceHeartbeat() {
         const word = I18N[state.lang].online_word || 'conectados';
         badge.textContent = `👁 ${activeCallsArr.length} ${word}`;
       }
-      if (popover) {
+
+                  if (popover) {
         const vLabel = I18N[state.lang].visits_label || 'Visitas totales:';
+        const listHtml = activeCallsArr.map(c => {
+          const canAdd = isAdmin() && !c.startsWith('SWL') && !state.stations.some(s => s.callsign === c);
+          if (canAdd) {
+            const hint = state.lang === 'es' ? '+ Añadir' : '+ Add';
+            return `<div class="quick-add-online" data-call="${c}" style="display:flex; justify-content:space-between; align-items:center; padding:3px 4px; border-radius:4px; cursor:pointer; background:rgba(16,185,129,0.12); margin-top:3px;" title="${state.lang === 'es' ? 'Clic para añadir a la rueda' : 'Click to add to wheel'}">
+              <span>• <strong style="color:#34d399;">${c}</strong></span>
+              <span style="font-size:0.65rem; color:#34d399; font-weight:700;">${hint}</span>
+            </div>`;
+          }
+          return `<div style="padding:2px 4px;">• <strong>${c}</strong></div>`;
+        }).join('');
+
         popover.innerHTML = `
           <div style="color:#38bdf8; font-weight:700; margin-bottom:6px; border-bottom:1px solid #1e293b; padding-bottom:4px;">
             ${vLabel} ${totalVisits}
           </div>
-          <div style="line-height:1.5;">${activeCallsArr.map(c => `• <strong>${c}</strong>`).join('<br>')}</div>
+          <div style="line-height:1.4;">${listHtml}</div>
         `;
+
+        popover.querySelectorAll('.quick-add-online').forEach(row => {
+          row.onclick = (e) => {
+            e.stopPropagation();
+            const callToAdd = row.getAttribute('data-call');
+            if (!callToAdd || state.stations.some(s => s.callsign === callToAdd)) return;
+            const saved = callbook[callToAdd] || {};
+            state.stations.push({
+              callsign: callToAdd,
+              name: saved.name || '---',
+              qth: saved.qth || '---',
+              rst: '59',
+              qrt: false,
+              turns: 0
+            });
+            popover.classList.add('hidden');
+            saveAndRender();
+          };
+        });
       }
     } catch (e) {}
   };
@@ -1251,6 +1283,7 @@ function startPresenceHeartbeat() {
   syncPresence();
   presenceTimer = setInterval(syncPresence, 15000);
 }
+
 
 // Enviar latido inmediato al volver a poner una pestaña en primer plano
 document.addEventListener('visibilitychange', () => {
