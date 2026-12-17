@@ -329,6 +329,42 @@
   .info-modal-box { background: #111622; border: 2px solid var(--neon-blue); border-radius: 10px; max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px 24px; color: #e2e8f0; line-height: 1.55; user-select: text; }
   .info-modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a3444; padding-bottom: 10px; margin-bottom: 14px; }
   .info-modal-header h3 { margin: 0; color: var(--neon-blue); font-size: 1.15rem; }
+
+
+  /* Panel DX Cluster integrado en Kenwood TS-890S */
+  .cluster-list {
+    flex: 1;
+    overflow-y: auto;
+    margin: 4px 0;
+    border: 1px solid #2b3a4e;
+    background: #02060d;
+    border-radius: 3px;
+  }
+  .cluster-row {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 0.7fr 1.1fr 0.7fr;
+    padding: 3px 6px;
+    border-bottom: 1px solid #0f172a;
+    font-size: clamp(7.5px, 0.78vw, 10.5px);
+    cursor: pointer;
+    align-items: center;
+  }
+  .cluster-row:hover { background: rgba(0, 210, 255, 0.22); }
+  .cluster-call { color: #38bdf8; font-weight: 800; }
+  .cluster-freq { color: #facc15; font-family: monospace; font-weight: bold; }
+  .cluster-mode { color: #00ff66; font-weight: bold; }
+  .cluster-spotter { color: #94a3b8; font-size: 0.9em; }
+  .cluster-time { color: #64748b; text-align: right; font-family: monospace; }
+  .cluster-filter-bar { display: flex; gap: 3px; flex-wrap: wrap; }
+  .cluster-filter-bar .ov-btn.filter-active {
+    background: var(--neon-blue) !important;
+    color: #000 !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 0 8px var(--neon-blue);
+  }
+
+
+
 </style>
 </head>
 
@@ -364,18 +400,62 @@
     <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
   </div>
 
-  <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+    <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
     <div class="info-modal-box">
       <div class="info-modal-header">
         <h3 id="manualTitle">📖 Manual de Usuario · Kenwood TS-890S Virtual</h3>
         <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
       </div>
       <div id="manualContentEs">
-        <p><strong>Teclado Directo TS-890S:</strong> Pulsa las teclas de banda (<strong>1.8</strong> a <strong>50</strong>) o las de modo (<strong>SSB, CW, FSK, FM/AM, DATA</strong>). Pulsa <strong>F7 (SKIN)</strong> bajo la pantalla para cambiar entre <strong>Kenwood TS-890S</strong>, <strong>ICOM IC-7300MK2+</strong> y <strong>Elecraft K4</strong>.</p>
+        <h4>1. Manejo del Frontal Kenwood TS-890S, S-Meter Analógico y VFO A/B</h4>
+        <ul>
+          <li><strong>Encendido y Frecuencias Base:</strong> Pulsa <strong>POWER</strong> para encender el transceptor (arranca en <strong>7.085.000 LSB</strong> en VFO A y guarda <strong>14.255.000 USB</strong> en VFO B). Usa <strong>A/B</strong> (o <strong>F4</strong>) para intercambiar ambos receptores y <strong>SPLIT</strong> para operar con ambos.</li>
+          <li><strong>Teclado Directo y Diales:</strong> Pulsa directamente las teclas de banda (<strong>1.8</strong> a <strong>50</strong>) o las teclas de modo (<strong>SSB, CW, FSK, FM/AM, DATA</strong>). Gira el dial principal con la rueda del ratón para sintonizar VFO A, y usa la rueda <strong>MULTI</strong> para ajustar VFO B o pulsar <strong>STEP</strong>.</li>
+          <li><strong>Espectro y Clic Directo:</strong> Haz <strong>clic en cualquier punto del espectro o cascada</strong> para sintonizar al instante, o pulsa <strong>F6 / ENT / MHz</strong> para introducir una frecuencia en kHz. Pulsa <strong>F7 (SKIN ▾)</strong> para cambiar de transceptor.</li>
+        </ul>
+
+        <h4>2. Cómo usar el DX Cluster en tiempo real</h4>
+        <ul>
+          <li><strong>Abrir el Cluster:</strong> Con el equipo encendido, pulsa <strong>CLUSTER</strong> en la barra inferior de la pantalla LCD para cargar al instante los últimos spots activos en HF.</li>
+          <li><strong>Filtro Geográfico (🇪🇺 OÍDO EN EU/EA vs 🌍 MUNDO ENTERO):</strong> Por defecto se activa <strong>🇪🇺 OÍDO EN EU/EA</strong>, que prioriza las estaciones de España (<code>EA/EB/EC</code>) y Europa o los DX mundiales reportados desde receptores europeos. Púlsalo si quieres ver el listado mundial completo.</li>
+          <li><strong>Filtros combinados de Modo y Banda:</strong> Los botones iluminados en azul muestran tu selección activa. Combina cualquier <strong>Modo</strong> (<code>TODOS</code>, <code>SSB</code>, <code>CW</code>, <code>DATA</code>) con cualquier <strong>Banda</strong> (<code>80m</code>, <code>40m</code>, bandas WARC <code>30m</code>, <code>17m</code>, <code>12m</code> y altas <code>20m</code>, <code>15m</code>, <code>10m</code>).</li>
+          <li><strong>Sintonía con un clic y actualización:</strong> Haz <strong>clic sobre cualquier indicativo</strong> de la lista para cerrar el panel y sintonizar automáticamente esa frecuencia y modo en el equipo (y en el WebSDR inferior si está abierto). Pulsa <strong>↻</strong> para refrescar los spots en cualquier momento.</li>
+        </ul>
+
+        <h4>3. Conexión con Receptores WebSDR (Slots y Sincronización)</h4>
+        <ul>
+          <li><strong>Slots HTTPS y HTTP:</strong> <strong>Slot 1</strong> y <strong>Slot 2</strong> vienen preconfigurados con receptores <strong>HTTPS</strong> listos para usar con <strong>📺 Incrustar SDR aquí</strong> o <strong>↗ Abrir SDR directo</strong>. Guarda tus propias URLs desde <strong>🌍 Mapa KiwiSDR</strong> en los Slots 3 a 6. Para receptores <code>http://</code> sin cifrar, ábrelos en pestaña aparte o permite <em>Contenido no seguro</em> en Chrome/Edge.</li>
+          <li><strong>Sincronización Unidireccional (Frontal → WebSDR):</strong> Cualquier cambio de frecuencia, banda o modo en el frontal se envía automáticamente al receptor WebSDR inferior. Por seguridad del navegador, el movimiento inverso (clicar dentro de la cascada del WebSDR hacia el frontal) no es posible directamente salvo mediante un complemento opcional externo en Windows.</li>
+        </ul>
       </div>
       <div id="manualContentEn" style="display:none;">
-        <p><strong>TS-890S Direct Keypad:</strong> Click any direct band button (<strong>1.8</strong> to <strong>50</strong>) or mode button (<strong>SSB, CW, FSK, FM/AM, DATA</strong>). Press <strong>F7 (SKIN)</strong> below the screen to switch between <strong>Kenwood TS-890S</strong>, <strong>ICOM IC-7300MK2+</strong>, and <strong>Elecraft K4</strong>.</p>
+        <h4>1. Kenwood TS-890S Front Panel, Analog S-Meter &amp; VFO A/B</h4>
+        <ul>
+          <li><strong>Power &amp; Default Frequencies:</strong> Click <strong>POWER</strong> to turn on the transceiver (starts on <strong>7.085.000 LSB</strong> in VFO A and stores <strong>14.255.000 USB</strong> in VFO B). Press <strong>A/B</strong> (or <strong>F4</strong>) to swap both VFOs and <strong>SPLIT</strong> for split operation.</li>
+          <li><strong>Direct Keypad &amp; Dials:</strong> Click any direct band button (<strong>1.8</strong> to <strong>50</strong>) or mode button (<strong>SSB, CW, FSK, FM/AM, DATA</strong>). Scroll your mouse wheel over the main VFO dial to tune VFO A, and use the <strong>MULTI</strong> knob to tune VFO B or click for <strong>STEP</strong>.</li>
+          <li><strong>Spectrum &amp; Click Tuning:</strong> <strong>Click anywhere on the spectrum or waterfall</strong> to tune immediately, or press <strong>F6 / ENT / MHz</strong> to type a frequency in kHz. Click <strong>F7 (SKIN ▾)</strong> to switch transceivers.</li>
+        </ul>
+
+        <h4>2. How to use the Live DX Cluster</h4>
+        <ul>
+          <li><strong>Opening the Cluster:</strong> With the transceiver powered on, click <strong>CLUSTER</strong> on the bottom LCD bar to load the latest live HF spots immediately.</li>
+          <li><strong>Geographic Filter (🇪🇺 HEARD IN EU/EA vs 🌍 WORLDWIDE):</strong> By default, <strong>🇪🇺 OÍDO EN EU/EA</strong> is active, prioritizing stations in Spain (<code>EA/EB/EC</code>) and Europe or worldwide DX spotted by European stations. Click it to toggle the full global spot list.</li>
+          <li><strong>Combined Mode &amp; Band Filters:</strong> Highlighted blue buttons indicate your active selection. Combine any <strong>Mode</strong> (<code>TODOS/ALL</code>, <code>SSB</code>, <code>CW</code>, <code>DATA</code>) with any <strong>Band</strong> (<code>80m</code>, <code>40m</code>, WARC bands <code>30m</code>, <code>17m</code>, <code>12m</code>, and upper bands <code>20m</code>, <code>15m</code>, <code>10m</code>).</li>
+          <li><strong>One-Click Tuning &amp; Refresh:</strong> <strong>Click on any callsign</strong> in the list to close the panel and automatically tune the transceiver (and the embedded WebSDR below, if open) to that exact frequency and mode. Click <strong>↻</strong> anytime to refresh spots.</li>
+        </ul>
+
+        <h4>3. WebSDR Connection (Slots &amp; Synchronization)</h4>
+        <ul>
+          <li><strong>HTTPS &amp; HTTP Slots:</strong> <strong>Slot 1</strong> and <strong>Slot 2</strong> come preloaded with <strong>HTTPS</strong> receivers ready for <strong>📺 Embed SDR here</strong> or <strong>↗ Open SDR directly</strong>. Save your own URLs from <strong>🌍 KiwiSDR Map</strong> into Slots 3–6. For unencrypted <code>http://</code> receivers, open them in a new tab or allow <em>Insecure content</em> in your browser's site settings.</li>
+          <li><strong>One-Way Synchronization (Front Panel → WebSDR):</strong> Any frequency, band, or mode change on the front panel is automatically sent to the embedded WebSDR below. Due to browser security policies, reverse synchronization (from clicks inside the WebSDR waterfall back to the front panel) is not possible directly unless an optional external Windows helper add-on is installed.</li>
+        </ul>
       </div>
+      <div style="text-align:right; margin-top:16px;">
+        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
+      </div>
+    </div>
+  </div>
+
     </div>
   </div>
 
@@ -436,7 +516,7 @@
     <div class="active-ctrl knob-rit" id="knobRit" onwheel="adjustRit(event)" title="Rueda ratón: Ajuste RIT/XIT"></div>
     <div class="active-ctrl knob-af"  id="knobAf"  onwheel="adjustGain(event)" title="Rueda ratón: Nivel AF"><span id="afLabel">85%</span></div>
 
-    <!-- Pantalla TFT Multifunción Kenwood TS-890S -->
+        <!-- Pantalla TFT Multifunción Kenwood TS-890S -->
     <div class="lcd-screen powered-off" id="lcdScreen">
       <div class="kw-upper-grid">
         <div class="kw-smeter-box">
@@ -448,14 +528,13 @@
             <span style="margin-left:auto;color:#cbd5e1;">100W</span>
           </div>
           <canvas id="smeterCanvas"></canvas>
-            <div class="kw-smeter-bot">
+          <div class="kw-smeter-bot">
             <span class="kw-pill" id="pillNr">NR1</span>
             <span class="kw-pill" id="pillNb1">NB1</span>
             <span class="kw-pill" id="pillNb2">NB2</span>
             <span id="modeTagA">LSB</span>
-            <span id="freqDisplayA">7.005.000</span>
+            <span id="freqDisplayA">7.085.000</span>
           </div>
-
         </div>
 
         <div class="kw-mid-col">
@@ -469,6 +548,7 @@
             </div>
             <div class="kw-rit-val" id="ritValDisplay">0.000</div>
           </div>
+          <div onclick="openClusterMenu()" style="background:#052e16;border:1px solid #22c55e;color:#4ade80;font-weight:bold;text-align:center;border-radius:2px;padding:1px 0;cursor:pointer;font-size:clamp(6px, 0.6vw, 8px);" title="Abrir DX Cluster EU/EA">📡 CLUSTER</div>
           <div class="kw-split-tag" id="splitTag">SPLIT</div>
         </div>
 
@@ -482,7 +562,7 @@
           <div style="text-align:right;">
             <span style="color:#94a3b8;margin-right:4px;" id="modeTagB">USB</span>
             <span style="background:#38bdf8;color:#000;font-weight:bold;padding:0 3px;border-radius:2px;">B</span>
-            <div class="kw-freq-sub" id="freqDisplayB">14.200.000</div>
+            <div class="kw-freq-sub" id="freqDisplayB">14.255.000</div>
           </div>
         </div>
 
@@ -495,9 +575,9 @@
         </div>
       </div>
 
-      <div class="kw-scope-box">
+      <div class="kw-scope-box" onclick="clickScopeTune(event)" style="cursor: crosshair;" title="Clic: Sintonizar en espectro">
         <canvas id="kwCanvas"></canvas>
-        <div class="kw-fkeys-bar">
+        <div class="kw-fkeys-bar" onclick="event.stopPropagation()">
           <div class="kw-fkey-lbl" onclick="cycleFilter()">WIDTH</div>
           <div class="kw-fkey-lbl" onclick="cycleMode()">S.MODE</div>
           <div class="kw-fkey-lbl" onclick="cycleStep()">RATE</div>
@@ -517,14 +597,46 @@
           <button class="ov-btn" onclick="cambiarSkin('sdr7300.html')">📻 ICOM IC-7300MK2+</button>
           <button class="ov-btn" onclick="cambiarSkin('sdrk4.html')">📻 Elecraft K4</button>
           <button class="ov-btn current-skin" onclick="toggleOverlay('skinOverlay')">📻 Kenwood TS-890S</button>
-                    <button class="ov-btn" onclick="cambiarSkin('sdrftx1.html')">📻 Yaesu FTX-1</button>
-
-         <button class="ov-btn" onclick="cambiarSkin('sdrflex.html')">📻 Flex 8400M</button>
-
+          <button class="ov-btn" onclick="cambiarSkin('sdrftx1.html')">📻 Yaesu FTX-1</button>
+          <button class="ov-btn" onclick="cambiarSkin('sdrflex.html')">📻 Flex 8400M</button>
         </div>
       </div>
+
+      <!-- Overlay DX Cluster en tiempo real -->
+      <div class="lcd-overlay" id="clusterOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:#4ade80;font-size:11px;">📡 DX CLUSTER EU/EA</strong>
+          <div style="display:flex;gap:4px;">
+            <button class="ov-btn" id="btnSoloEu" style="padding:2px 6px;border-color:#facc15;color:#facc15;" onclick="toggleSoloEuropa()">🇪🇺 OÍDO EN EU/EA</button>
+            <button class="ov-btn" style="padding:2px 7px;" onclick="cargarDxCluster()">↻</button>
+            <button class="ov-btn" style="padding:2px 7px;" onclick="toggleOverlay('clusterOverlay')">CERRAR</button>
+          </div>
+        </div>
+        <div class="cluster-filter-bar">
+          <button class="ov-btn filter-active" id="mod-ALL"  style="padding:2px 6px;" onclick="filtrarModoCluster('ALL')">TODOS</button>
+          <button class="ov-btn"               id="mod-SSB"  style="padding:2px 6px;" onclick="filtrarModoCluster('SSB')">SSB</button>
+          <button class="ov-btn"               id="mod-CW"   style="padding:2px 6px;" onclick="filtrarModoCluster('CW')">CW</button>
+          <button class="ov-btn"               id="mod-DATA" style="padding:2px 6px;" onclick="filtrarModoCluster('DATA')">DATA</button>
+        </div>
+        <div class="cluster-filter-bar">
+          <button class="ov-btn filter-active" id="bnd-ALL" style="padding:2px 5px;" onclick="filtrarBandaCluster('ALL')">BANDAS</button>
+          <button class="ov-btn"               id="bnd-80M" style="padding:2px 5px;" onclick="filtrarBandaCluster('80M')">80m</button>
+          <button class="ov-btn"               id="bnd-40M" style="padding:2px 5px;" onclick="filtrarBandaCluster('40M')">40m</button>
+          <button class="ov-btn"               id="bnd-30M" style="padding:2px 5px;" onclick="filtrarBandaCluster('30M')">30m</button>
+          <button class="ov-btn"               id="bnd-20M" style="padding:2px 5px;" onclick="filtrarBandaCluster('20M')">20m</button>
+          <button class="ov-btn"               id="bnd-17M" style="padding:2px 5px;" onclick="filtrarBandaCluster('17M')">17m</button>
+          <button class="ov-btn"               id="bnd-15M" style="padding:2px 5px;" onclick="filtrarBandaCluster('15M')">15m</button>
+          <button class="ov-btn"               id="bnd-12M" style="padding:2px 5px;" onclick="filtrarBandaCluster('12M')">12m</button>
+          <button class="ov-btn"               id="bnd-10M" style="padding:2px 5px;" onclick="filtrarBandaCluster('10M')">10m</button>
+        </div>
+        <div class="cluster-list" id="clusterList">
+          <div style="padding:12px;text-align:center;color:#94a3b8;font-size:11px;">Pulsa ↻ para cargar spots DX en vivo...</div>
+        </div>
+      </div>
+
     </div>
   </div>
+
 
   <div class="sdr-frame-container" id="sdrFrameBox">
     <iframe id="sdrIframe" src=""></iframe>
@@ -534,8 +646,9 @@
 <!-- CUARTA PARTE (TRAMO A): CONTROLES DEL KENWOOD TS-890S                 -->
 <!-- ===================================================================== -->
 <script>
-  let freqA = 7005000;
-  let freqB = 14200000;
+    let freqA = 7085000;
+        let freqB = 14255000;
+
   const modes = ['LSB', 'USB', 'CW', 'DATA', 'AM', 'FM'];
   let modeIdxA = 0;
   let modeIdxB = 1;
@@ -602,13 +715,23 @@
     updateDisplay(true);
   }
 
-  function tuneVfoB(e) {
+    function tuneVfoB(e) {
     e.preventDefault();
     if (!isPowered) return;
     const dir = e.deltaY < 0 ? 1 : -1;
     freqB = Math.max(100000, freqB + dir * steps[stepIdx]);
     updateDisplay(false);
   }
+
+  function clickScopeTune(e) {
+    if (!isPowered || isLocked) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width - 0.5;
+    const delta = Math.round((relX * 100000) / steps[stepIdx]) * steps[stepIdx];
+    freqA = Math.max(100000, freqA + delta);
+    updateDisplay(true);
+  }
+
 
   function adjustRit(e) {
     e.preventDefault();
@@ -961,15 +1084,18 @@
     localStorage.setItem('ic7300_slots', JSON.stringify(sdrSlots));
     document.getElementById('sdrCustomUrl').value = url;
   }
-  function getSdrUrl() {
+    
+function getSdrUrl() {
     const id = document.getElementById('sdrSelector').value;
     let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
     if (!baseUrl) return '';
     if (!/^https?:\/\//i.test(baseUrl)) baseUrl = 'https://' + baseUrl;
     const khz = (freqA / 1000).toFixed(2);
-    const mode = modes[modeIdxA].toLowerCase().replace('data', 'usb');
+    const rawMode = modes[modeIdxA].toUpperCase();
+    const mode = (rawMode === 'DATA' ? 'usb' : rawMode.toLowerCase());
     return /kiwisdr|kiwi\.|:8073|:8075|888/i.test(baseUrl) ? `${baseUrl}/?f=${khz}${mode}` : `${baseUrl}/#freq=${freqA},mod=${mode}`;
   }
+
   function openExternalSDR() {
     const url = getSdrUrl();
     if (!url) { alert('Pega primero la URL de un receptor SDR.'); return; }
@@ -988,6 +1114,230 @@
       iframe.src = url; box.style.display = 'block';
     }
   }
+
+
+  /* ===================================================================== */
+  /* PUENTE RECEPTOR PARA AUTOHOTKEY (CTRL + SHIFT + V)                    */
+  /* ===================================================================== */
+  const ahkBridge = document.createElement('input');
+  ahkBridge.type = 'text';
+  ahkBridge.id = 'ahkBridgeInput';
+  ahkBridge.style.cssText = 'position:fixed;top:-100px;left:-100px;opacity:0;';
+  document.body.appendChild(ahkBridge);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'V') {
+      e.preventDefault();
+      ahkBridge.value = '';
+      ahkBridge.focus();
+    }
+  });
+
+  ahkBridge.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const texto = ahkBridge.value.trim().toUpperCase();
+      ahkBridge.value = '';
+      ahkBridge.blur();
+
+      const matchNum = texto.match(/(\d+(?:[.,]\d+)?)/);
+      if (!matchNum) return;
+
+      const num = parseFloat(matchNum[1].replace(',', '.'));
+      if (isNaN(num) || num <= 0) return;
+
+      const hz = num < 1000000 ? Math.round(num * 1000) : Math.round(num);
+
+      let detectedMode = null;
+      const modeMatch = texto.match(/\b(USB|LSB|CW|DATA|AM|FM)\b/);
+      if (modeMatch) {
+        detectedMode = modeMatch[1];
+      } else {
+        if (hz >= 144000000) detectedMode = 'FM';
+        else if ((hz >= 3500000 && hz <= 3570000) || (hz >= 7000000 && hz <= 7040000) || (hz >= 14000000 && hz <= 14070000) || (hz >= 21000000 && hz <= 21070000) || (hz >= 28000000 && hz <= 28070000)) detectedMode = 'CW';
+        else if (hz >= 26965000 && hz <= 27405000) detectedMode = 'AM';
+        else if (hz < 10000000) detectedMode = 'LSB';
+        else detectedMode = 'USB';
+      }
+
+      freqA = hz;
+      const mIndex = modes.indexOf(detectedMode);
+      if (mIndex !== -1) modeIdxA = mIndex;
+
+      if (!isPowered) togglePower();
+      updateDisplay(false);
+    }
+  });
+
+  /* ===================================================================== */
+  /* DX CLUSTER EN TIEMPO REAL (POTA + SOTA) ADAPTADO A KENWOOD TS-890S    */
+  /* ===================================================================== */
+  let dxSpotsCache = [];
+  let dxFiltroModo = 'ALL';
+  let dxFiltroBanda = 'ALL';
+  let dxSoloEuropa = true;
+
+  const REGEX_PREFIJOS_EU = /^(EA|EB|EC|ED|EE|EF|EG|EH|AM|AN|AO|CT|CS|CU|F|TM|TK|G|M|2E|GM|GW|GI|GD|GJ|GU|EI|EJ|I|IK|IZ|IU|IW|IN3|IS0|DL|DA|DB|DC|DD|DF|DG|DH|DJ|DK|DM|DN|DO|DP|DQ|DR|ON|OO|OP|OQ|OR|OS|OT|PA|PB|PC|PD|PE|PF|PG|PH|PI|HB|HE|OE|OK|OL|OM|SP|SN|SO|SQ|SR|3Z|HF|OZ|OU|OV|OW|XP|SM|SA|SB|SC|SD|SE|SF|SG|SH|SI|SJ|SK|SL|7S|8S|OH|OF|OG|OI|LA|LB|LC|LD|LE|LF|LG|LH|LI|LJ|LK|LL|LM|LN|SV|SW|SX|SY|SZ|J4|YU|YT|9A|S5|YO|YP|YQ|YR|LZ|HA|HG|Z3|E7|T9|4O|ZA|ER|UR|UT|UX|UY|US|YL|ES|LY)[0-9]/i;
+
+  function openClusterMenu() {
+    if (!isPowered) return;
+    toggleOverlay('clusterOverlay');
+    if (dxSpotsCache.length === 0) cargarDxCluster();
+  }
+
+  function filtrarModoCluster(modo) {
+    dxFiltroModo = modo;
+    ['ALL', 'SSB', 'CW', 'DATA'].forEach(m => {
+      const btn = document.getElementById('mod-' + m);
+      if (btn) btn.classList.toggle('filter-active', m === modo);
+    });
+    renderizarSpotsCluster();
+  }
+
+  function filtrarBandaCluster(banda) {
+    dxFiltroBanda = banda;
+    ['ALL', '80M', '40M', '30M', '20M', '17M', '15M', '12M', '10M'].forEach(b => {
+      const btn = document.getElementById('bnd-' + b);
+      if (btn) btn.classList.toggle('filter-active', b === banda);
+    });
+    renderizarSpotsCluster();
+  }
+
+  function toggleSoloEuropa() {
+    dxSoloEuropa = !dxSoloEuropa;
+    const btn = document.getElementById('btnSoloEu');
+    btn.textContent = dxSoloEuropa ? '🇪🇺 OÍDO EN EU/EA' : '🌍 MUNDO ENTERO';
+    btn.style.borderColor = dxSoloEuropa ? '#facc15' : '#38bdf8';
+    btn.style.color = dxSoloEuropa ? '#facc15' : '#38bdf8';
+    renderizarSpotsCluster();
+  }
+
+  function inferirModoSpot(khz, info) {
+    const txt = (info || '').toUpperCase();
+    if (/\bCW\b/.test(txt)) return 'CW';
+    if (/\b(FT8|FT4|RTTY|PSK|DATA|DIGI|JS8|SSTV|JT65)\b/.test(txt)) return 'DATA';
+    if (/\bUSB\b/.test(txt)) return 'USB';
+    if (/\bLSB\b/.test(txt)) return 'LSB';
+    if (/\bAM\b/.test(txt)) return 'AM';
+    if (/\bFM\b/.test(txt)) return 'FM';
+    const f = parseFloat(khz);
+    if ((f >= 3500 && f <= 3570) || (f >= 7000 && f <= 7040) || (f >= 10100 && f <= 10130) || (f >= 14000 && f <= 14070) || (f >= 18068 && f <= 18095) || (f >= 21000 && f <= 21070) || (f >= 24890 && f <= 24915) || (f >= 28000 && f <= 28070)) return 'CW';
+    if ((f >= 3570 && f <= 3600) || (f >= 7040 && f <= 7080) || (f >= 10130 && f <= 10150) || (f >= 14070 && f <= 14112) || (f >= 18095 && f <= 18110) || (f >= 21070 && f <= 21140) || (f >= 24915 && f <= 24930) || (f >= 28070 && f <= 28190)) return 'DATA';
+    return f < 10000 ? 'LSB' : 'USB';
+  }
+
+  async function cargarDxCluster() {
+    const lista = document.getElementById('clusterList');
+    lista.innerHTML = '<div style="padding:12px;text-align:center;color:#38bdf8;font-size:11px;">Cargando spots DX en tiempo real...</div>';
+
+    const urlPota = 'https://' + 'api.pota.app' + '/spot/activator';
+    const urlSota = 'https://' + 'api2.sota.org.uk' + '/api/spots/50/all';
+    let spots = [];
+
+    try {
+      const [resPota, resSota] = await Promise.allSettled([fetch(urlPota), fetch(urlSota)]);
+
+      if (resPota.status === 'fulfilled' && resPota.value.ok) {
+        const dataPota = await resPota.value.json();
+        dataPota.forEach(s => {
+          const fKhz = parseFloat(s.frequency);
+          const call = (s.activator || 'DX').toUpperCase();
+          const spotter = (s.spotter || s.reference || 'POTA').toUpperCase();
+          if (!isNaN(fKhz) && fKhz > 0) {
+            spots.push({
+              call: call,
+              khz: fKhz.toFixed(1),
+              hz: Math.round(fKhz * 1000),
+              mode: inferirModoSpot(fKhz, s.mode || s.comments),
+              spotter: spotter,
+              time: (s.spotTime || '').substring(11, 16) + 'Z',
+              isEuHeard: REGEX_PREFIJOS_EU.test(spotter) || REGEX_PREFIJOS_EU.test(call) || /^(EA|CT|F|G|I|DL|ON|PA|HB|OE|OK|OM|SP|OZ|SM|OH|LA|SV|9A|S5|YO|LZ|HA|EI)-/i.test(s.reference || '')
+            });
+          }
+        });
+      }
+
+      if (resSota.status === 'fulfilled' && resSota.value.ok) {
+        const dataSota = await resSota.value.json();
+        dataSota.forEach(s => {
+          const fKhz = parseFloat(s.frequency) * 1000;
+          const call = (s.activatorCallsign || 'DX').toUpperCase();
+          const assoc = (s.associationCode || '').toUpperCase();
+          const spotter = (s.callsign || assoc || 'SOTA').toUpperCase();
+          if (!isNaN(fKhz) && fKhz > 0) {
+            spots.push({
+              call: call,
+              khz: fKhz.toFixed(1),
+              hz: Math.round(fKhz * 1000),
+              mode: inferirModoSpot(fKhz, s.mode || s.comments),
+              spotter: spotter,
+              time: (s.timeStamp || '').substring(11, 16) + 'Z',
+              isEuHeard: REGEX_PREFIJOS_EU.test(spotter) || REGEX_PREFIJOS_EU.test(call) || /^(EA|CT|F|G|GM|GW|GI|EI|I|DL|DM|ON|PA|HB|OE|OK|OM|SP|OZ|SM|OH|LA|SV|9A|S5|YO|LZ|HA)/i.test(assoc)
+            });
+          }
+        });
+      }
+
+      if (spots.length === 0) throw new Error('Sin spots');
+
+      spots.sort((a, b) => {
+        const eaA = /^EA|EB|EC|ED/i.test(a.spotter) || /^EA|EB|EC|ED/i.test(a.call) ? 2 : (a.isEuHeard ? 1 : 0);
+        const eaB = /^EA|EB|EC|ED/i.test(b.spotter) || /^EA|EB|EC|ED/i.test(b.call) ? 2 : (b.isEuHeard ? 1 : 0);
+        return eaB - eaA;
+      });
+
+      dxSpotsCache = spots;
+      renderizarSpotsCluster();
+    } catch (err) {
+      lista.innerHTML = '<div style="padding:10px;text-align:center;color:#f87171;font-size:10px;">Sin respuesta del servidor DX. Pulsa ↻ para reintentar.</div>';
+    }
+  }
+
+  function renderizarSpotsCluster() {
+    const lista = document.getElementById('clusterList');
+    const filtrados = dxSpotsCache.filter(s => {
+      if (dxSoloEuropa && !s.isEuHeard) return false;
+      if (dxFiltroModo === 'SSB' && s.mode !== 'LSB' && s.mode !== 'USB') return false;
+      if (dxFiltroModo === 'CW'  && s.mode !== 'CW') return false;
+      if (dxFiltroModo === 'DATA' && s.mode !== 'DATA') return false;
+
+      if (dxFiltroBanda === '80M' && (s.hz < 3500000 || s.hz > 4000000)) return false;
+      if (dxFiltroBanda === '40M' && (s.hz < 7000000 || s.hz > 7300000)) return false;
+      if (dxFiltroBanda === '30M' && (s.hz < 10100000 || s.hz > 10150000)) return false;
+      if (dxFiltroBanda === '20M' && (s.hz < 14000000 || s.hz > 14350000)) return false;
+      if (dxFiltroBanda === '17M' && (s.hz < 18068000 || s.hz > 18168000)) return false;
+      if (dxFiltroBanda === '15M' && (s.hz < 21000000 || s.hz > 21450000)) return false;
+      if (dxFiltroBanda === '12M' && (s.hz < 24890000 || s.hz > 24990000)) return false;
+      if (dxFiltroBanda === '10M' && (s.hz < 28000000 || s.hz > 29700000)) return false;
+      return true;
+    });
+
+    if (filtrados.length === 0) {
+      lista.innerHTML = '<div style="padding:10px;text-align:center;color:#94a3b8;font-size:10px;">Sin spots con este filtro. Pulsa 🌍 MUNDO ENTERO o cambia de banda/modo.</div>';
+      return;
+    }
+
+    lista.innerHTML = filtrados.slice(0, 60).map(s => `
+      <div class="cluster-row" onclick="sintonizarSpotCluster(${s.hz}, '${s.mode}')">
+        <span class="cluster-call">${s.isEuHeard ? '🇪🇺 ' : ''}${s.call}</span>
+        <span class="cluster-freq">${s.khz} kHz</span>
+        <span class="cluster-mode">${s.mode}</span>
+        <span class="cluster-spotter">de ${s.spotter}</span>
+        <span class="cluster-time">${s.time}</span>
+      </div>
+    `).join('');
+  }
+
+  function sintonizarSpotCluster(hz, mode) {
+    freqA = hz;
+    const mIdx = modes.indexOf(mode);
+    if (mIdx !== -1) modeIdxA = mIdx;
+    document.getElementById('clusterOverlay').classList.remove('open');
+    updateDisplay(true);
+  }
+
+
+
 
   const savedLang = localStorage.getItem('sdr_ui_lang');
   if (savedLang) setUiLang(savedLang);
