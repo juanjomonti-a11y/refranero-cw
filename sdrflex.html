@@ -229,6 +229,42 @@
     margin-bottom: 14px;
   }
   .info-modal-header h3 { margin: 0; color: var(--neon-blue); font-size: 1.15rem; }
+
+  /* Panel DX Cluster integrado en SmartSDR */
+  .cluster-list {
+    flex: 1;
+    overflow-y: auto;
+    margin: 4px 0;
+    border: 1px solid #1e3a5f;
+    background: #02060d;
+    border-radius: 3px;
+  }
+  .cluster-row {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 0.7fr 1.1fr 0.7fr;
+    padding: 3px 6px;
+    border-bottom: 1px solid #0f172a;
+    font-size: clamp(7.5px, 0.78vw, 10.5px);
+    cursor: pointer;
+    align-items: center;
+  }
+  .cluster-row:hover { background: rgba(0, 210, 255, 0.22); }
+  .cluster-call { color: #38bdf8; font-weight: 800; }
+  .cluster-freq { color: #facc15; font-family: monospace; font-weight: bold; }
+  .cluster-mode { color: #00ff66; font-weight: bold; }
+  .cluster-spotter { color: #94a3b8; font-size: 0.9em; }
+  .cluster-time { color: #64748b; text-align: right; font-family: monospace; }
+  .cluster-filter-bar { display: flex; gap: 4px; flex-wrap: wrap; }
+  .cluster-filter-bar .ov-btn.filter-active {
+    background: var(--neon-blue) !important;
+    color: #000 !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 0 8px var(--neon-blue);
+  }
+
+
+
+
 </style>
 </head>
 
@@ -343,14 +379,16 @@
             <div class="flex-meter-line"><div class="flex-meter-fill-s" id="smeterA"></div></div>
             <div class="flex-scale-s"><span>S</span><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span></div>
             <div class="flex-dsp-strip">
-              <span class="lit" id="modeTagA">USB</span>
+              <span class="lit" id="modeTagA">LSB</span>
+
               <span class="lit" id="pillFilt" onclick="event.stopPropagation(); cycleFilterSlice('A')">2.4k</span>
               <span id="pillPre" onclick="event.stopPropagation(); cyclePreamp()">PRE</span>
               <span id="pillNr" onclick="event.stopPropagation(); toggleNr()">NR</span>
               <span id="pillAtt" onclick="event.stopPropagation(); cyclePreamp()">ATT</span>
               <span>AGC-M</span>
             </div>
-            <div class="flex-big-freq" id="freqDisplayA" onclick="event.stopPropagation(); selectSlice('A'); promptFreq();" title="Clic: Introducir frecuencia Slice A">14.255.000</div>
+            <div class="flex-big-freq" id="freqDisplayA" onclick="event.stopPropagation(); selectSlice('A'); promptFreq();" title="Clic: Introducir frecuencia Slice A">7.085.000</div>
+
 
           </div>
         </div>
@@ -380,14 +418,16 @@
             <div class="flex-meter-line"><div class="flex-meter-fill-s" id="smeterB"></div></div>
             <div class="flex-scale-s"><span>S</span><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span></div>
             <div class="flex-dsp-strip">
-              <span class="lit" id="modeTagB">LSB</span>
+              <span class="lit" id="modeTagB">USB</span>
+
               <span class="lit" id="pillFiltB" onclick="event.stopPropagation(); cycleFilterSlice('B')">2.4k</span>
               <span id="pillPreB" onclick="event.stopPropagation(); cyclePreamp()">PRE</span>
               <span id="pillNrB" onclick="event.stopPropagation(); toggleNr()">NR</span>
               <span id="pillAttB" onclick="event.stopPropagation(); cyclePreamp()">ATT</span>
               <span>AGC-M</span>
             </div>
-            <div class="flex-big-freq" id="freqDisplayB" onclick="event.stopPropagation(); selectSlice('B'); promptFreq();" title="Clic: Introducir frecuencia Slice B">7.120.000</div>
+            <div class="flex-big-freq" id="freqDisplayB" onclick="event.stopPropagation(); selectSlice('B'); promptFreq();" title="Clic: Introducir frecuencia Slice B">14.255.000</div>
+
 
           </div>
         </div>
@@ -398,20 +438,20 @@
         <canvas id="flexCanvas"></canvas>
       </div>
 
-            <!-- Barra inferior negra -->
+                  <!-- Barra inferior negra -->
       <div class="flex-orig-footer">
         <span class="flex-foot-link" onclick="cycleBand()">◀ DISPLAY</span>
         <div class="flex-foot-tools" style="margin: 0 auto;">
           <span class="flex-mini-pill" onclick="cycleBand()">BAND</span>
           <span class="flex-mini-pill" onclick="cycleMode()">MODE</span>
           <span class="flex-mini-pill" onclick="promptFreq()" style="border-color:#00e5ff;color:#00e5ff;">FREQ</span>
+          <span class="flex-mini-pill" onclick="openClusterMenu()" style="border-color:#22c55e;color:#4ade80;">CLUSTER</span>
           <span class="flex-mini-pill" id="pillStepA" onclick="cycleStepSlice('A')">A:100Hz</span>
           <span class="flex-mini-pill" id="pillStepB" onclick="cycleStepSlice('B')">B:100Hz</span>
           <span class="flex-mini-pill skin-hl" onclick="toggleOverlay('skinOverlay')">SKIN ▾</span>
         </div>
         <span class="flex-foot-link" onclick="toggleOverlay('skinOverlay')">METERS ▶</span>
       </div>
-
 
       <!-- Selector SKIN -->
       <div class="lcd-overlay" id="skinOverlay">
@@ -427,34 +467,72 @@
           <button class="ov-btn current-skin" onclick="toggleOverlay('skinOverlay')">📻 Flex 8400M</button>
         </div>
       </div>
+
+            <!-- Overlay DX Cluster en tiempo real -->
+      <div class="lcd-overlay" id="clusterOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:#4ade80;font-size:11px;">📡 DX CLUSTER EU/EA · CLIC PARA SINTONIZAR</strong>
+          <div style="display:flex;gap:4px;">
+            <button class="ov-btn" id="btnSoloEu" style="padding:2px 6px;border-color:#facc15;color:#facc15;" onclick="toggleSoloEuropa()">🇪🇺 SOLO EU/EA: ON</button>
+            <button class="ov-btn" style="padding:2px 7px;" onclick="cargarDxCluster()">↻</button>
+            <button class="ov-btn" style="padding:2px 7px;" onclick="toggleOverlay('clusterOverlay')">CERRAR</button>
+          </div>
+        </div>
+                <!-- Filtros de Modo -->
+        <div class="cluster-filter-bar">
+          <button class="ov-btn filter-active" id="mod-ALL"  style="padding:2px 6px;" onclick="filtrarModoCluster('ALL')">TODOS</button>
+          <button class="ov-btn"               id="mod-SSB"  style="padding:2px 6px;" onclick="filtrarModoCluster('SSB')">SSB</button>
+          <button class="ov-btn"               id="mod-CW"   style="padding:2px 6px;" onclick="filtrarModoCluster('CW')">CW</button>
+          <button class="ov-btn"               id="mod-DATA" style="padding:2px 6px;" onclick="filtrarModoCluster('DATA')">DATA</button>
+        </div>
+        <!-- Filtros de Banda (80m + Clásicas + WARC) -->
+        <div class="cluster-filter-bar">
+          <button class="ov-btn filter-active" id="bnd-ALL" style="padding:2px 5px;" onclick="filtrarBandaCluster('ALL')">BANDAS</button>
+          <button class="ov-btn"               id="bnd-80M" style="padding:2px 5px;" onclick="filtrarBandaCluster('80M')">80m</button>
+          <button class="ov-btn"               id="bnd-40M" style="padding:2px 5px;" onclick="filtrarBandaCluster('40M')">40m</button>
+          <button class="ov-btn"               id="bnd-30M" style="padding:2px 5px;" onclick="filtrarBandaCluster('30M')">30m</button>
+          <button class="ov-btn"               id="bnd-20M" style="padding:2px 5px;" onclick="filtrarBandaCluster('20M')">20m</button>
+          <button class="ov-btn"               id="bnd-17M" style="padding:2px 5px;" onclick="filtrarBandaCluster('17M')">17m</button>
+          <button class="ov-btn"               id="bnd-15M" style="padding:2px 5px;" onclick="filtrarBandaCluster('15M')">15m</button>
+          <button class="ov-btn"               id="bnd-12M" style="padding:2px 5px;" onclick="filtrarBandaCluster('12M')">12m</button>
+          <button class="ov-btn"               id="bnd-10M" style="padding:2px 5px;" onclick="filtrarBandaCluster('10M')">10m</button>
+        </div>
+
+        <div class="cluster-list" id="clusterList">
+          <div style="padding:12px;text-align:center;color:#94a3b8;font-size:11px;">Pulsa ↻ para cargar spots DX en vivo...</div>
+        </div>
+      </div>
+
     </div>
   </div>
 
   <div class="sdr-frame-container" id="sdrFrameBox">
-    <iframe id="sdrIframe" src=""></iframe>
+    <iframe id="sdrIframe" src="" allow="autoplay"></iframe>
   </div>
 
 
+
 <script>
-  let activeSlice = 'A';
+    let activeSlice = 'A';
   let txSlice = 'A';
   let rxOnA = true;
   let rxOnB = false;
-  let freqA = 14255000;
-  let freqB = 7120000;
+  let freqA = 7085000;
+  let freqB = 14255000;
   const modes = ['USB', 'LSB', 'CW', 'DATA', 'AM', 'FM'];
-  let modeIdxA = 0;
-  let modeIdxB = 1;
+  let modeIdxA = 1;
+  let modeIdxB = 0;
 
   const bands = [
     { freq: 3705000, mode: 'LSB' },
-    { freq: 7120000, mode: 'LSB' },
+    { freq: 7085000, mode: 'LSB' },
     { freq: 14255000, mode: 'USB' },
     { freq: 21250000, mode: 'USB' },
     { freq: 28450000, mode: 'USB' },
     { freq: 50150000, mode: 'USB' }
   ];
-  let bandIdx = 2;
+  let bandIdx = 1;
+
 
   const steps = new Array(10, 100, 1000, 5000);
   let stepIdxA = 1;
@@ -1006,6 +1084,178 @@
       updateDisplay(false);
     }
   });
+
+     /* ===================================================================== */
+  /* SEXTA PARTE: DX CLUSTER EN TIEMPO REAL (POTA + SOTA) Y CIERRE         */
+  /* ===================================================================== */
+  let dxSpotsCache = [];
+  let dxFiltroModo = 'ALL';
+  let dxFiltroBanda = 'ALL';
+  let dxSoloEuropa = true;
+
+  const REGEX_PREFIJOS_EU = /^(EA|EB|EC|ED|EE|EF|EG|EH|AM|AN|AO|CT|CS|CU|F|TM|TK|G|M|2E|GM|GW|GI|GD|GJ|GU|EI|EJ|I|IK|IZ|IU|IW|IN3|IS0|DL|DA|DB|DC|DD|DF|DG|DH|DJ|DK|DM|DN|DO|DP|DQ|DR|ON|OO|OP|OQ|OR|OS|OT|PA|PB|PC|PD|PE|PF|PG|PH|PI|HB|HE|OE|OK|OL|OM|SP|SN|SO|SQ|SR|3Z|HF|OZ|OU|OV|OW|XP|SM|SA|SB|SC|SD|SE|SF|SG|SH|SI|SJ|SK|SL|7S|8S|OH|OF|OG|OI|LA|LB|LC|LD|LE|LF|LG|LH|LI|LJ|LK|LL|LM|LN|SV|SW|SX|SY|SZ|J4|YU|YT|9A|S5|YO|YP|YQ|YR|LZ|HA|HG|Z3|E7|T9|4O|ZA|ER|UR|UT|UX|UY|US|YL|ES|LY)[0-9]/i;
+
+  function openClusterMenu() {
+    if (!isPowered) return;
+    toggleOverlay('clusterOverlay');
+    if (dxSpotsCache.length === 0) cargarDxCluster();
+  }
+
+  function filtrarModoCluster(modo) {
+    dxFiltroModo = modo;
+    ['ALL', 'SSB', 'CW', 'DATA'].forEach(m => {
+      const btn = document.getElementById('mod-' + m);
+      if (btn) btn.classList.toggle('filter-active', m === modo);
+    });
+    renderizarSpotsCluster();
+  }
+
+  function filtrarBandaCluster(banda) {
+    dxFiltroBanda = banda;
+    ['ALL', '80M', '40M', '30M', '20M', '17M', '15M', '12M', '10M'].forEach(b => {
+      const btn = document.getElementById('bnd-' + b);
+      if (btn) btn.classList.toggle('filter-active', b === banda);
+    });
+    renderizarSpotsCluster();
+  }
+
+  function toggleSoloEuropa() {
+    dxSoloEuropa = !dxSoloEuropa;
+    const btn = document.getElementById('btnSoloEu');
+    btn.textContent = dxSoloEuropa ? '🇪🇺 OÍDO EN EU/EA' : '🌍 MUNDO ENTERO';
+    btn.style.borderColor = dxSoloEuropa ? '#facc15' : '#38bdf8';
+    btn.style.color = dxSoloEuropa ? '#facc15' : '#38bdf8';
+    renderizarSpotsCluster();
+  }
+
+  function inferirModoSpot(khz, info) {
+    const txt = (info || '').toUpperCase();
+    if (/\bCW\b/.test(txt)) return 'CW';
+    if (/\b(FT8|FT4|RTTY|PSK|DATA|DIGI|JS8|SSTV|JT65)\b/.test(txt)) return 'DATA';
+    if (/\bUSB\b/.test(txt)) return 'USB';
+    if (/\bLSB\b/.test(txt)) return 'LSB';
+    if (/\bAM\b/.test(txt)) return 'AM';
+    if (/\bFM\b/.test(txt)) return 'FM';
+    const f = parseFloat(khz);
+    if ((f >= 3500 && f <= 3570) || (f >= 7000 && f <= 7040) || (f >= 10100 && f <= 10130) || (f >= 14000 && f <= 14070) || (f >= 18068 && f <= 18095) || (f >= 21000 && f <= 21070) || (f >= 24890 && f <= 24915) || (f >= 28000 && f <= 28070)) return 'CW';
+    if ((f >= 3570 && f <= 3600) || (f >= 7040 && f <= 7080) || (f >= 10130 && f <= 10150) || (f >= 14070 && f <= 14112) || (f >= 18095 && f <= 18110) || (f >= 21070 && f <= 21140) || (f >= 24915 && f <= 24930) || (f >= 28070 && f <= 28190)) return 'DATA';
+    return f < 10000 ? 'LSB' : 'USB';
+  }
+
+  async function cargarDxCluster() {
+    const lista = document.getElementById('clusterList');
+    lista.innerHTML = '<div style="padding:12px;text-align:center;color:#38bdf8;font-size:11px;">Cargando spots DX en tiempo real...</div>';
+
+    const urlPota = 'https://' + 'api.pota.app' + '/spot/activator';
+    const urlSota = 'https://' + 'api2.sota.org.uk' + '/api/spots/50/all';
+    let spots = [];
+
+    try {
+      const [resPota, resSota] = await Promise.allSettled([fetch(urlPota), fetch(urlSota)]);
+
+      if (resPota.status === 'fulfilled' && resPota.value.ok) {
+        const dataPota = await resPota.value.json();
+        dataPota.forEach(s => {
+          const fKhz = parseFloat(s.frequency);
+          const call = (s.activator || 'DX').toUpperCase();
+          const spotter = (s.spotter || s.reference || 'POTA').toUpperCase();
+          if (!isNaN(fKhz) && fKhz > 0) {
+            spots.push({
+              call: call,
+              khz: fKhz.toFixed(1),
+              hz: Math.round(fKhz * 1000),
+              mode: inferirModoSpot(fKhz, s.mode || s.comments),
+              spotter: spotter,
+              time: (s.spotTime || '').substring(11, 16) + 'Z',
+              isEuHeard: REGEX_PREFIJOS_EU.test(spotter) || REGEX_PREFIJOS_EU.test(call) || /^(EA|CT|F|G|I|DL|ON|PA|HB|OE|OK|OM|SP|OZ|SM|OH|LA|SV|9A|S5|YO|LZ|HA|EI)-/i.test(s.reference || '')
+            });
+          }
+        });
+      }
+
+      if (resSota.status === 'fulfilled' && resSota.value.ok) {
+        const dataSota = await resSota.value.json();
+        dataSota.forEach(s => {
+          const fKhz = parseFloat(s.frequency) * 1000;
+          const call = (s.activatorCallsign || 'DX').toUpperCase();
+          const assoc = (s.associationCode || '').toUpperCase();
+          const spotter = (s.callsign || assoc || 'SOTA').toUpperCase();
+          if (!isNaN(fKhz) && fKhz > 0) {
+            spots.push({
+              call: call,
+              khz: fKhz.toFixed(1),
+              hz: Math.round(fKhz * 1000),
+              mode: inferirModoSpot(fKhz, s.mode || s.comments),
+              spotter: spotter,
+              time: (s.timeStamp || '').substring(11, 16) + 'Z',
+              isEuHeard: REGEX_PREFIJOS_EU.test(spotter) || REGEX_PREFIJOS_EU.test(call) || /^(EA|CT|F|G|GM|GW|GI|EI|I|DL|DM|ON|PA|HB|OE|OK|OM|SP|OZ|SM|OH|LA|SV|9A|S5|YO|LZ|HA)/i.test(assoc)
+            });
+          }
+        });
+      }
+
+      if (spots.length === 0) throw new Error('Sin spots');
+
+      spots.sort((a, b) => {
+        const eaA = /^EA|EB|EC|ED/i.test(a.spotter) || /^EA|EB|EC|ED/i.test(a.call) ? 2 : (a.isEuHeard ? 1 : 0);
+        const eaB = /^EA|EB|EC|ED/i.test(b.spotter) || /^EA|EB|EC|ED/i.test(b.call) ? 2 : (b.isEuHeard ? 1 : 0);
+        return eaB - eaA;
+      });
+
+      dxSpotsCache = spots;
+      renderizarSpotsCluster();
+    } catch (err) {
+      lista.innerHTML = '<div style="padding:10px;text-align:center;color:#f87171;font-size:10px;">Sin respuesta del servidor DX. Pulsa ↻ para reintentar.</div>';
+    }
+  }
+
+  function renderizarSpotsCluster() {
+    const lista = document.getElementById('clusterList');
+    const filtrados = dxSpotsCache.filter(s => {
+      if (dxSoloEuropa && !s.isEuHeard) return false;
+      if (dxFiltroModo === 'SSB' && s.mode !== 'LSB' && s.mode !== 'USB') return false;
+      if (dxFiltroModo === 'CW'  && s.mode !== 'CW') return false;
+      if (dxFiltroModo === 'DATA' && s.mode !== 'DATA') return false;
+
+      if (dxFiltroBanda === '80M' && (s.hz < 3500000 || s.hz > 4000000)) return false;
+      if (dxFiltroBanda === '40M' && (s.hz < 7000000 || s.hz > 7300000)) return false;
+      if (dxFiltroBanda === '30M' && (s.hz < 10100000 || s.hz > 10150000)) return false;
+      if (dxFiltroBanda === '20M' && (s.hz < 14000000 || s.hz > 14350000)) return false;
+      if (dxFiltroBanda === '17M' && (s.hz < 18068000 || s.hz > 18168000)) return false;
+      if (dxFiltroBanda === '15M' && (s.hz < 21000000 || s.hz > 21450000)) return false;
+      if (dxFiltroBanda === '12M' && (s.hz < 24890000 || s.hz > 24990000)) return false;
+      if (dxFiltroBanda === '10M' && (s.hz < 28000000 || s.hz > 29700000)) return false;
+      return true;
+    });
+
+    if (filtrados.length === 0) {
+      lista.innerHTML = '<div style="padding:10px;text-align:center;color:#94a3b8;font-size:10px;">Sin spots con este filtro. Pulsa 🌍 MUNDO ENTERO o cambia de banda/modo.</div>';
+      return;
+    }
+
+    lista.innerHTML = filtrados.slice(0, 60).map(s => `
+      <div class="cluster-row" onclick="sintonizarSpotCluster(${s.hz}, '${s.mode}')">
+        <span class="cluster-call">${s.isEuHeard ? '🇪🇺 ' : ''}${s.call}</span>
+        <span class="cluster-freq">${s.khz} kHz</span>
+        <span class="cluster-mode">${s.mode}</span>
+        <span class="cluster-spotter">de ${s.spotter}</span>
+        <span class="cluster-time">${s.time}</span>
+      </div>
+    `).join('');
+  }
+
+  function sintonizarSpotCluster(hz, mode) {
+    const mIdx = modes.indexOf(mode);
+    if (activeSlice === 'A') {
+      freqA = hz;
+      if (mIdx !== -1) modeIdxA = mIdx;
+    } else {
+      freqB = hz;
+      if (mIdx !== -1) modeIdxB = mIdx;
+    }
+    document.getElementById('clusterOverlay').classList.remove('open');
+    updateDisplay(true);
+  }
 
   const savedLang = localStorage.getItem('sdr_ui_lang');
   if (savedLang) setUiLang(savedLang);
