@@ -481,6 +481,40 @@
   .info-modal-box { background: #111622; border: 2px solid var(--neon-blue); border-radius: 10px; max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px 24px; color: #e2e8f0; line-height: 1.55; user-select: text; }
   .info-modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a3444; padding-bottom: 10px; margin-bottom: 14px; }
   .info-modal-header h3 { margin: 0; color: var(--neon-blue); font-size: 1.15rem; }
+
+  /* Panel DX Cluster integrado en Yaesu FTX-1 */
+  .cluster-list {
+    flex: 1;
+    overflow-y: auto;
+    margin: 4px 0;
+    border: 1px solid #2b3a4e;
+    background: #02060d;
+    border-radius: 3px;
+  }
+  .cluster-row {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 0.7fr 1.1fr 0.7fr;
+    padding: 3px 6px;
+    border-bottom: 1px solid #0f172a;
+    font-size: clamp(7.5px, 0.78vw, 10.5px);
+    cursor: pointer;
+    align-items: center;
+  }
+  .cluster-row:hover { background: rgba(0, 210, 255, 0.22); }
+  .cluster-call { color: #38bdf8; font-weight: 800; }
+  .cluster-freq { color: #facc15; font-family: monospace; font-weight: bold; }
+  .cluster-mode { color: #00ff66; font-weight: bold; }
+  .cluster-spotter { color: #94a3b8; font-size: 0.9em; }
+  .cluster-time { color: #64748b; text-align: right; font-family: monospace; }
+  .cluster-filter-bar { display: flex; gap: 3px; flex-wrap: wrap; }
+  .cluster-filter-bar .ov-btn.filter-active {
+    background: var(--neon-blue) !important;
+    color: #000 !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 0 8px var(--neon-blue);
+  }
+
+
 </style>
 </head>
 
@@ -515,24 +549,62 @@
     <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
   </div>
 
-  <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+    <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
     <div class="info-modal-box">
       <div class="info-modal-header">
         <h3 id="manualTitle">📖 Manual de Usuario · Yaesu FTX-1 Field Virtual</h3>
         <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
       </div>
       <div id="manualContentEs">
-        <p><strong>1. Encendido y Sintonía Doble VFO (MAIN / SUB):</strong> Pulsa <strong>POWER/LOCK</strong> a la izquierda para encender el transceptor. Haz clic sobre <strong>MAIN VFO</strong> o <strong>SUB VFO</strong> en pantalla para elegir cuál sintonizar con la rueda del ratón sobre el <strong>Dial Principal</strong>, o usa <strong>A/B</strong> y <strong>M►V</strong> en los botones superiores.</p>
-        <p><strong>2. Botones Superiores en Perspectiva:</strong> Usa <strong>BAND</strong> para recorrer las bandas HF/VHF/UHF (80m, 40m, 20m, 15m, 10m, 2m y 70cm), <strong>MODE</strong> para alternar entre <strong>USB, LSB, CW, DATA, AM y FM</strong>, y <strong>NB/NR</strong> para activar la reducción de ruido DSP.</p>
-        <p><strong>3. Espectro 3DSS y Selector SKIN:</strong> Pulsa <strong>DISP</strong> o la tecla táctil <strong>3DSS/2D</strong> para alternar entre el espectro tridimensional en perspectiva (3DSS) y el modo cascada 2D. Pulsa <strong>SKIN ▾</strong> en la esquina inferior derecha de la pantalla para cambiar entre <strong>ICOM IC-7300MK2+</strong>, <strong>Elecraft K4</strong>, <strong>Kenwood TS-890S</strong> y <strong>Yaesu FTX-1</strong>.</p>
+        <h4>1. Manejo del Frontal Yaesu FTX-1 Field, Doble VFO y Espectro 3DSS</h4>
+        <ul>
+          <li><strong>Encendido y Frecuencias Base:</strong> Pulsa <strong>POWER/LOCK</strong> a la izquierda para encender el transceptor (arranca en <strong>7.085.000 LSB</strong> en <strong>MAIN VFO</strong> y guarda <strong>14.255.000 USB</strong> en <strong>SUB VFO</strong>). Haz clic sobre cualquiera de los dos cuadros VFO en pantalla para seleccionarlo y sintonizarlo con el <strong>Dial Principal</strong>, o usa <strong>A/B</strong> y <strong>M►V</strong> en los botones superiores.</li>
+          <li><strong>Botones Superiores y Perillas:</strong> Usa <strong>BAND</strong> para cambiar de banda, <strong>MODE</strong> para alternar entre <strong>USB, LSB, CW, DATA, AM y FM</strong>, <strong>NB/NR</strong> para activar DNR, y <strong>SPLIT</strong> para operar con ambos VFO. Pulsa <strong>QMB</strong> o <strong>V/M</strong> para escribir una frecuencia exacta en kHz.</li>
+          <li><strong>Espectro 3DSS / 2D y Clic Directo:</strong> Pulsa <strong>DISP</strong> (o la tecla táctil <strong>3DSS/2D</strong>) para alternar entre el espectro tridimensional en perspectiva y la cascada 2D. Haz <strong>clic en cualquier punto del espectro</strong> para sintonizar al instante, y pulsa <strong>SKIN ▾</strong> para cambiar de transceptor.</li>
+        </ul>
+
+        <h4>2. Cómo usar el DX Cluster en tiempo real</h4>
+        <ul>
+          <li><strong>Abrir el Cluster:</strong> Con el equipo encendido, pulsa el botón verde <strong>📡 CLUSTER</strong> (en la barra superior de la pantalla LCD) para descargar al instante los últimos spots activos en HF.</li>
+          <li><strong>Filtro Geográfico (🇪🇺 OÍDO EN EU/EA vs 🌍 MUNDO ENTERO):</strong> Por defecto se activa <strong>🇪🇺 OÍDO EN EU/EA</strong>, que prioriza las estaciones de España (<code>EA/EB/EC</code>) y Europa o los DX mundiales reportados desde receptores europeos. Púlsalo si quieres ver el listado mundial completo.</li>
+          <li><strong>Filtros combinados de Modo y Banda:</strong> Los botones iluminados en azul muestran tu selección activa. Combina cualquier <strong>Modo</strong> (<code>TODOS</code>, <code>SSB</code>, <code>CW</code>, <code>DATA</code>) con cualquier <strong>Banda</strong> (<code>80m</code>, <code>40m</code>, bandas WARC <code>30m</code>, <code>17m</code>, <code>12m</code> y altas <code>20m</code>, <code>15m</code>, <code>10m</code>).</li>
+          <li><strong>Sintonía con un clic y actualización:</strong> Haz <strong>clic sobre cualquier indicativo</strong> de la lista para cerrar el panel y sintonizar automáticamente esa frecuencia y modo en el VFO activo (y en el WebSDR inferior si está abierto). Pulsa <strong>↻</strong> para refrescar los spots en cualquier momento.</li>
+        </ul>
+
+        <h4>3. Conexión con Receptores WebSDR (Slots y Sincronización)</h4>
+        <ul>
+          <li><strong>Slots HTTPS y HTTP:</strong> <strong>Slot 1</strong> y <strong>Slot 2</strong> vienen preconfigurados con receptores <strong>HTTPS</strong> listos para usar con <strong>📺 Incrustar SDR aquí</strong> o <strong>↗ Abrir SDR directo</strong>. Guarda tus propias URLs desde <strong>🌍 Mapa KiwiSDR</strong> en los Slots 3 a 6. Para receptores <code>http://</code> sin cifrar, ábrelos en pestaña aparte o permite <em>Contenido no seguro</em> en Chrome/Edge.</li>
+          <li><strong>Sincronización Unidireccional (Frontal → WebSDR):</strong> Cualquier cambio de frecuencia, banda o modo en el frontal se envía automáticamente al receptor WebSDR inferior. Por seguridad del navegador, el movimiento inverso (clicar dentro de la cascada del WebSDR hacia el frontal) no es posible directamente salvo mediante un complemento opcional externo en Windows.</li>
+        </ul>
       </div>
       <div id="manualContentEn" style="display:none;">
-        <p><strong>1. Power &amp; Dual VFO Tuning (MAIN / SUB):</strong> Click <strong>POWER/LOCK</strong> on the left to turn on the transceiver. Click <strong>MAIN VFO</strong> or <strong>SUB VFO</strong> on the display to select the active VFO and tune using the mouse wheel over the <strong>Main Dial</strong>, or use <strong>A/B</strong> and <strong>M►V</strong> on the top buttons.</p>
-        <p><strong>2. Top Perspective Buttons:</strong> Use <strong>BAND</strong> to cycle through HF/VHF/UHF bands (80m, 40m, 20m, 15m, 10m, 2m, and 70cm), <strong>MODE</strong> to switch between <strong>USB, LSB, CW, DATA, AM, and FM</strong>, and <strong>NB/NR</strong> to toggle DSP noise reduction.</p>
-        <p><strong>3. 3DSS Spectrum &amp; SKIN Selector:</strong> Press <strong>DISP</strong> or the <strong>3DSS/2D</strong> softkey to toggle between 3D Spectrum Stream (3DSS) and 2D waterfall view. Click <strong>SKIN ▾</strong> on the bottom-right of the screen to switch between <strong>ICOM IC-7300MK2+</strong>, <strong>Elecraft K4</strong>, <strong>Kenwood TS-890S</strong>, and <strong>Yaesu FTX-1</strong>.</p>
+        <h4>1. Yaesu FTX-1 Field Front Panel, Dual VFO &amp; 3DSS Spectrum</h4>
+        <ul>
+          <li><strong>Power &amp; Default Frequencies:</strong> Click <strong>POWER/LOCK</strong> on the left to turn on the transceiver (starts on <strong>7.085.000 LSB</strong> in <strong>MAIN VFO</strong> and stores <strong>14.255.000 USB</strong> in <strong>SUB VFO</strong>). Click either VFO box on the display to select it and tune via the <strong>Main Dial</strong>, or use <strong>A/B</strong> and <strong>M►V</strong> on the top buttons.</li>
+          <li><strong>Top Buttons &amp; Knobs:</strong> Use <strong>BAND</strong> to change bands, <strong>MODE</strong> to switch between <strong>USB, LSB, CW, DATA, AM, and FM</strong>, <strong>NB/NR</strong> to toggle DNR, and <strong>SPLIT</strong> for split operation. Click <strong>QMB</strong> or <strong>V/M</strong> to type an exact frequency in kHz.</li>
+          <li><strong>3DSS / 2D Spectrum &amp; Click Tuning:</strong> Press <strong>DISP</strong> (or the <strong>3DSS/2D</strong> softkey) to toggle between 3D perspective spectrum and 2D waterfall. <strong>Click anywhere on the spectrum</strong> to tune immediately, and click <strong>SKIN ▾</strong> to switch transceivers.</li>
+        </ul>
+
+        <h4>2. How to use the Live DX Cluster</h4>
+        <ul>
+          <li><strong>Opening the Cluster:</strong> With the transceiver powered on, click the green <strong>📡 CLUSTER</strong> button on the top LCD bar to load the latest live HF spots immediately.</li>
+          <li><strong>Geographic Filter (🇪🇺 HEARD IN EU/EA vs 🌍 WORLDWIDE):</strong> By default, <strong>🇪🇺 OÍDO EN EU/EA</strong> is active, prioritizing stations in Spain (<code>EA/EB/EC</code>) and Europe or worldwide DX spotted by European stations. Click it to toggle the full global spot list.</li>
+          <li><strong>Combined Mode &amp; Band Filters:</strong> Highlighted blue buttons indicate your active selection. Combine any <strong>Mode</strong> (<code>TODOS/ALL</code>, <code>SSB</code>, <code>CW</code>, <code>DATA</code>) with any <strong>Band</strong> (<code>80m</code>, <code>40m</code>, WARC bands <code>30m</code>, <code>17m</code>, <code>12m</code>, and upper bands <code>20m</code>, <code>15m</code>, <code>10m</code>).</li>
+          <li><strong>One-Click Tuning &amp; Refresh:</strong> <strong>Click on any callsign</strong> in the list to close the panel and automatically tune the active VFO (and the embedded WebSDR below, if open) to that exact frequency and mode. Click <strong>↻</strong> anytime to refresh spots.</li>
+        </ul>
+
+        <h4>3. WebSDR Connection (Slots &amp; Synchronization)</h4>
+        <ul>
+          <li><strong>HTTPS &amp; HTTP Slots:</strong> <strong>Slot 1</strong> and <strong>Slot 2</strong> come preloaded with <strong>HTTPS</strong> receivers ready for <strong>📺 Embed SDR here</strong> or <strong>↗ Open SDR directly</strong>. Save your own URLs from <strong>🌍 KiwiSDR Map</strong> into Slots 3–6. For unencrypted <code>http://</code> receivers, open them in a new tab or allow <em>Insecure content</em> in your browser's site settings.</li>
+          <li><strong>One-Way Synchronization (Front Panel → WebSDR):</strong> Any frequency, band, or mode change on the front panel is automatically sent to the embedded WebSDR below. Due to browser security policies, reverse synchronization (from clicks inside the WebSDR waterfall back to the front panel) is not possible directly unless an optional external Windows helper add-on is installed.</li>
+        </ul>
+      </div>
+      <div style="text-align:right; margin-top:16px;">
+        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
       </div>
     </div>
   </div>
+
 
 <!-- ===================================================================== -->
 <!-- TERCERA PARTE (TRAMO B): CONTROLES CHASIS YAESU FTX-1 Y DISPLAY TFT   -->
@@ -573,7 +645,7 @@
       <div class="vfo-dimple"></div>
     </div>
 
-    <!-- Pantalla TFT Multifunción Yaesu FTX-1 -->
+        <!-- Pantalla TFT Multifunción Yaesu FTX-1 -->
     <div class="lcd-screen powered-off" id="lcdScreen">
       <div class="ftx-top-bar">
         <div style="display:flex;gap:3px;align-items:center;">
@@ -583,6 +655,7 @@
           <span class="ftx-pill" id="pillDnr" onclick="toggleDnr()">DNR</span>
           <span class="ftx-pill" id="pillSplit">SPLIT</span>
           <span class="ftx-pill" id="pillClar">CLAR: <span id="clarValDisplay">0.00</span></span>
+          <span class="ftx-pill" onclick="openClusterMenu()" style="border-color:#22c55e;color:#4ade80;">📡 CLUSTER</span>
         </div>
         <span style="color:#38bdf8;font-weight:bold;font-family:monospace;" id="ftxUtcClock">12:00:00U</span>
       </div>
@@ -592,9 +665,10 @@
         <div class="ftx-vfo-box" id="boxSubVfo" onclick="selectVfo('SUB')">
           <div class="ftx-vfo-head">
             <span class="ftx-tag-sub">SUB VFO</span>
-            <span class="ftx-mode-badge" id="modeTagSub">FM</span>
+            <span class="ftx-mode-badge" id="modeTagSub">USB</span>
           </div>
-          <div class="ftx-freq-sub" id="freqDisplaySub">432.500.000</div>
+          <div class="ftx-freq-sub" id="freqDisplaySub" onclick="event.stopPropagation(); selectVfo('SUB'); promptFreq();" title="Clic: Introducir frecuencia SUB VFO">14.255.000</div>
+
           <div class="ftx-smeter-scale"><span>S1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span></div>
           <div class="ftx-smeter-track"><div class="ftx-smeter-bar" id="smeterSub"></div></div>
         </div>
@@ -603,9 +677,10 @@
         <div class="ftx-vfo-box selected" id="boxMainVfo" onclick="selectVfo('MAIN')">
           <div class="ftx-vfo-head">
             <span class="ftx-tag-main">MAIN VFO</span>
-            <span class="ftx-mode-badge" id="modeTagMain">USB</span>
+            <span class="ftx-mode-badge" id="modeTagMain">LSB</span>
           </div>
-          <div class="ftx-freq-main" id="freqDisplayMain">14.195.000</div>
+          <div class="ftx-freq-main" id="freqDisplayMain" onclick="event.stopPropagation(); selectVfo('MAIN'); promptFreq();" title="Clic: Introducir frecuencia MAIN VFO">7.085.000</div>
+
           <div class="ftx-smeter-scale"><span>S1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span><span class="red">+60dB</span></div>
           <div class="ftx-smeter-track"><div class="ftx-smeter-bar" id="smeterMain"></div></div>
         </div>
@@ -641,11 +716,44 @@
           <button class="ov-btn" onclick="cambiarSkin('sdr890s.html')">📻 Kenwood TS-890S</button>
           <button class="ov-btn current-skin" onclick="toggleOverlay('skinOverlay')">📻 Yaesu FTX-1</button>
           <button class="ov-btn" onclick="cambiarSkin('sdrflex.html')">📻 Flex 8400M</button>
-
         </div>
       </div>
+
+      <!-- Overlay DX Cluster en tiempo real -->
+      <div class="lcd-overlay" id="clusterOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:#4ade80;font-size:11px;">📡 DX CLUSTER EU/EA</strong>
+          <div style="display:flex;gap:4px;">
+            <button class="ov-btn" id="btnSoloEu" style="padding:2px 6px;border-color:#facc15;color:#facc15;" onclick="toggleSoloEuropa()">🇪🇺 OÍDO EN EU/EA</button>
+            <button class="ov-btn" style="padding:2px 7px;" onclick="cargarDxCluster()">↻</button>
+            <button class="ov-btn" style="padding:2px 7px;" onclick="toggleOverlay('clusterOverlay')">CERRAR</button>
+          </div>
+        </div>
+        <div class="cluster-filter-bar">
+          <button class="ov-btn filter-active" id="mod-ALL"  style="padding:2px 6px;" onclick="filtrarModoCluster('ALL')">TODOS</button>
+          <button class="ov-btn"               id="mod-SSB"  style="padding:2px 6px;" onclick="filtrarModoCluster('SSB')">SSB</button>
+          <button class="ov-btn"               id="mod-CW"   style="padding:2px 6px;" onclick="filtrarModoCluster('CW')">CW</button>
+          <button class="ov-btn"               id="mod-DATA" style="padding:2px 6px;" onclick="filtrarModoCluster('DATA')">DATA</button>
+        </div>
+        <div class="cluster-filter-bar">
+          <button class="ov-btn filter-active" id="bnd-ALL" style="padding:2px 5px;" onclick="filtrarBandaCluster('ALL')">BANDAS</button>
+          <button class="ov-btn"               id="bnd-80M" style="padding:2px 5px;" onclick="filtrarBandaCluster('80M')">80m</button>
+          <button class="ov-btn"               id="bnd-40M" style="padding:2px 5px;" onclick="filtrarBandaCluster('40M')">40m</button>
+          <button class="ov-btn"               id="bnd-30M" style="padding:2px 5px;" onclick="filtrarBandaCluster('30M')">30m</button>
+          <button class="ov-btn"               id="bnd-20M" style="padding:2px 5px;" onclick="filtrarBandaCluster('20M')">20m</button>
+          <button class="ov-btn"               id="bnd-17M" style="padding:2px 5px;" onclick="filtrarBandaCluster('17M')">17m</button>
+          <button class="ov-btn"               id="bnd-15M" style="padding:2px 5px;" onclick="filtrarBandaCluster('15M')">15m</button>
+          <button class="ov-btn"               id="bnd-12M" style="padding:2px 5px;" onclick="filtrarBandaCluster('12M')">12m</button>
+          <button class="ov-btn"               id="bnd-10M" style="padding:2px 5px;" onclick="filtrarBandaCluster('10M')">10m</button>
+        </div>
+        <div class="cluster-list" id="clusterList">
+          <div style="padding:12px;text-align:center;color:#94a3b8;font-size:11px;">Pulsa ↻ para cargar spots DX en vivo...</div>
+        </div>
+      </div>
+
     </div>
   </div>
+
 
   <div class="sdr-frame-container" id="sdrFrameBox">
     <iframe id="sdrIframe" src=""></iframe>
@@ -655,23 +763,24 @@
 <!-- CUARTA PARTE (TRAMO A-1): VARIABLES, DISPLAY Y SINTONÍA VFO           -->
 <!-- ===================================================================== -->
 <script>
-  let activeVfo = 'MAIN';
-  let freqMain = 14195000;
-  let freqSub = 432500000;
+    let activeVfo = 'MAIN';
+  let freqMain = 7085000;
+  let freqSub = 14255000;
   const modes = ['USB', 'LSB', 'CW', 'DATA', 'AM', 'FM'];
-  let modeIdxMain = 0;
-  let modeIdxSub = 5;
+  let modeIdxMain = 1;
+  let modeIdxSub = 0;
 
   const bands = [
     { freq: 3705000, mode: 'LSB' },
-    { freq: 7005000, mode: 'LSB' },
-    { freq: 14195000, mode: 'USB' },
+    { freq: 7085000, mode: 'LSB' },
+    { freq: 14255000, mode: 'USB' },
     { freq: 21250000, mode: 'USB' },
     { freq: 28450000, mode: 'USB' },
     { freq: 145500000, mode: 'FM' },
     { freq: 432500000, mode: 'FM' }
   ];
-  let bandIdx = 2;
+  let bandIdx = 1;
+
 
   const steps = new Array(10, 100, 1000, 5000);
   let stepIdx = 1;
@@ -1265,6 +1374,179 @@
 /* ===================================================================== */
 /* FIN QUINTA PARTE: SINCRONIZACIÓN AHK                                  */
 /* ===================================================================== */
+
+
+  /* ===================================================================== */
+  /* SEXTA PARTE: DX CLUSTER EN TIEMPO REAL (POTA + SOTA) YAESU FTX-1      */
+  /* ===================================================================== */
+  let dxSpotsCache = [];
+  let dxFiltroModo = 'ALL';
+  let dxFiltroBanda = 'ALL';
+  let dxSoloEuropa = true;
+
+  const REGEX_PREFIJOS_EU = /^(EA|EB|EC|ED|EE|EF|EG|EH|AM|AN|AO|CT|CS|CU|F|TM|TK|G|M|2E|GM|GW|GI|GD|GJ|GU|EI|EJ|I|IK|IZ|IU|IW|IN3|IS0|DL|DA|DB|DC|DD|DF|DG|DH|DJ|DK|DM|DN|DO|DP|DQ|DR|ON|OO|OP|OQ|OR|OS|OT|PA|PB|PC|PD|PE|PF|PG|PH|PI|HB|HE|OE|OK|OL|OM|SP|SN|SO|SQ|SR|3Z|HF|OZ|OU|OV|OW|XP|SM|SA|SB|SC|SD|SE|SF|SG|SH|SI|SJ|SK|SL|7S|8S|OH|OF|OG|OI|LA|LB|LC|LD|LE|LF|LG|LH|LI|LJ|LK|LL|LM|LN|SV|SW|SX|SY|SZ|J4|YU|YT|9A|S5|YO|YP|YQ|YR|LZ|HA|HG|Z3|E7|T9|4O|ZA|ER|UR|UT|UX|UY|US|YL|ES|LY)[0-9]/i;
+
+  function openClusterMenu() {
+    if (!isPowered) return;
+    toggleOverlay('clusterOverlay');
+    if (dxSpotsCache.length === 0) cargarDxCluster();
+  }
+
+  function filtrarModoCluster(modo) {
+    dxFiltroModo = modo;
+    ['ALL', 'SSB', 'CW', 'DATA'].forEach(m => {
+      const btn = document.getElementById('mod-' + m);
+      if (btn) btn.classList.toggle('filter-active', m === modo);
+    });
+    renderizarSpotsCluster();
+  }
+
+  function filtrarBandaCluster(banda) {
+    dxFiltroBanda = banda;
+    ['ALL', '80M', '40M', '30M', '20M', '17M', '15M', '12M', '10M'].forEach(b => {
+      const btn = document.getElementById('bnd-' + b);
+      if (btn) btn.classList.toggle('filter-active', b === banda);
+    });
+    renderizarSpotsCluster();
+  }
+
+  function toggleSoloEuropa() {
+    dxSoloEuropa = !dxSoloEuropa;
+    const btn = document.getElementById('btnSoloEu');
+    btn.textContent = dxSoloEuropa ? '🇪🇺 OÍDO EN EU/EA' : '🌍 MUNDO ENTERO';
+    btn.style.borderColor = dxSoloEuropa ? '#facc15' : '#38bdf8';
+    btn.style.color = dxSoloEuropa ? '#facc15' : '#38bdf8';
+    renderizarSpotsCluster();
+  }
+
+  function inferirModoSpot(khz, info) {
+    const txt = (info || '').toUpperCase();
+    if (/\bCW\b/.test(txt)) return 'CW';
+    if (/\b(FT8|FT4|RTTY|PSK|DATA|DIGI|JS8|SSTV|JT65)\b/.test(txt)) return 'DATA';
+    if (/\bUSB\b/.test(txt)) return 'USB';
+    if (/\bLSB\b/.test(txt)) return 'LSB';
+    if (/\bAM\b/.test(txt)) return 'AM';
+    if (/\bFM\b/.test(txt)) return 'FM';
+    const f = parseFloat(khz);
+    if ((f >= 3500 && f <= 3570) || (f >= 7000 && f <= 7040) || (f >= 10100 && f <= 10130) || (f >= 14000 && f <= 14070) || (f >= 18068 && f <= 18095) || (f >= 21000 && f <= 21070) || (f >= 24890 && f <= 24915) || (f >= 28000 && f <= 28070)) return 'CW';
+    if ((f >= 3570 && f <= 3600) || (f >= 7040 && f <= 7080) || (f >= 10130 && f <= 10150) || (f >= 14070 && f <= 14112) || (f >= 18095 && f <= 18110) || (f >= 21070 && f <= 21140) || (f >= 24915 && f <= 24930) || (f >= 28070 && f <= 28190)) return 'DATA';
+    return f < 10000 ? 'LSB' : 'USB';
+  }
+
+  async function cargarDxCluster() {
+    const lista = document.getElementById('clusterList');
+    lista.innerHTML = '<div style="padding:12px;text-align:center;color:#38bdf8;font-size:11px;">Cargando spots DX en tiempo real...</div>';
+
+    const urlPota = 'https://' + 'api.pota.app' + '/spot/activator';
+    const urlSota = 'https://' + 'api2.sota.org.uk' + '/api/spots/50/all';
+    let spots = [];
+
+    try {
+      const [resPota, resSota] = await Promise.allSettled([fetch(urlPota), fetch(urlSota)]);
+
+      if (resPota.status === 'fulfilled' && resPota.value.ok) {
+        const dataPota = await resPota.value.json();
+        dataPota.forEach(s => {
+          const fKhz = parseFloat(s.frequency);
+          const call = (s.activator || 'DX').toUpperCase();
+          const spotter = (s.spotter || s.reference || 'POTA').toUpperCase();
+          if (!isNaN(fKhz) && fKhz > 0) {
+            spots.push({
+              call: call,
+              khz: fKhz.toFixed(1),
+              hz: Math.round(fKhz * 1000),
+              mode: inferirModoSpot(fKhz, s.mode || s.comments),
+              spotter: spotter,
+              time: (s.spotTime || '').substring(11, 16) + 'Z',
+              isEuHeard: REGEX_PREFIJOS_EU.test(spotter) || REGEX_PREFIJOS_EU.test(call) || /^(EA|CT|F|G|I|DL|ON|PA|HB|OE|OK|OM|SP|OZ|SM|OH|LA|SV|9A|S5|YO|LZ|HA|EI)-/i.test(s.reference || '')
+            });
+          }
+        });
+      }
+
+      if (resSota.status === 'fulfilled' && resSota.value.ok) {
+        const dataSota = await resSota.value.json();
+        dataSota.forEach(s => {
+          const fKhz = parseFloat(s.frequency) * 1000;
+          const call = (s.activatorCallsign || 'DX').toUpperCase();
+          const assoc = (s.associationCode || '').toUpperCase();
+          const spotter = (s.callsign || assoc || 'SOTA').toUpperCase();
+          if (!isNaN(fKhz) && fKhz > 0) {
+            spots.push({
+              call: call,
+              khz: fKhz.toFixed(1),
+              hz: Math.round(fKhz * 1000),
+              mode: inferirModoSpot(fKhz, s.mode || s.comments),
+              spotter: spotter,
+              time: (s.timeStamp || '').substring(11, 16) + 'Z',
+              isEuHeard: REGEX_PREFIJOS_EU.test(spotter) || REGEX_PREFIJOS_EU.test(call) || /^(EA|CT|F|G|GM|GW|GI|EI|I|DL|DM|ON|PA|HB|OE|OK|OM|SP|OZ|SM|OH|LA|SV|9A|S5|YO|LZ|HA)/i.test(assoc)
+            });
+          }
+        });
+      }
+
+      if (spots.length === 0) throw new Error('Sin spots');
+
+      spots.sort((a, b) => {
+        const eaA = /^EA|EB|EC|ED/i.test(a.spotter) || /^EA|EB|EC|ED/i.test(a.call) ? 2 : (a.isEuHeard ? 1 : 0);
+        const eaB = /^EA|EB|EC|ED/i.test(b.spotter) || /^EA|EB|EC|ED/i.test(b.call) ? 2 : (b.isEuHeard ? 1 : 0);
+        return eaB - eaA;
+      });
+
+      dxSpotsCache = spots;
+      renderizarSpotsCluster();
+    } catch (err) {
+      lista.innerHTML = '<div style="padding:10px;text-align:center;color:#f87171;font-size:10px;">Sin respuesta del servidor DX. Pulsa ↻ para reintentar.</div>';
+    }
+  }
+
+  function renderizarSpotsCluster() {
+    const lista = document.getElementById('clusterList');
+    const filtrados = dxSpotsCache.filter(s => {
+      if (dxSoloEuropa && !s.isEuHeard) return false;
+      if (dxFiltroModo === 'SSB' && s.mode !== 'LSB' && s.mode !== 'USB') return false;
+      if (dxFiltroModo === 'CW'  && s.mode !== 'CW') return false;
+      if (dxFiltroModo === 'DATA' && s.mode !== 'DATA') return false;
+
+      if (dxFiltroBanda === '80M' && (s.hz < 3500000 || s.hz > 4000000)) return false;
+      if (dxFiltroBanda === '40M' && (s.hz < 7000000 || s.hz > 7300000)) return false;
+      if (dxFiltroBanda === '30M' && (s.hz < 10100000 || s.hz > 10150000)) return false;
+      if (dxFiltroBanda === '20M' && (s.hz < 14000000 || s.hz > 14350000)) return false;
+      if (dxFiltroBanda === '17M' && (s.hz < 18068000 || s.hz > 18168000)) return false;
+      if (dxFiltroBanda === '15M' && (s.hz < 21000000 || s.hz > 21450000)) return false;
+      if (dxFiltroBanda === '12M' && (s.hz < 24890000 || s.hz > 24990000)) return false;
+      if (dxFiltroBanda === '10M' && (s.hz < 28000000 || s.hz > 29700000)) return false;
+      return true;
+    });
+
+    if (filtrados.length === 0) {
+      lista.innerHTML = '<div style="padding:10px;text-align:center;color:#94a3b8;font-size:10px;">Sin spots con este filtro. Pulsa 🌍 MUNDO ENTERO o cambia de banda/modo.</div>';
+      return;
+    }
+
+    lista.innerHTML = filtrados.slice(0, 60).map(s => `
+      <div class="cluster-row" onclick="sintonizarSpotCluster(${s.hz}, '${s.mode}')">
+        <span class="cluster-call">${s.isEuHeard ? '🇪🇺 ' : ''}${s.call}</span>
+        <span class="cluster-freq">${s.khz} kHz</span>
+        <span class="cluster-mode">${s.mode}</span>
+        <span class="cluster-spotter">de ${s.spotter}</span>
+        <span class="cluster-time">${s.time}</span>
+      </div>
+    `).join('');
+  }
+
+  function sintonizarSpotCluster(hz, mode) {
+    const mIdx = modes.indexOf(mode);
+    if (activeVfo === 'MAIN') {
+      freqMain = hz;
+      if (mIdx !== -1) modeIdxMain = mIdx;
+    } else {
+      freqSub = hz;
+      if (mIdx !== -1) modeIdxSub = mIdx;
+    }
+    document.getElementById('clusterOverlay').classList.remove('open');
+    updateDisplay(true);
+  }
 
 
 </script>
