@@ -820,16 +820,29 @@
     updateDisplay(false);
   }
 
-  function promptFreq() {
-    if (!isPowered) return;
-    const cur = activeSlice === 'A' ? freqA : freqB;
-    let input = prompt(`Frecuencia Slice ${activeSlice} en kHz (ej. 14255.000):`, (cur / 1000));
-    if (input && !isNaN(input)) {
-      const hz = Math.round(parseFloat(input) * 1000);
-      if (activeSlice === 'A') freqA = hz; else freqB = hz;
-      updateDisplay(true);
-    }
+  function parseSmartFreqHz(raw) {
+  if (!raw) return NaN;
+  let s = raw.trim().replace(/\s+/g, '');
+  if ((s.match(/\./g) || []).length > 1 || (s.match(/,/g) || []).length > 1) s = s.replace(/[.,]/g, '');
+  else s = s.replace(',', '.');
+  const val = parseFloat(s);
+  if (isNaN(val) || val <= 0) return NaN;
+  if (val < 1500) return Math.round(val * 1000000);
+  if (val < 1500000) return Math.round(val * 1000);
+  return Math.round(val);
+}
+
+function promptFreq() {
+  if (!isPowered) return;
+  const cur = activeSlice === 'A' ? freqA : freqB;
+  const input = prompt(`Frecuencia Slice ${activeSlice} (ej. 7.085 MHz o 7085 kHz):`, (cur / 1000000).toFixed(3));
+  const hz = parseSmartFreqHz(input);
+  if (!isNaN(hz)) {
+    if (activeSlice === 'A') freqA = hz; else freqB = hz;
+    updateDisplay(true);
   }
+}
+
 
   function toggleOverlay(id) {
     if (!isPowered) return;

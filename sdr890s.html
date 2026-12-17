@@ -533,7 +533,8 @@
             <span class="kw-pill" id="pillNb1">NB1</span>
             <span class="kw-pill" id="pillNb2">NB2</span>
             <span id="modeTagA">LSB</span>
-            <span id="freqDisplayA">7.085.000</span>
+            <span id="freqDisplayA" onclick="promptFreq('A')" style="cursor:pointer;" title="Clic: Introducir frecuencia VFO A">7.085.000</span>
+
           </div>
         </div>
 
@@ -562,7 +563,9 @@
           <div style="text-align:right;">
             <span style="color:#94a3b8;margin-right:4px;" id="modeTagB">USB</span>
             <span style="background:#38bdf8;color:#000;font-weight:bold;padding:0 3px;border-radius:2px;">B</span>
-            <div class="kw-freq-sub" id="freqDisplayB">14.255.000</div>
+            <div class="kw-freq-sub" id="freqDisplayB" onclick="promptFreq('B')" style="cursor:pointer;" title="Clic: Introducir frecuencia VFO B">14.255.000</div>
+
+
           </div>
         </div>
 
@@ -775,14 +778,35 @@
     updateDisplay(true);
   }
 
-  function promptFreq() {
-    if (!isPowered) return;
-    let input = prompt("Frecuencia VFO A en kHz (ej. 7005.000):", (freqA / 1000));
-    if (input && !isNaN(input)) {
-      freqA = Math.round(parseFloat(input) * 1000);
-      updateDisplay(true);
-    }
+  function parseSmartFreqHz(raw) {
+  if (!raw) return NaN;
+  let s = raw.trim().replace(/\s+/g, '');
+  if ((s.match(/\./g) || []).length > 1 || (s.match(/,/g) || []).length > 1) {
+    s = s.replace(/[.,]/g, '');
+  } else {
+    s = s.replace(',', '.');
   }
+  const val = parseFloat(s);
+  if (isNaN(val) || val <= 0) return NaN;
+  if (val < 1500) return Math.round(val * 1000000);      // Entrada en MHz (ej. 7.085, 145.5)
+  if (val < 1500000) return Math.round(val * 1000);      // Entrada en kHz (ej. 7085, 145500)
+  return Math.round(val);                                // Entrada en Hz (ej. 7085000)
+}
+
+function promptFreq(targetVfo = 'A') {
+  if (!isPowered) return;
+  const isB = targetVfo === 'B';
+  const cur = isB ? freqB : freqA;
+  const label = isB ? 'VFO B' : 'VFO A';
+  const input = prompt(`Frecuencia ${label} (ej. 7.085 MHz o 7085 kHz):`, (cur / 1000000).toFixed(3));
+  const hz = parseSmartFreqHz(input);
+  if (!isNaN(hz)) {
+    if (isB) freqB = hz;
+    else freqA = hz;
+    updateDisplay(!isB);
+  }
+}
+
 
   function cyclePreamp() {
     if (!isPowered) return;

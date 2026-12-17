@@ -489,7 +489,8 @@
           S 1 3 5 7 9 +20 +40 +60
           <div class="s-bar"><div class="s-bar-fill" id="sBarFill"></div></div>
         </div>
-                <div class="freq-display" id="freqDisplay">7.085.00</div>
+                <div class="freq-display" id="freqDisplay" onclick="promptFreq()" style="cursor:pointer;" title="Clic: Introducir frecuencia">7.085.00</div>
+
 
       </div>
 
@@ -731,14 +732,28 @@
 
 
 
-  function promptFreq() {
-    if (!isPowered) return;
-    const val = prompt('Introduce frecuencia en kHz (ej. 7074 o 14200):', Math.round(freqHz / 1000));
-    if (val && !isNaN(parseFloat(val))) {
-      freqHz = Math.round(parseFloat(val) * 1000);
-      updateDisplay();
-    }
+  function parseSmartFreqHz(raw) {
+  if (!raw) return NaN;
+  let s = raw.trim().replace(/\s+/g, '');
+  if ((s.match(/\./g) || []).length > 1 || (s.match(/,/g) || []).length > 1) s = s.replace(/[.,]/g, '');
+  else s = s.replace(',', '.');
+  const val = parseFloat(s);
+  if (isNaN(val) || val <= 0) return NaN;
+  if (val < 1500) return Math.round(val * 1000000);
+  if (val < 1500000) return Math.round(val * 1000);
+  return Math.round(val);
+}
+
+function promptFreq() {
+  if (!isPowered) return;
+  const input = prompt(`Frecuencia VFO ${activeVfo} (ej. 7.085 MHz o 7085 kHz):`, (freqHz / 1000000).toFixed(3));
+  const hz = parseSmartFreqHz(input);
+  if (!isNaN(hz)) {
+    freqHz = hz;
+    updateDisplay(true);
   }
+}
+
 
   function cyclePreamp(btn) {
     if (!isPowered) return;

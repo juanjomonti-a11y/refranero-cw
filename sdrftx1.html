@@ -958,17 +958,33 @@
     updateDisplay(false);
   }
 
+    function parseSmartFreqHz(raw) {
+    if (!raw) return NaN;
+    let s = raw.trim().replace(/\s+/g, '');
+    if ((s.match(/\./g) || []).length > 1 || (s.match(/,/g) || []).length > 1) {
+      s = s.replace(/[.,]/g, '');
+    } else {
+      s = s.replace(',', '.');
+    }
+    const val = parseFloat(s);
+    if (isNaN(val) || val <= 0) return NaN;
+    if (val < 1500) return Math.round(val * 1000000);
+    if (val < 1500000) return Math.round(val * 1000);
+    return Math.round(val);
+  }
+
   function promptFreq() {
     if (!isPowered) return;
     const cur = activeVfo === 'MAIN' ? freqMain : freqSub;
-    let input = prompt(`Frecuencia ${activeVfo} VFO en kHz (ej. 14195.000):`, (cur / 1000));
-    if (input && !isNaN(input)) {
-      const hz = Math.round(parseFloat(input) * 1000);
+    const input = prompt(`Frecuencia ${activeVfo} VFO (ej. 7.085 MHz o 7085 kHz):`, (cur / 1000000).toFixed(3));
+    const hz = parseSmartFreqHz(input);
+    if (!isNaN(hz)) {
       if (activeVfo === 'MAIN') freqMain = hz;
       else freqSub = hz;
       updateDisplay(true);
     }
   }
+
 
   function toggleDnr() {
     if (!isPowered) return;
