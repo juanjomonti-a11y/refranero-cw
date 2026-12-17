@@ -298,24 +298,67 @@
     <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
   </div>
 
-  <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+    <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
     <div class="info-modal-box">
       <div class="info-modal-header">
         <h3 id="manualTitle">📖 Manual de Usuario · FlexRadio FLEX-8400M Virtual</h3>
         <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
       </div>
+
       <div id="manualContentEs">
-        <p><strong>1. Encendido y Doble Receptor SmartSDR (Slice A y Slice B):</strong> Pulsa el botón verde superior izquierdo para encender el transceptor. Utiliza el <strong>Dial Grande A</strong> con la rueda del ratón para sintonizar <strong>Slice A</strong> y el <strong>Dial Mediano B</strong> para sintonizar <strong>Slice B</strong>, o pulsa <strong>A•B</strong> para intercambiarlos.</p>
-        <p><strong>2. Ruedas Superiores y Teclas de Función:</strong> Las dos ruedas superiores izquierdas controlan volumen AF y ancho de filtro de <strong>Slice A</strong>; las dos derechas controlan volumen AF y ancho de filtro de <strong>Slice B</strong>. Pulsa <strong>F1</strong> (Banda), <strong>F2</strong> (Modo), <strong>F3</strong> (PRE/ATT) y <strong>ATU</strong> (NR).</p>
-        <p><strong>3. Panadaptador SmartSDR y Selector SKIN:</strong> Haz clic en cualquier punto del espectro o cascada para sintonizar. Pulsa <strong>MENU</strong> o <strong>SKIN ▾</strong> para cambiar entre <strong>ICOM IC-7300MK2+</strong>, <strong>Elecraft K4</strong>, <strong>Kenwood TS-890S</strong>, <strong>Yaesu FTX-1</strong> y <strong>Flex-8400M</strong>.</p>
+        <h4>1. Manejo del Frontal FLEX-8400M y Doble Receptor SmartSDR (Slice A / B)</h4>
+        <ul>
+          <li><strong>Encendido y Receptores Independientes:</strong> Pulsa el botón verde superior izquierdo para encender (arranca en <strong>7.085.000 LSB</strong> en Slice A y <strong>14.255.000 USB</strong> en Slice B). Gira el <strong>Dial Grande A</strong> con la rueda del ratón para sintonizar <strong>Slice A</strong> y el <strong>Dial Mediano B</strong> para <strong>Slice B</strong>.</li>
+          <li><strong>Operación Simplex y Split (RX / TX):</strong> Los botones redondos <strong>RX</strong> y <strong>TX</strong> de cada lado son independientes: puedes escuchar ambos receptores a la vez o trabajar en Split (por ejemplo, <strong>RX B</strong> + <strong>TX A</strong>). Pulsa <strong>A•B</strong> para intercambiar frecuencias y modos entre ambos Slices.</li>
+          <li><strong>Perillas Superiores y Teclas F1–F3:</strong> Las dos ruedas superiores izquierdas regulan volumen AF y ancho de filtro de <strong>Slice A</strong>; las dos derechas regulan <strong>Slice B</strong>. Los botones laterales <strong>STEP</strong> y <strong>LOCK</strong> cambian el paso o bloquean cada dial por separado. Usa <strong>F1</strong> (Banda), <strong>F2</strong> (Modo), <strong>F3</strong> (PRE/ATT) y <strong>ATU</strong> (NR).</li>
+          <li><strong>Sintonía Directa y Cambio de Skin:</strong> Haz clic en cualquier punto del panadaptador o cascada para sintonizar, o pulsa <strong>FREQ</strong> (o directamente sobre los dígitos grandes de frecuencia) para escribir una frecuencia en kHz. Pulsa <strong>MENU</strong> o <strong>SKIN ▾</strong> para cambiar de transceptor.</li>
+        </ul>
+
+        <h4>2. Cómo usar el DX Cluster en tiempo real</h4>
+        <ul>
+          <li><strong>Abrir el Cluster:</strong> Con el equipo encendido, pulsa el botón verde <strong>CLUSTER</strong> (en la barra inferior de la pantalla LCD) para descargar al instante los últimos spots activos en HF.</li>
+          <li><strong>Filtro Geográfico (🇪🇺 OÍDO EN EU/EA vs 🌍 MUNDO ENTERO):</strong> Por defecto se activa <strong>🇪🇺 OÍDO EN EU/EA</strong>, que muestra primero las estaciones de España (<code>EA/EB/EC</code>) y Europa o los DX mundiales reportados desde receptores europeos. Púlsalo si quieres ver el listado mundial completo.</li>
+          <li><strong>Filtros combinados de Modo y Banda:</strong> Los botones iluminados en azul muestran tu selección activa. Puedes combinar cualquier <strong>Modo</strong> (<code>TODOS</code>, <code>SSB</code>, <code>CW</code>, <code>DATA</code>) con cualquier <strong>Banda</strong> (<code>80m</code>, <code>40m</code>, bandas WARC <code>30m</code>, <code>17m</code>, <code>12m</code> y altas <code>20m</code>, <code>15m</code>, <code>10m</code>).</li>
+          <li><strong>Sintonía con un clic y actualización:</strong> Haz <strong>clic sobre cualquier indicativo</strong> de la lista para cerrar el panel y sintonizar automáticamente esa frecuencia y modo en el Slice activo (y en el WebSDR inferior si está abierto). Pulsa <strong>↻</strong> para refrescar los spots en cualquier momento.</li>
+        </ul>
+
+        <h4>3. Conexión con Receptores WebSDR (Slots y Sincronización)</h4>
+        <ul>
+          <li><strong>Slots HTTPS y HTTP:</strong> <strong>Slot 1</strong> y <strong>Slot 2</strong> vienen preconfigurados con receptores <strong>HTTPS</strong> listos para usar con <strong>📺 Incrustar SDR aquí</strong> o <strong>↗ Abrir SDR directo</strong>. Puedes guardar tus propias URLs desde <strong>🌍 Mapa KiwiSDR</strong> en los Slots 3 a 6. Para receptores <code>http://</code> sin cifrar, ábrelos en pestaña aparte o permite <em>Contenido no seguro</em> en Chrome/Edge.</li>
+          <li><strong>Sincronización Unidireccional (Frontal → WebSDR):</strong> Cualquier cambio de frecuencia, banda o modo en el frontal se envía automáticamente al receptor WebSDR inferior. Por seguridad del navegador, el movimiento inverso (clicar dentro de la cascada del WebSDR hacia el frontal) no es posible directamente salvo mediante un complemento opcional externo en Windows.</li>
+        </ul>
       </div>
+
       <div id="manualContentEn" style="display:none;">
-        <p><strong>1. Power &amp; Dual SmartSDR Receivers (Slice A &amp; Slice B):</strong> Click the top-left green power button to turn on the transceiver. Use the <strong>Large Dial A</strong> with your mouse wheel to tune <strong>Slice A</strong> and the <strong>Medium Dial B</strong> to tune <strong>Slice B</strong>, or press <strong>A•B</strong> to swap them.</p>
-        <p><strong>2. Top Knobs &amp; Function Keys:</strong> The left two top knobs control AF gain and filter width for <strong>Slice A</strong>; the right two control <strong>Slice B</strong>. Press <strong>F1</strong> (Band), <strong>F2</strong> (Mode), <strong>F3</strong> (PRE/ATT), and <strong>ATU</strong> (NR).</p>
-        <p><strong>3. SmartSDR Panadapter &amp; SKIN Selector:</strong> Click anywhere on the panadapter or waterfall to tune directly. Click <strong>MENU</strong> or <strong>SKIN ▾</strong> to switch between <strong>ICOM IC-7300MK2+</strong>, <strong>Elecraft K4</strong>, <strong>Kenwood TS-890S</strong>, <strong>Yaesu FTX-1</strong>, and <strong>Flex-8400M</strong>.</p>
+        <h4>1. FLEX-8400M Front Panel Operation &amp; Dual SmartSDR Receivers (Slice A / B)</h4>
+        <ul>
+          <li><strong>Power &amp; Independent Receivers:</strong> Click the top-left green power button to turn on (starts on <strong>7.085.000 LSB</strong> in Slice A and <strong>14.255.000 USB</strong> in Slice B). Scroll your mouse wheel over <strong>Large Dial A</strong> to tune <strong>Slice A</strong> and <strong>Medium Dial B</strong> for <strong>Slice B</strong>.</li>
+          <li><strong>Simplex &amp; Split Operation (RX / TX):</strong> The round <strong>RX</strong> and <strong>TX</strong> buttons on each side work independently: monitor both slices simultaneously or operate Split (e.g., <strong>RX B</strong> + <strong>TX A</strong>). Click <strong>A•B</strong> to swap frequencies and modes between both slices.</li>
+          <li><strong>Top Knobs &amp; F1–F3 Keys:</strong> The left two top knobs control AF gain and filter width for <strong>Slice A</strong>; the right two control <strong>Slice B</strong>. Side <strong>STEP</strong> and <strong>LOCK</strong> buttons set tuning steps or lock each VFO separately. Use <strong>F1</strong> (Band), <strong>F2</strong> (Mode), <strong>F3</strong> (PRE/ATT), and <strong>ATU</strong> (NR).</li>
+          <li><strong>Direct Tuning &amp; Skin Switcher:</strong> Click anywhere on the panadapter or waterfall to tune, or click <strong>FREQ</strong> (or directly on the large frequency digits) to type a frequency in kHz. Click <strong>MENU</strong> or <strong>SKIN ▾</strong> to switch transceivers.</li>
+        </ul>
+
+        <h4>2. How to use the Live DX Cluster</h4>
+        <ul>
+          <li><strong>Opening the Cluster:</strong> With the transceiver powered on, click the green <strong>CLUSTER</strong> button on the bottom LCD bar to load the latest live HF spots immediately.</li>
+          <li><strong>Geographic Filter (🇪🇺 HEARD IN EU/EA vs 🌍 WORLDWIDE):</strong> By default, <strong>🇪🇺 OÍDO EN EU/EA</strong> is active, prioritizing stations in Spain (<code>EA/EB/EC</code>) and Europe or worldwide DX spotted by European stations. Click it to toggle the full global spot list.</li>
+          <li><strong>Combined Mode &amp; Band Filters:</strong> Highlighted blue buttons indicate your active selection. Combine any <strong>Mode</strong> (<code>TODOS/ALL</code>, <code>SSB</code>, <code>CW</code>, <code>DATA</code>) with any <strong>Band</strong> (<code>80m</code>, <code>40m</code>, WARC bands <code>30m</code>, <code>17m</code>, <code>12m</code>, and upper bands <code>20m</code>, <code>15m</code>, <code>10m</code>).</li>
+          <li><strong>One-Click Tuning &amp; Refresh:</strong> <strong>Click on any callsign</strong> in the list to close the panel and automatically tune the active slice (and the embedded WebSDR below, if open) to that exact frequency and mode. Click <strong>↻</strong> anytime to refresh spots.</li>
+        </ul>
+
+        <h4>3. WebSDR Connection (Slots &amp; Synchronization)</h4>
+        <ul>
+          <li><strong>HTTPS &amp; HTTP Slots:</strong> <strong>Slot 1</strong> and <strong>Slot 2</strong> come preloaded with <strong>HTTPS</strong> receivers ready for <strong>📺 Embed SDR here</strong> or <strong>↗ Open SDR directly</strong>. Save your own URLs from <strong>🌍 KiwiSDR Map</strong> into Slots 3–6. For unencrypted <code>http://</code> receivers, open them in a new tab or allow <em>Insecure content</em> in your browser's site settings.</li>
+          <li><strong>One-Way Synchronization (Front Panel → WebSDR):</strong> Any frequency, band, or mode change on the front panel is automatically sent to the embedded WebSDR below. Due to browser security policies, reverse synchronization (from clicks inside the WebSDR waterfall back to the front panel) is not possible directly unless an optional external Windows helper add-on is installed.</li>
+        </ul>
+      </div>
+
+      <div style="text-align:right; margin-top:16px;">
+        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
       </div>
     </div>
   </div>
+
 
   <div class="radio-wrapper is-off" id="radioWrapper">
     <button class="active-ctrl btn-power" id="btnPower" onclick="togglePower()" title="Encender / Apagar FLEX-8400M"></button>
