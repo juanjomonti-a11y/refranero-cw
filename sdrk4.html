@@ -423,13 +423,15 @@
           <li><strong>Sincronización Estándar (Sin programas externos):</strong> Con el modo <strong>AHK</strong> apagado (estado por defecto), cualquier cambio de frecuencia o modo en el frontal recarga automáticamente el receptor WebSDR inferior tras 350 ms.</li>
         </ul>
 
-        <h4>4. Modo Avanzado AHK (Sincronización Bidireccional Sin Recarga en Windows)</h4>
+                        <h4>4. Modo Avanzado AHK (Sincronización Bidireccional Sin Recarga en Windows)</h4>
         <ul>
-          <li><strong>¿Para qué sirve?</strong> Permite sintonizar el KiwiSDR incrustado sin recargar la página (conservando el audio continuo sin cortes) y, además, sincroniza en sentido inverso: al hacer clic en la cascada del KiwiSDR o en sus botones <code>+</code> / <code>-</code>, el frontal de la radio actualiza automáticamente su frecuencia y modo.</li>
+          <li><strong>¿Para qué sirve?</strong> Permite sintonizar el KiwiSDR incrustado sin recargar la página (conservando el audio continuo sin cortes) y sincroniza en sentido inverso: al hacer clic en la cascada del KiwiSDR, el frontal actualiza automáticamente su frecuencia.</li>
           <li><strong>Paso 1 · Instalar AutoHotkey v2:</strong> Descarga e instala gratuitamente <strong>AutoHotkey v2.0</strong> en tu PC desde su web oficial: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (botón <em>Download → Download v2.0</em>).</li>
-          <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a los botones <strong>ES / EN</strong> para descargar el archivo <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él para dejarlo activo en segundo plano (verás un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
-          <li><strong>Paso 3 · Activar y calibrar:</strong> Enciende la radio, pulsa el botón <strong>AHK</strong> (entre <code>A&gt;B</code> y <code>MODE</code>, o el texto <code>AHK MODE</code> en pantalla) hasta que se ilumine en rojo, abre el KiwiSDR con <strong>📺 Incrustar SDR aquí</strong> y haz <strong>doble clic una sola vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para calibrar su posición.</li>
+          <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a <strong>ES / EN</strong> para descargar <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él (verás un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
+          <li><strong>Paso 3 · Calibración con Doble Clic (Scroll y Zoom):</strong> Enciende la radio, activa el botón <strong>AHK</strong>, abre el visor con <strong>📺 Incrustar SDR aquí</strong> y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición. <strong>Importante:</strong> Si mueves el desplazamiento vertical (<em>scroll</em>) de la página, cambias el zoom del navegador o cambias a otro equipo con distinta altura, simplemente vuelve a hacer <strong>doble clic</strong> dentro de la caja de frecuencia del KiwiSDR para recalibrarlo al instante.</li>
         </ul>
+
+
       </div>
 
       <div id="manualContentEn" style="display:none;">
@@ -454,13 +456,15 @@
           <li><strong>Standard Synchronization (No external software):</strong> With <strong>AHK</strong> mode off (default state), any frequency or mode change on the front panel automatically reloads the embedded WebSDR below after 350 ms.</li>
         </ul>
 
-        <h4>4. Advanced AHK Mode (Two-Way Zero-Reload Sync on Windows)</h4>
+                       <h4>4. Advanced AHK Mode (Two-Way Zero-Reload Sync on Windows)</h4>
         <ul>
-          <li><strong>What does it do?</strong> Enables seamless tuning of the embedded KiwiSDR without reloading the page (keeping uninterrupted audio) and adds reverse synchronization: clicking anywhere on the KiwiSDR waterfall or its <code>+</code> / <code>-</code> buttons automatically updates the transceiver's front panel frequency and mode.</li>
+          <li><strong>What does it do?</strong> Enables seamless tuning of the embedded KiwiSDR without reloading the page (keeping uninterrupted audio) and adds reverse synchronization: clicking on the KiwiSDR waterfall automatically updates the transceiver's front panel frequency.</li>
           <li><strong>Step 1 · Install AutoHotkey v2:</strong> Download and install <strong>AutoHotkey v2.0</strong> for free on your Windows PC from the official website: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (click <em>Download → Download v2.0</em>).</li>
-          <li><strong>Step 2 · Download &amp; run the script:</strong> Click the <strong>📥 AHK Download</strong> button at the top next to the <strong>ES / EN</strong> language buttons to download <code>Sincro_SDR_v2.ahk</code>, then double-click it to keep it running in the background (a green <strong>H</strong> icon will appear in your Windows system tray).</li>
-          <li><strong>Step 3 · Enable &amp; calibrate:</strong> Power on the radio, click the <strong>AHK</strong> button (between <code>A&gt;B</code> and <code>MODE</code>, or the <code>AHK MODE</code> label on screen) until it lights up in red, open the KiwiSDR via <strong>📺 Embed SDR here</strong>, and <strong>double-click once</strong> inside the white KiwiSDR frequency input box to calibrate its position.</li>
+          <li><strong>Step 2 · Download &amp; run the script:</strong> Click the <strong>📥 AHK Download</strong> button at the top next to <strong>ES / EN</strong> to download <code>Sincro_SDR_v2.ahk</code>, then double-click it to keep it running in the background (a green <strong>H</strong> icon will appear in your Windows system tray).</li>
+          <li><strong>Step 3 · Double-Click Calibration (Scroll &amp; Zoom):</strong> Power on the radio, enable the <strong>AHK</strong> button, open the viewer via <strong>📺 Embed SDR here</strong>, and <strong>double-click once</strong> inside the white KiwiSDR frequency box to memorize its position. <strong>Important:</strong> If you scroll the webpage vertically, change browser zoom, or switch to another transceiver skin with a different height, simply <strong>double-click</strong> inside the KiwiSDR frequency box again to recalibrate instantly.</li>
         </ul>
+
+
       </div>
       <div style="text-align:right; margin-top:16px;">
         <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
