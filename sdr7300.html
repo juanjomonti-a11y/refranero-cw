@@ -168,6 +168,29 @@
   .btn-ab      { top: 18.1%; left: 83.6%; width: 5.8%; height: 5.6%; border-radius: 4px; }
   .btn-vm      { top: 18.1%; left: 90.2%; width: 5.8%; height: 5.6%; border-radius: 4px; }
   .btn-sync    { top: 33.2%; left: 70.0%; width: 4.8%; aspect-ratio: 1/1; border-radius: 50%; font-size: clamp(8px, 0.75vw, 10px); }
+  /* Botón AHK en posición AUTO TUNE (izquierda de la rueda VFO) */
+  .btn-ahk {
+    top: 65.5%;
+    left: 69.5%;
+    width: 3.9%;
+    height: 4.9%;
+    border-radius: 12px;
+    background: rgba(38, 43, 52, 0.94);
+    font-size: clamp(8px, 0.85vw, 11px);
+  }
+  .radio-wrapper.radio-off .btn-ahk {
+    background: #1f2329 !important;
+  }
+  .btn-ahk:hover {
+    background: #2c333f;
+  }
+  .btn-ahk.is-on {
+    background: #8c191e !important;
+    border-color: #ff3b30 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px #ff3b30, inset 0 0 6px #ff9999 !important;
+  }
+
 
   /* Diales giratorios clavados al milímetro */
   .knob-pbt    { top: 14.1%; left: 14.1%; width: 8.0%; aspect-ratio: 1/1; border-radius: 50%; }
@@ -350,6 +373,8 @@
     <div style="display:flex; gap:6px; align-items:center;">
       <button class="btn-open-sdr" onclick="setUiLang('es')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;" title="Cambiar interfaz a Español">ES</button>
       <button class="btn-open-sdr" onclick="setUiLang('en')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;" title="Switch interface to English">EN</button>
+<a href="Sincro_SDR_v2.ahk" download="Sincro_SDR_v2.ahk" class="btn-open-sdr" id="btnDownloadAhk" style="background:#1e293b; color:#ff8585; border:1px solid #ff3b30; padding:5px 10px; text-decoration:none; font-size:0.82rem;" title="Descargar script AutoHotkey v2 para sincronización bidireccional sin recarga">📥 AHK Download</a>
+
       <button class="btn-open-sdr" onclick="abrirManualIdioma('es')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇪🇸 Manual de Usuario</button>
       <button class="btn-open-sdr" onclick="abrirManualIdioma('en')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇬🇧 User Manual</button>
     </div>
@@ -379,7 +404,7 @@
         <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
       </div>
 
-      <div id="manualContentEs">
+            <div id="manualContentEs">
         <h4>1. Manejo del Frontal IC-7300MK2+, VFO A/B y Espectro</h4>
         <ul>
           <li><strong>Encendido y VFO A/B:</strong> Pulsa <strong>POWER</strong> para encender el transceptor (arranca por defecto en <strong>7.085.00 LSB</strong> en VFO A y guarda <strong>14.255.00 USB</strong> en VFO B). Pulsa <strong>A/B</strong> para alternar entre ambos VFO con su modo guardado, y <strong>A=B</strong> para igualarlos.</li>
@@ -399,7 +424,15 @@
         <h4>3. Conexión con Receptores WebSDR (Slots y Sincronización)</h4>
         <ul>
           <li><strong>Slots HTTPS y HTTP:</strong> <strong>Slot 1</strong> y <strong>Slot 2</strong> vienen preconfigurados con receptores <strong>HTTPS</strong> listos para usar con <strong>📺 Incrustar SDR aquí</strong> o <strong>↗ Abrir SDR directo</strong>. Puedes guardar tus propias URLs desde <strong>🌍 Mapa KiwiSDR</strong> en los Slots 3 a 6 (se guardan localmente en tu navegador). Para receptores <code>http://</code> sin cifrar, ábrelos en pestaña aparte o permite <em>Contenido no seguro</em> en Chrome/Edge.</li>
-          <li><strong>Sincronización Unidireccional (Frontal → WebSDR):</strong> Cualquier cambio de frecuencia, banda o modo en el frontal se envía automáticamente al receptor WebSDR inferior. Por seguridad del navegador, el movimiento inverso (clicar dentro de la cascada del WebSDR hacia el frontal) no es posible directamente salvo mediante un complemento opcional externo en Windows.</li>
+          <li><strong>Sincronización Estándar (Sin programas externos):</strong> Con el modo <strong>AHK</strong> apagado (estado por defecto), cualquier cambio de frecuencia o modo en el frontal recarga automáticamente el receptor WebSDR inferior tras 350 ms.</li>
+        </ul>
+
+        <h4>4. Modo Avanzado AHK (Sincronización Bidireccional Sin Recarga en Windows)</h4>
+        <ul>
+          <li><strong>¿Para qué sirve?</strong> Permite sintonizar el KiwiSDR incrustado sin recargar la página (conservando el audio continuo sin cortes) y sincroniza en sentido inverso: al hacer clic en la cascada del KiwiSDR, el frontal actualiza automáticamente su frecuencia.</li>
+          <li><strong>Paso 1 · Instalar AutoHotkey v2:</strong> Descarga e instala gratuitamente <strong>AutoHotkey v2.0</strong> en tu PC desde su web oficial: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (botón <em>Download → Download v2.0</em>).</li>
+          <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a <strong>ES / EN</strong> para descargar <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él (verás un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
+          <li><strong>Paso 3 · Calibración con Doble Clic (Scroll y Zoom):</strong> Enciende la radio, activa el botón <strong>AHK</strong> (a la izquierda de la rueda VFO, o el texto <code>AHK MODE</code> en pantalla), abre el visor con <strong>📺 Incrustar SDR aquí</strong> y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición. <strong>Importante:</strong> Si mueves el desplazamiento vertical (<em>scroll</em>) de la página, cambias el zoom del navegador o cambias a otro equipo con distinta altura, simplemente vuelve a hacer <strong>doble clic</strong> dentro de la caja de frecuencia del KiwiSDR para recalibrarlo al instante.</li>
         </ul>
       </div>
 
@@ -423,9 +456,18 @@
         <h4>3. WebSDR Connection (Slots &amp; Synchronization)</h4>
         <ul>
           <li><strong>HTTPS &amp; HTTP Slots:</strong> <strong>Slot 1</strong> and <strong>Slot 2</strong> come preloaded with <strong>HTTPS</strong> receivers ready for <strong>📺 Embed SDR here</strong> or <strong>↗ Open SDR directly</strong>. Save your own URLs from <strong>🌍 KiwiSDR Map</strong> into Slots 3–6 (stored locally in your browser). For unencrypted <code>http://</code> receivers, open them in a new tab or allow <em>Insecure content</em> in your browser's site settings.</li>
-          <li><strong>One-Way Synchronization (Front Panel → WebSDR):</strong> Any frequency, band, or mode change on the front panel is automatically sent to the embedded WebSDR below. Due to browser security policies, reverse synchronization (from clicks inside the WebSDR waterfall back to the front panel) is not possible directly unless an optional external Windows helper add-on is installed.</li>
+          <li><strong>Standard Synchronization (No external software):</strong> With <strong>AHK</strong> mode off (default state), any frequency or mode change on the front panel automatically reloads the embedded WebSDR below after 350 ms.</li>
+        </ul>
+
+        <h4>4. Advanced AHK Mode (Two-Way Zero-Reload Sync on Windows)</h4>
+        <ul>
+          <li><strong>What does it do?</strong> Enables seamless tuning of the embedded KiwiSDR without reloading the page (keeping uninterrupted audio) and adds reverse synchronization: clicking on the KiwiSDR waterfall automatically updates the transceiver's front panel frequency.</li>
+          <li><strong>Step 1 · Install AutoHotkey v2:</strong> Download and install <strong>AutoHotkey v2.0</strong> for free on your Windows PC from the official website: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (click <em>Download → Download v2.0</em>).</li>
+          <li><strong>Step 2 · Download &amp; run the script:</strong> Click the <strong>📥 AHK Download</strong> button at the top next to <strong>ES / EN</strong> to download <code>Sincro_SDR_v2.ahk</code>, then double-click it to keep it running in the background (a green <strong>H</strong> icon will appear in your Windows system tray).</li>
+          <li><strong>Step 3 · Double-Click Calibration (Scroll &amp; Zoom):</strong> Power on the radio, enable the <strong>AHK</strong> button (to the left of the VFO dial, or the <code>AHK MODE</code> label on screen), open the viewer via <strong>📺 Embed SDR here</strong>, and <strong>double-click once</strong> inside the white KiwiSDR frequency box to memorize its position. <strong>Important:</strong> If you scroll the webpage vertically, change browser zoom, or switch to another transceiver skin with a different height, simply <strong>double-click</strong> inside the KiwiSDR frequency box again to recalibrate instantly.</li>
         </ul>
       </div>
+
 
       <div style="text-align:right; margin-top:16px;">
         <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
@@ -467,6 +509,9 @@
     <button class="active-ctrl btn-vm" onclick="promptFreq()">V/M</button>
     <button class="active-ctrl btn-sync" onclick="syncDisplayOnly()" title="Igualar VFO B a la frecuencia actual del VFO A">A=B</button>
 
+    <button class="active-ctrl btn-ahk" id="btnAhkHw" onclick="toggleAhkMode()" title="AHK Sin Recarga: Sincroniza con WebSDR sin recargar página">AHK</button>
+
+
     <!-- Dial VFO Principal -->
     <div class="active-ctrl knob-vfo" id="knobVfo" onwheel="tuneVfo(event)" title="Rueda ratón: Sintonizar VFO">
       <div class="vfo-dimple"></div>
@@ -474,15 +519,17 @@
 
         <!-- Pantalla TFT LCD (inicia apagada) -->
     <div class="lcd-screen powered-off" id="lcdScreen">
-      <div class="lcd-top-bar">
-        <div>
+           <div class="lcd-top-bar">
+        <div style="display:flex; align-items:flex-end; gap:5px;">
           <span class="badge active-tag" id="modeTag">LSB</span>
           <span class="badge active-tag" id="filTag">FIL3 · 500Hz</span>
+          <span id="badgeAhkLcd" onclick="toggleAhkMode()" style="cursor: pointer; display: inline-block; text-align: center; font-size: clamp(7.5px, 0.78vw, 10px); font-weight: 800; color: #475569; line-height: 0.95;" title="Alternar modo AHK Sin Recarga">AHK<br>MODE</span>
         </div>
         <div style="color:#7ee8fa;font-weight:bold;">
           <span id="vfoTag">VFO A</span> · <span id="stepTag">STEP 100Hz</span>
         </div>
       </div>
+
 
       <div class="lcd-freq-row">
         <div class="s-meter">
@@ -596,7 +643,7 @@
 <!-- CUARTA PARTE (TRAMO A): CONTROLES DE RADIO Y SLOTS DE MEMORIA         -->
 <!-- ===================================================================== -->
 <script>
- let freqHz = 7085000;
+  let freqHz = 7085000;
   let vfoBHz = 14255000;
   let activeVfo = 'A';
   const modes = ['LSB', 'USB', 'CW', 'AM', 'FM'];
@@ -604,7 +651,6 @@
   let vfoBModeIdx = 1;
   const steps = new Array(10, 100, 1000, 5000);
   let stepIdx = 1;
-
 
   const filters = ['FIL1 · 2.4k', 'FIL2 · 1.8k', 'FIL3 · 500Hz'];
   const pbtShort = ['2.4k', '1.8k', '500Hz'];
@@ -614,6 +660,33 @@
   let vfoAngle = 0;
   let isPowered = false;
   let syncTimer = null;
+
+  let ahkNoReload = false;
+  const baseDocTitle = document.title;
+
+  function actualizarEstadoAhk() {
+    const btn = document.getElementById('btnAhkHw');
+    const badge = document.getElementById('badgeAhkLcd');
+    const active = isPowered && ahkNoReload;
+    if (btn) btn.classList.toggle('is-on', active);
+    if (badge) {
+      badge.style.color = active ? '#ff8585' : '#475569';
+      badge.style.textShadow = active ? '0 0 3px rgba(255, 59, 48, 0.55)' : 'none';
+    }
+  }
+
+  function toggleAhkMode() {
+    if (!isPowered) return;
+    ahkNoReload = !ahkNoReload;
+    actualizarEstadoAhk();
+  }
+
+  function enviarCambioAhk(hz, modoStr) {
+    const khz = (hz / 1000).toFixed(2);
+    const mod = modoStr.toUpperCase();
+    document.title = `${baseDocTitle} [SET:${khz}:${mod}]`;
+    setTimeout(() => { document.title = baseDocTitle; }, 350);
+  }
 
   const SLOTS_DEFECTO = {
     slot1: 'https://' + 'kiwi.' + '770net' + '.de:8073',
@@ -642,17 +715,20 @@
     document.getElementById('filTag').textContent = filters[filIdx];
     document.getElementById('pbtLabel').textContent = pbtShort[filIdx];
     document.getElementById('vfoTag').textContent = 'VFO ' + activeVfo;
-           maxHold = null;
-
+    maxHold = null;
 
     if (syncSdr) {
       const box = document.getElementById('sdrFrameBox');
       if (box && box.style.display === 'block') {
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => {
-          const url = getSdrUrl();
-          if (url) document.getElementById('sdrIframe').src = url;
-        }, 450);
+          if (ahkNoReload) {
+            enviarCambioAhk(freqHz, modes[modeIdx]);
+          } else {
+            const url = getSdrUrl();
+            if (url) document.getElementById('sdrIframe').src = url;
+          }
+        }, 350);
       }
     }
   }
@@ -675,7 +751,6 @@
     freqHz = Math.max(100000, freqHz + delta);
     updateDisplay(true);
   }
-
 
   function adjustGain(e) {
     if (!isPowered) return;
@@ -716,7 +791,7 @@
     updateDisplay(true);
   }
 
- function swapVfo() {
+  function swapVfo() {
     if (!isPowered) return;
     [freqHz, vfoBHz] = [vfoBHz, freqHz];
     [modeIdx, vfoBModeIdx] = [vfoBModeIdx, modeIdx];
@@ -730,30 +805,27 @@
     vfoBModeIdx = modeIdx;
   }
 
-
-
   function parseSmartFreqHz(raw) {
-  if (!raw) return NaN;
-  let s = raw.trim().replace(/\s+/g, '');
-  if ((s.match(/\./g) || []).length > 1 || (s.match(/,/g) || []).length > 1) s = s.replace(/[.,]/g, '');
-  else s = s.replace(',', '.');
-  const val = parseFloat(s);
-  if (isNaN(val) || val <= 0) return NaN;
-  if (val < 1500) return Math.round(val * 1000000);
-  if (val < 1500000) return Math.round(val * 1000);
-  return Math.round(val);
-}
-
-function promptFreq() {
-  if (!isPowered) return;
-  const input = prompt(`Frecuencia VFO ${activeVfo} (ej. 7.085 MHz o 7085 kHz):`, (freqHz / 1000000).toFixed(3));
-  const hz = parseSmartFreqHz(input);
-  if (!isNaN(hz)) {
-    freqHz = hz;
-    updateDisplay(true);
+    if (!raw) return NaN;
+    let s = raw.trim().replace(/\s+/g, '');
+    if ((s.match(/\./g) || []).length > 1 || (s.match(/,/g) || []).length > 1) s = s.replace(/[.,]/g, '');
+    else s = s.replace(',', '.');
+    const val = parseFloat(s);
+    if (isNaN(val) || val <= 0) return NaN;
+    if (val < 1500) return Math.round(val * 1000000);
+    if (val < 1500000) return Math.round(val * 1000);
+    return Math.round(val);
   }
-}
 
+  function promptFreq() {
+    if (!isPowered) return;
+    const input = prompt(`Frecuencia VFO ${activeVfo} (ej. 7.085 MHz o 7085 kHz):`, (freqHz / 1000000).toFixed(3));
+    const hz = parseSmartFreqHz(input);
+    if (!isNaN(hz)) {
+      freqHz = hz;
+      updateDisplay(true);
+    }
+  }
 
   function cyclePreamp(btn) {
     if (!isPowered) return;
@@ -810,6 +882,7 @@ function promptFreq() {
       if (box) box.style.display = 'none';
       if (iframe) iframe.src = '';
     }
+    actualizarEstadoAhk();
   }
 
   function togglePower() {
@@ -822,7 +895,7 @@ function promptFreq() {
     document.getElementById('skinOverlay').classList.toggle('open');
   }
 
-    function selectSkin(skinKey) {
+  function selectSkin(skinKey) {
     if (skinKey === 'k4') {
       window.location.href = 'sdrk4.html';
     } else if (skinKey === 'ftx1') {
@@ -833,6 +906,7 @@ function promptFreq() {
   }
 
 
+
       /* ===================================================================== */
   /* CUARTA PARTE (TRAMO B): ENLACES SDR + MANUAL BILINGÜE + CASCADA       */
   /* ===================================================================== */
@@ -841,7 +915,7 @@ function promptFreq() {
     if (modal) modal.classList.toggle('open', abrir);
   }
 
-  function setUiLang(lang) {
+    function setUiLang(lang) {
     localStorage.setItem('sdr_ui_lang', lang);
     const isEn = lang === 'en';
     document.getElementById('topBannerTitle').textContent = isEn
@@ -859,11 +933,13 @@ function promptFreq() {
       ? 'Paste an active SDR URL here (e.g. https://...)'
       : 'Pega aquí la URL de un SDR activo (ej. https://...)';
 
+    document.getElementById('btnDownloadAhk').textContent = isEn ? '📥 AHK Download' : '📥 Descargar AHK';
     document.getElementById('btnSaveSdr').textContent = isEn ? '💾 Save' : '💾 Guardar';
     document.getElementById('btnEmbedSdr').textContent = isEn ? '📺 Embed SDR here' : '📺 Incrustar SDR aquí';
     document.getElementById('btnExtSdr').textContent = isEn ? '↗ Open SDR directly' : '↗ Abrir SDR directo';
     document.getElementById('btnMapSdr').textContent = isEn ? '🌍 KiwiSDR Map' : '🌍 Mapa KiwiSDR';
   }
+
 
   function abrirManualIdioma(lang) {
     setUiLang(lang);
