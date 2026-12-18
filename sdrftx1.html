@@ -32,20 +32,23 @@
     align-items: center;
   }
 
-  .sdr-toolbar {
+     .sdr-toolbar {
+    position: relative;
+    z-index: 20;
     width: 100%;
     max-width: 1200px;
     background: #141922;
     border: 1px solid #2a3444;
     border-radius: 8px;
-    padding: 10px 15px;
-    margin-bottom: 12px;
+    padding: 8px 14px;
+    margin-bottom: 0;
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
     justify-content: space-between;
   }
+
 
   .sdr-toolbar select {
     background: #0a0d12;
@@ -75,7 +78,7 @@
     box-shadow: var(--neon-glow);
   }
 
-  .radio-wrapper {
+    .radio-wrapper {
     position: relative;
     width: 100%;
     max-width: 1260px;
@@ -83,7 +86,11 @@
     background-image: url('chasis_ftx1.webp');
     background-size: 100% 100%;
     background-repeat: no-repeat;
+    margin-top: -36px;
+    margin-bottom: -14px;
+    z-index: 1;
   }
+
 
   .active-ctrl {
     position: absolute;
@@ -122,7 +129,7 @@
   }
 
 
-        /* ===================================================================== */
+          /* ===================================================================== */
   /* SEGUNDA PARTE (TRAMO A): COORDENADAS CONTROLES YAESU FTX-1            */
   /* ===================================================================== */
   /* Botones superiores en perspectiva 3D */
@@ -149,7 +156,6 @@
   .top-hw-btn:hover { color: #ffffff !important; text-shadow: 0 0 10px #00e5ff; }
 
   #btn-top-ab    { top: 13.0%; left: 15.9%; width: 5.5%; color: #ff7b7b; }
-  /* Iluminación en rojo neón para el botón A/B al encender */
   .radio-wrapper:not(.is-off) #btn-top-ab {
     color: #ff4d4d;
     text-shadow: 0 0 8px rgba(255, 77, 77, 0.95), 0 0 15px rgba(255, 0, 0, 0.75);
@@ -165,7 +171,25 @@
   #btn-top-mode  { top: 13.0%; left: 50.5%; width: 6.2%; }
   #btn-top-split { top: 15.2%; left: 61.2%; width: 6.5%; }
   #btn-top-vm    { top: 15.2%; left: 69.9%; width: 6.8%; }
-  #btn-top-mv    { top: 15.2%; left: 78.9%; width: 6.5%; }
+
+  /* Botón superior AHK (antes M►V): letras rojas como A/B e iluminación roja neón al activarse */
+  #btn-top-mv {
+    top: 15.2%;
+    left: 78.9%;
+    width: 6.5%;
+    background: #23272e;
+    border-radius: 3px;
+    color: #ff7b7b;
+  }
+  .radio-wrapper:not(.is-off) #btn-top-mv {
+    color: #ff7b7b;
+    text-shadow: 0 1px 2px #000;
+  }
+  .radio-wrapper:not(.is-off) #btn-top-mv.is-on,
+  .radio-wrapper:not(.is-off) #btn-top-mv:hover {
+    color: #ff4d4d !important;
+    text-shadow: 0 0 8px rgba(255, 77, 77, 0.95), 0 0 15px rgba(255, 0, 0, 0.75) !important;
+  }
 
   /* Teclas de goma sin borde: texto blanco en OFF y azul neón en ON */
   .btn-power, .btn-qmb, .btn-back, .btn-clar, .btn-fine, .btn-disp {
@@ -276,8 +300,6 @@
   .ftx-vled.on-green { background: #00ff66; box-shadow: 0 0 8px #00ff66; border-color: #bbf7d0; }
   .ftx-vled.on-blue  { background: #00d2ff; box-shadow: 0 0 8px #00d2ff; border-color: #bae6fd; }
 
-  
-
   /* Dial principal VFO (arranca marcando las 6 en punto = 180deg) */
   .knob-vfo {
     top: 42.1%;
@@ -299,6 +321,7 @@
     background: rgba(0, 210, 255, 0.35);
     box-shadow: inset 0 0 6px rgba(0,0,0,0.8);
   }
+
 
   /* ===================================================================== */
   /* SEGUNDA PARTE (TRAMO B): PANTALLA TFT YAESU FTX-1 Y MODALES           */
@@ -473,7 +496,15 @@
   .ov-btn:hover { background: var(--neon-blue); color: #000; }
   .ov-btn.current-skin { border-color: var(--neon-amber); color: var(--neon-amber); }
 
-  .sdr-frame-container { width: 100%; max-width: 1200px; margin-top: 15px; border: 1px solid var(--neon-blue); border-radius: 8px; overflow: hidden; display: none; }
+  .sdr-frame-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-top: 4px;
+    border: 1px solid var(--neon-blue);
+    border-radius: 8px;
+    overflow: hidden;
+    display: none;
+  }
   .sdr-frame-container iframe { width: 100%; height: 480px; border: none; }
 
   .info-modal-backdrop { position: fixed; inset: 0; background: rgba(3, 7, 14, 0.88); z-index: 1000; display: none; justify-content: center; align-items: center; padding: 16px; }
@@ -525,9 +556,10 @@
 
   <div style="width:100%; max-width:1200px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
     <span id="topBannerTitle" style="font-size:0.85rem; font-weight:bold; color:#7ee8fa; letter-spacing:0.5px;">📻 YAESU FTX-1 FIELD · RECEPTOR VIRTUAL HF / VHF / UHF ALL MODE</span>
-    <div style="display:flex; gap:6px; align-items:center;">
+    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
       <button class="btn-open-sdr" onclick="setUiLang('es')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">ES</button>
       <button class="btn-open-sdr" onclick="setUiLang('en')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">EN</button>
+      <a href="Sincro_SDR_v2.ahk" download="Sincro_SDR_v2.ahk" class="btn-open-sdr" id="btnDownloadAhk" style="background:#1e293b; color:#ff8585; border:1px solid #ff3b30; padding:5px 10px; text-decoration:none; font-size:0.82rem;" title="Descargar script AutoHotkey v2 para sincronización bidireccional sin recarga">📥 AHK Download</a>
       <button class="btn-open-sdr" onclick="abrirManualIdioma('es')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇪🇸 Manual de Usuario</button>
       <button class="btn-open-sdr" onclick="abrirManualIdioma('en')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇬🇧 User Manual</button>
     </div>
@@ -549,7 +581,7 @@
     <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
   </div>
 
-    <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+  <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
     <div class="info-modal-box">
       <div class="info-modal-header">
         <h3 id="manualTitle">📖 Manual de Usuario · Yaesu FTX-1 Field Virtual</h3>
@@ -558,7 +590,7 @@
       <div id="manualContentEs">
         <h4>1. Manejo del Frontal Yaesu FTX-1 Field, Doble VFO y Espectro 3DSS</h4>
         <ul>
-          <li><strong>Encendido y Frecuencias Base:</strong> Pulsa <strong>POWER/LOCK</strong> a la izquierda para encender el transceptor (arranca en <strong>7.085.000 LSB</strong> en <strong>MAIN VFO</strong> y guarda <strong>14.255.000 USB</strong> en <strong>SUB VFO</strong>). Haz clic sobre cualquiera de los dos cuadros VFO en pantalla para seleccionarlo y sintonizarlo con el <strong>Dial Principal</strong>, o usa <strong>A/B</strong> y <strong>M►V</strong> en los botones superiores.</li>
+          <li><strong>Encendido y Frecuencias Base:</strong> Pulsa <strong>POWER/LOCK</strong> a la izquierda para encender el transceptor (arranca en <strong>7.085.000 LSB</strong> en <strong>MAIN VFO</strong> y guarda <strong>14.255.000 USB</strong> en <strong>SUB VFO</strong>). Haz clic sobre cualquiera de los dos cuadros VFO en pantalla para seleccionarlo y sintonizarlo con el <strong>Dial Principal</strong>, o usa <strong>A/B</strong> en los botones superiores.</li>
           <li><strong>Botones Superiores y Perillas:</strong> Usa <strong>BAND</strong> para cambiar de banda, <strong>MODE</strong> para alternar entre <strong>USB, LSB, CW, DATA, AM y FM</strong>, <strong>NB/NR</strong> para activar DNR, y <strong>SPLIT</strong> para operar con ambos VFO. Pulsa <strong>QMB</strong> o <strong>V/M</strong> para escribir una frecuencia exacta en kHz.</li>
           <li><strong>Espectro 3DSS / 2D y Clic Directo:</strong> Pulsa <strong>DISP</strong> (o la tecla táctil <strong>3DSS/2D</strong>) para alternar entre el espectro tridimensional en perspectiva y la cascada 2D. Haz <strong>clic en cualquier punto del espectro</strong> para sintonizar al instante, y pulsa <strong>SKIN ▾</strong> para cambiar de transceptor.</li>
         </ul>
@@ -574,13 +606,22 @@
         <h4>3. Conexión con Receptores WebSDR (Slots y Sincronización)</h4>
         <ul>
           <li><strong>Slots HTTPS y HTTP:</strong> <strong>Slot 1</strong> y <strong>Slot 2</strong> vienen preconfigurados con receptores <strong>HTTPS</strong> listos para usar con <strong>📺 Incrustar SDR aquí</strong> o <strong>↗ Abrir SDR directo</strong>. Guarda tus propias URLs desde <strong>🌍 Mapa KiwiSDR</strong> en los Slots 3 a 6. Para receptores <code>http://</code> sin cifrar, ábrelos en pestaña aparte o permite <em>Contenido no seguro</em> en Chrome/Edge.</li>
-          <li><strong>Sincronización Unidireccional (Frontal → WebSDR):</strong> Cualquier cambio de frecuencia, banda o modo en el frontal se envía automáticamente al receptor WebSDR inferior. Por seguridad del navegador, el movimiento inverso (clicar dentro de la cascada del WebSDR hacia el frontal) no es posible directamente salvo mediante un complemento opcional externo en Windows.</li>
+          <li><strong>Sincronización Estándar (Sin programas externos):</strong> Con el modo <strong>AHK</strong> apagado (estado por defecto), cualquier cambio de frecuencia, banda o modo en el frontal recarga automáticamente el receptor WebSDR inferior tras 350 ms.</li>
+        </ul>
+
+        <h4>4. Modo Avanzado AHK (Sincronización Bidireccional Sin Recarga en Windows)</h4>
+        <ul>
+          <li><strong>¿Para qué sirve?</strong> Permite sintonizar el KiwiSDR incrustado sin recargar la página (conservando el audio continuo sin cortes) y sincroniza en sentido inverso: al hacer clic en la cascada del KiwiSDR, el frontal actualiza automáticamente su frecuencia.</li>
+          <li><strong>Paso 1 · Instalar AutoHotkey v2:</strong> Descarga e instala gratuitamente <strong>AutoHotkey v2.0</strong> en tu PC desde su web oficial: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (botón <em>Download → Download v2.0</em>).</li>
+          <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a <strong>ES / EN</strong> para descargar <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él (verás un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
+          <li><strong>Paso 3 · Calibración con Doble Clic (Scroll y Zoom):</strong> Enciende la radio, activa el botón superior <strong>AHK</strong> (o el texto <code>AHK MODE</code> en pantalla), abre el visor con <strong>📺 Incrustar SDR aquí</strong> y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición. <strong>Importante:</strong> Si mueves el desplazamiento vertical (<em>scroll</em>) de la página, cambias el zoom del navegador o cambias a otro equipo con distinta altura, simplemente vuelve a hacer <strong>doble clic</strong> dentro de la caja de frecuencia del KiwiSDR para recalibrarlo al instante.</li>
         </ul>
       </div>
+
       <div id="manualContentEn" style="display:none;">
         <h4>1. Yaesu FTX-1 Field Front Panel, Dual VFO &amp; 3DSS Spectrum</h4>
         <ul>
-          <li><strong>Power &amp; Default Frequencies:</strong> Click <strong>POWER/LOCK</strong> on the left to turn on the transceiver (starts on <strong>7.085.000 LSB</strong> in <strong>MAIN VFO</strong> and stores <strong>14.255.000 USB</strong> in <strong>SUB VFO</strong>). Click either VFO box on the display to select it and tune via the <strong>Main Dial</strong>, or use <strong>A/B</strong> and <strong>M►V</strong> on the top buttons.</li>
+          <li><strong>Power &amp; Default Frequencies:</strong> Click <strong>POWER/LOCK</strong> on the left to turn on the transceiver (starts on <strong>7.085.000 LSB</strong> in <strong>MAIN VFO</strong> and stores <strong>14.255.000 USB</strong> in <strong>SUB VFO</strong>). Click either VFO box on the display to select it and tune via the <strong>Main Dial</strong>, or use <strong>A/B</strong> on the top buttons.</li>
           <li><strong>Top Buttons &amp; Knobs:</strong> Use <strong>BAND</strong> to change bands, <strong>MODE</strong> to switch between <strong>USB, LSB, CW, DATA, AM, and FM</strong>, <strong>NB/NR</strong> to toggle DNR, and <strong>SPLIT</strong> for split operation. Click <strong>QMB</strong> or <strong>V/M</strong> to type an exact frequency in kHz.</li>
           <li><strong>3DSS / 2D Spectrum &amp; Click Tuning:</strong> Press <strong>DISP</strong> (or the <strong>3DSS/2D</strong> softkey) to toggle between 3D perspective spectrum and 2D waterfall. <strong>Click anywhere on the spectrum</strong> to tune immediately, and click <strong>SKIN ▾</strong> to switch transceivers.</li>
         </ul>
@@ -596,7 +637,15 @@
         <h4>3. WebSDR Connection (Slots &amp; Synchronization)</h4>
         <ul>
           <li><strong>HTTPS &amp; HTTP Slots:</strong> <strong>Slot 1</strong> and <strong>Slot 2</strong> come preloaded with <strong>HTTPS</strong> receivers ready for <strong>📺 Embed SDR here</strong> or <strong>↗ Open SDR directly</strong>. Save your own URLs from <strong>🌍 KiwiSDR Map</strong> into Slots 3–6. For unencrypted <code>http://</code> receivers, open them in a new tab or allow <em>Insecure content</em> in your browser's site settings.</li>
-          <li><strong>One-Way Synchronization (Front Panel → WebSDR):</strong> Any frequency, band, or mode change on the front panel is automatically sent to the embedded WebSDR below. Due to browser security policies, reverse synchronization (from clicks inside the WebSDR waterfall back to the front panel) is not possible directly unless an optional external Windows helper add-on is installed.</li>
+          <li><strong>Standard Synchronization (No external software):</strong> With <strong>AHK</strong> mode off (default state), any frequency or mode change on the front panel automatically reloads the embedded WebSDR below after 350 ms.</li>
+        </ul>
+
+        <h4>4. Advanced AHK Mode (Two-Way Zero-Reload Sync on Windows)</h4>
+        <ul>
+          <li><strong>What does it do?</strong> Enables seamless tuning of the embedded KiwiSDR without reloading the page (keeping uninterrupted audio) and adds reverse synchronization: clicking on the KiwiSDR waterfall automatically updates the transceiver's front panel frequency.</li>
+          <li><strong>Step 1 · Install AutoHotkey v2:</strong> Download and install <strong>AutoHotkey v2.0</strong> for free on your Windows PC from the official website: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (click <em>Download → Download v2.0</em>).</li>
+          <li><strong>Step 2 · Download &amp; run the script:</strong> Click the <strong>📥 AHK Download</strong> button at the top next to <strong>ES / EN</strong> to download <code>Sincro_SDR_v2.ahk</code>, then double-click it to keep it running in the background (a green <strong>H</strong> icon will appear in your Windows system tray).</li>
+          <li><strong>Step 3 · Double-Click Calibration (Scroll &amp; Zoom):</strong> Power on the radio, enable the top <strong>AHK</strong> button (or the <code>AHK MODE</code> label on screen), open the viewer via <strong>📺 Embed SDR here</strong>, and <strong>double-click once</strong> inside the white KiwiSDR frequency box to memorize its position. <strong>Important:</strong> If you scroll the webpage vertically, change browser zoom, or switch to another transceiver skin with a different height, simply <strong>double-click</strong> inside the KiwiSDR frequency box again to recalibrate instantly.</li>
         </ul>
       </div>
       <div style="text-align:right; margin-top:16px;">
@@ -604,6 +653,7 @@
       </div>
     </div>
   </div>
+
 
 
 <!-- ===================================================================== -->
@@ -626,7 +676,7 @@
     <div class="top-hw-btn" id="btn-top-mode"  onclick="cycleMode()" title="Cambiar Modo">MODE</div>
     <div class="top-hw-btn" id="btn-top-split" onclick="toggleSplit(this)" title="Activar/Desactivar Split">SPLIT</div>
     <div class="top-hw-btn" id="btn-top-vm"    onclick="promptFreq()" title="Entrada directa de frecuencia">V/M</div>
-    <div class="top-hw-btn" id="btn-top-mv"    onclick="copyMainToSub()" title="Copiar MAIN a SUB">M►V</div>
+    <div class="top-hw-btn" id="btn-top-mv"    onclick="toggleAhkMode()" title="AHK Sin Recarga: Sincroniza con WebSDR sin recargar página">AHK</div>
 
     <!-- Botones frontales, serigrafía fija y perillas -->
     <button class="active-ctrl btn-power" id="btnPower" onclick="togglePower()">POWER<br><span style="font-size:0.75em;">LOCK</span></button>
@@ -645,7 +695,7 @@
       <div class="vfo-dimple"></div>
     </div>
 
-        <!-- Pantalla TFT Multifunción Yaesu FTX-1 -->
+    <!-- Pantalla TFT Multifunción Yaesu FTX-1 -->
     <div class="lcd-screen powered-off" id="lcdScreen">
       <div class="ftx-top-bar">
         <div style="display:flex;gap:3px;align-items:center;">
@@ -656,6 +706,7 @@
           <span class="ftx-pill" id="pillSplit">SPLIT</span>
           <span class="ftx-pill" id="pillClar">CLAR: <span id="clarValDisplay">0.00</span></span>
           <span class="ftx-pill" onclick="openClusterMenu()" style="border-color:#22c55e;color:#4ade80;">📡 CLUSTER</span>
+          <span id="badgeAhkLcd" onclick="toggleAhkMode()" style="cursor: pointer; white-space: nowrap; font-size: clamp(6px, 0.62vw, 8.5px); font-weight: 800; color: #475569; margin-left: 2px;" title="Alternar modo AHK Sin Recarga">AHK MODE</span>
         </div>
         <span style="color:#38bdf8;font-weight:bold;font-family:monospace;" id="ftxUtcClock">12:00:00U</span>
       </div>
@@ -754,16 +805,16 @@
     </div>
   </div>
 
-
   <div class="sdr-frame-container" id="sdrFrameBox">
     <iframe id="sdrIframe" src=""></iframe>
   </div>
+
 
 <!-- ===================================================================== -->
 <!-- CUARTA PARTE (TRAMO A-1): VARIABLES, DISPLAY Y SINTONÍA VFO           -->
 <!-- ===================================================================== -->
 <script>
-    let activeVfo = 'MAIN';
+  let activeVfo = 'MAIN';
   let freqMain = 7085000;
   let freqSub = 14255000;
   const modes = ['USB', 'LSB', 'CW', 'DATA', 'AM', 'FM'];
@@ -781,7 +832,6 @@
   ];
   let bandIdx = 1;
 
-
   const steps = new Array(10, 100, 1000, 5000);
   let stepIdx = 1;
   const filters = ['WIDTH: 2400', 'WIDTH: 1800', 'WIDTH: 500'];
@@ -795,6 +845,33 @@
   let is3DSS = true;
   let dnrActive = false;
   let syncTimer = null;
+
+  let ahkNoReload = false;
+  const baseDocTitle = document.title;
+
+  function actualizarEstadoAhk() {
+    const btn = document.getElementById('btn-top-mv');
+    const badge = document.getElementById('badgeAhkLcd');
+    const active = isPowered && ahkNoReload;
+    if (btn) btn.classList.toggle('is-on', active);
+    if (badge) {
+      badge.style.color = active ? '#ff8585' : '#475569';
+      badge.style.textShadow = active ? '0 0 3px rgba(255, 59, 48, 0.55)' : 'none';
+    }
+  }
+
+  function toggleAhkMode() {
+    if (!isPowered) return;
+    ahkNoReload = !ahkNoReload;
+    actualizarEstadoAhk();
+  }
+
+  function enviarCambioAhk(hz, modoStr) {
+    const khz = (hz / 1000).toFixed(2);
+    const mod = (modoStr === 'DATA' ? 'USB' : modoStr).toUpperCase();
+    document.title = `${baseDocTitle} [SET:${khz}:${mod}]`;
+    setTimeout(() => { document.title = baseDocTitle; }, 350);
+  }
 
   const SLOTS_DEFECTO = {
     slot1: 'https://' + 'kiwi.' + '770net' + '.de:8073',
@@ -835,9 +912,15 @@
       if (box && box.style.display === 'block') {
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => {
-          const url = getSdrUrl();
-          if (url) document.getElementById('sdrIframe').src = url;
-        }, 450);
+          const curHz = activeVfo === 'MAIN' ? freqMain : freqSub;
+          const curMode = activeVfo === 'MAIN' ? modes[modeIdxMain] : modes[modeIdxSub];
+          if (ahkNoReload) {
+            enviarCambioAhk(curHz, curMode);
+          } else {
+            const url = getSdrUrl();
+            if (url) document.getElementById('sdrIframe').src = url;
+          }
+        }, 350);
       }
     }
   }
@@ -862,17 +945,19 @@
     updateDisplay(true);
   }
 
-  function tuneSub(e) {
+    function tuneSub(e) {
     e.preventDefault();
     if (!isPowered) return;
     const dir = e.deltaY < 0 ? 1 : -1;
     freqSub = Math.max(100000, freqSub + dir * steps[stepIdx]);
     updateDisplay(activeVfo === 'SUB');
   }
-/* ===================================================================== */
-/* CUARTA PARTE (TRAMO A-2): BOTONES, PREVIO/ATT, LEDS Y POWER           */
-/* ===================================================================== */
+
+  /* ===================================================================== */
+  /* CUARTA PARTE (TRAMO A-2): BOTONES, PREVIO/ATT, LEDS Y POWER           */
+  /* ===================================================================== */
   function clickScopeTune(e) {
+
     if (!isPowered) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width - 0.5;
@@ -1053,6 +1138,7 @@
         arc.classList.toggle('powered-on', isPowered);
         arc.classList.toggle('powered-off', !isPowered);
       }
+
     });
 
     if (!isPowered) {
@@ -1062,6 +1148,7 @@
       const iframe = document.getElementById('sdrIframe');
       if (box && iframe) { box.style.display = 'none'; iframe.src = ''; }
     }
+    actualizarEstadoAhk();
   }
 
 /* ===================================================================== */
@@ -1240,7 +1327,7 @@
 /* ===================================================================== */
   function toggleManualModal(abrir) { document.getElementById('manualModal').classList.toggle('open', abrir); }
 
-  function setUiLang(lang) {
+    function setUiLang(lang) {
     localStorage.setItem('sdr_ui_lang', lang);
     const isEn = lang === 'en';
     document.getElementById('topBannerTitle').textContent = isEn
@@ -1252,11 +1339,13 @@
     document.getElementById('sdrCustomUrl').placeholder = isEn
       ? 'Paste an active SDR URL here (e.g. https://...)'
       : 'Pega aquí la URL de un SDR activo (ej. https://...)';
+    document.getElementById('btnDownloadAhk').textContent = isEn ? '📥 AHK Download' : '📥 Descargar AHK';
     document.getElementById('btnSaveSdr').textContent = isEn ? '💾 Save' : '💾 Guardar';
     document.getElementById('btnEmbedSdr').textContent = isEn ? '📺 Embed SDR here' : '📺 Incrustar SDR aquí';
     document.getElementById('btnExtSdr').textContent = isEn ? '↗ Open SDR directly' : '↗ Abrir SDR directo';
     document.getElementById('btnMapSdr').textContent = isEn ? '🌍 KiwiSDR Map' : '🌍 Mapa KiwiSDR';
   }
+
 
   function abrirManualIdioma(lang) {
     setUiLang(lang);
