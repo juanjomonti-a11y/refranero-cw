@@ -168,6 +168,7 @@
   .btn-ab      { top: 18.1%; left: 83.6%; width: 5.8%; height: 5.6%; border-radius: 4px; }
   .btn-vm      { top: 18.1%; left: 90.2%; width: 5.8%; height: 5.6%; border-radius: 4px; }
   .btn-sync    { top: 33.2%; left: 70.0%; width: 4.8%; aspect-ratio: 1/1; border-radius: 50%; font-size: clamp(8px, 0.75vw, 10px); }
+  
   /* Botón AHK en posición AUTO TUNE (izquierda de la rueda VFO) */
   .btn-ahk {
     top: 65.5%;
@@ -176,20 +177,28 @@
     height: 4.9%;
     border-radius: 12px;
     background: rgba(38, 43, 52, 0.94);
+    border-color: rgba(255, 59, 48, 0.45) !important;
+    box-shadow: 0 0 6px rgba(255, 59, 48, 0.25) !important;
+    color: rgba(255, 195, 190, 0.88) !important;
     font-size: clamp(8px, 0.85vw, 11px);
   }
   .radio-wrapper.radio-off .btn-ahk {
     background: #1f2329 !important;
+    border-color: rgba(255, 59, 48, 0.22) !important;
+    box-shadow: none !important;
+    color: rgba(255, 150, 145, 0.35) !important;
   }
   .btn-ahk:hover {
     background: #2c333f;
+    border-color: rgba(255, 59, 48, 0.75) !important;
   }
   .btn-ahk.is-on {
-    background: #8c191e !important;
-    border-color: #ff3b30 !important;
+    background: #991b1b !important;
+    border-color: #ff2a2a !important;
     color: #ffffff !important;
-    box-shadow: 0 0 12px #ff3b30, inset 0 0 6px #ff9999 !important;
+    box-shadow: 0 0 14px #ff2a2a, inset 0 0 8px #ff9999 !important;
   }
+
 
 
   /* Diales giratorios clavados al milímetro */
@@ -1341,7 +1350,7 @@
     updateDisplay(true);
   }
 
-  /*   /* ===================================================================== */
+  /* ===================================================================== */
   /* PUENTE RECEPTOR PARA AUTOHOTKEY (CTRL + SHIFT + V)                    */
   /* ===================================================================== */
   const ahkBridge = document.createElement('input');

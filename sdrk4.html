@@ -143,15 +143,34 @@
   .btn-fil     { top: 32.8%; left: 67.3%; width: 3.0%; height: 5.0%; border-radius: 4px; }
   .btn-ab      { top: 23.8%; left: 71.2%; width: 3.0%; height: 5.0%; border-radius: 4px; }
   .btn-a2b     { top: 32.8%; left: 74.8%; width: 3.0%; height: 5.0%; border-radius: 4px; }
-  .btn-ahk     { top: 32.8%; left: 78.8%; width: 3.0%; height: 5.0%; border-radius: 4px; background: rgba(42, 45, 50, 0.96); font-size: clamp(7px, 0.72vw, 10px); }
+    .btn-ahk {
+    top: 32.8%;
+    left: 78.8%;
+    width: 3.0%;
+    height: 5.0%;
+    border-radius: 4px;
+    background: rgba(42, 45, 50, 0.96);
+    border-color: rgba(255, 59, 48, 0.45) !important;
+    box-shadow: 0 0 6px rgba(255, 59, 48, 0.25) !important;
+    color: rgba(255, 195, 190, 0.88) !important;
+    font-size: clamp(7px, 0.72vw, 10px);
+  }
+  .btn-ahk:hover {
+    border-color: rgba(255, 59, 48, 0.75) !important;
+  }
   .btn-ahk.is-on {
-    background: rgba(180, 20, 20, 0.78) !important;
-    border-color: #ff3b30 !important;
+    background: #991b1b !important;
+    border-color: #ff2a2a !important;
     color: #ffffff !important;
-    box-shadow: 0 0 12px #ff3b30, inset 0 0 6px #ff9999 !important;
+    box-shadow: 0 0 14px #ff2a2a, inset 0 0 8px #ff9999 !important;
+  }
+  .radio-wrapper.is-off .btn-ahk {
+    background: rgba(38, 41, 46, 0.96) !important;
+    border-color: rgba(255, 59, 48, 0.22) !important;
+    box-shadow: none !important;
+    color: rgba(255, 150, 145, 0.35) !important;
   }
 
-  .radio-wrapper.is-off .btn-ahk { background: rgba(38, 41, 46, 0.96) !important; }
 
   .btn-mode    { top: 32.8%; left: 82.8%; width: 3.0%; height: 5.0%; border-radius: 4px; }
 
