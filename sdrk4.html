@@ -143,6 +143,16 @@
   .btn-fil     { top: 32.8%; left: 67.3%; width: 3.0%; height: 5.0%; border-radius: 4px; }
   .btn-ab      { top: 23.8%; left: 71.2%; width: 3.0%; height: 5.0%; border-radius: 4px; }
   .btn-a2b     { top: 32.8%; left: 74.8%; width: 3.0%; height: 5.0%; border-radius: 4px; }
+  .btn-ahk     { top: 32.8%; left: 78.8%; width: 3.0%; height: 5.0%; border-radius: 4px; background: rgba(42, 45, 50, 0.96); font-size: clamp(7px, 0.72vw, 10px); }
+  .btn-ahk.is-on {
+    background: rgba(180, 20, 20, 0.78) !important;
+    border-color: #ff3b30 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px #ff3b30, inset 0 0 6px #ff9999 !important;
+  }
+
+  .radio-wrapper.is-off .btn-ahk { background: rgba(38, 41, 46, 0.96) !important; }
+
   .btn-mode    { top: 32.8%; left: 82.8%; width: 3.0%; height: 5.0%; border-radius: 4px; }
 
    /* Zona VFO A: FREQ, RATE y LOCK con borde curvo abrazando el dial */
@@ -316,6 +326,40 @@
   .info-modal-box h4 { color: #7ee8fa; margin: 14px 0 6px; font-size: 0.95rem; }
   .info-modal-box ul { margin: 0 0 10px 18px; padding: 0; font-size: 0.88rem; color: #cbd5e1; }
   .info-modal-box li { margin-bottom: 6px; }
+
+  /* Panel DX Cluster integrado en Elecraft K4 */
+  .cluster-list {
+    flex: 1;
+    overflow-y: auto;
+    margin: 4px 0;
+    border: 1px solid #1e4d7b;
+    background: #02060d;
+    border-radius: 3px;
+  }
+  .cluster-row {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 0.7fr 1.1fr 0.7fr;
+    padding: 3px 6px;
+    border-bottom: 1px solid #0f172a;
+    font-size: clamp(7.5px, 0.78vw, 10.5px);
+    cursor: pointer;
+    align-items: center;
+  }
+  .cluster-row:hover { background: rgba(0, 210, 255, 0.22); }
+  .cluster-call { color: #38bdf8; font-weight: 800; }
+  .cluster-freq { color: #facc15; font-family: monospace; font-weight: bold; }
+  .cluster-mode { color: #00ff66; font-weight: bold; }
+  .cluster-spotter { color: #94a3b8; font-size: 0.9em; }
+  .cluster-time { color: #64748b; text-align: right; font-family: monospace; }
+  .cluster-filter-bar { display: flex; gap: 3px; flex-wrap: wrap; }
+  .cluster-filter-bar .ov-btn.filter-active {
+    background: var(--neon-blue) !important;
+    color: #000 !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 0 8px var(--neon-blue);
+  }
+
+
 </style>
 </head>
 <!-- ===================================================================== -->
@@ -325,9 +369,10 @@
 
   <div style="width:100%; max-width:1200px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
     <span id="topBannerTitle" style="font-size:0.85rem; font-weight:bold; color:#7ee8fa; letter-spacing:0.5px;">📻 ELECRAFT K4 · RECEPTOR VIRTUAL DUAL HF / 6M</span>
-    <div style="display:flex; gap:6px; align-items:center;">
+    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
       <button class="btn-open-sdr" onclick="setUiLang('es')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">ES</button>
       <button class="btn-open-sdr" onclick="setUiLang('en')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">EN</button>
+      <a href="Sincro_SDR_v2.ahk" download="Sincro_SDR_v2.ahk" class="btn-open-sdr" id="btnDownloadAhk" style="background:#1e293b; color:#ff8585; border:1px solid #ff3b30; padding:5px 10px; text-decoration:none; font-size:0.82rem;" title="Descargar script AutoHotkey v2 para sincronización bidireccional sin recarga">📥 AHK Download</a>
       <button class="btn-open-sdr" onclick="abrirManualIdioma('es')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇪🇸 Manual de Usuario</button>
       <button class="btn-open-sdr" onclick="abrirManualIdioma('en')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇬🇧 User Manual</button>
     </div>
@@ -357,29 +402,73 @@
         <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
       </div>
       <div id="manualContentEs">
-        <h4>1. Doble Receptor VFO A y VFO B</h4>
+        <h4>1. Manejo del Frontal Elecraft K4, Doble Receptor VFO A / VFO B y Panadaptador</h4>
         <ul>
-          <li>La rueda grande controla el <strong>VFO A</strong> (frecuencia enviada al SDR inferior tras 450 ms) y la rueda derecha verde ajusta el <strong>VFO B (Sub RX)</strong> de forma independiente en pantalla.</li>
-          <li>Pulsa <strong>A/B</strong> para intercambiar ambos receptores o <strong>A&gt;B</strong> para copiar la frecuencia del VFO A al VFO B.</li>
+          <li><strong>Encendido y Frecuencias Base:</strong> Pulsa <strong>POWER</strong> para encender el transceptor (arranca en <strong>7.085.00 LSB</strong> en VFO A y <strong>14.255.00 USB</strong> en VFO B). La rueda grande sintoniza <strong>VFO A</strong> y la rueda derecha verde sintoniza <strong>VFO B (Sub RX)</strong> de forma independiente.</li>
+          <li><strong>Controles y Sintonía Directa:</strong> Usa <strong>A/B</strong> para intercambiar ambos receptores, <strong>A&gt;B</strong> para igualarlos, <strong>SUB RX</strong> para activar o silenciar el segundo receptor, <strong>RATE</strong> para cambiar el paso y <strong>LOCK</strong> para bloquear el dial principal. Haz <strong>clic directamente sobre los dígitos de VFO A o VFO B</strong> (o pulsa <strong>FREQ</strong>) para escribir una frecuencia en MHz o kHz.</li>
+          <li><strong>Doble Espectro y Selector SKIN:</strong> Haz <strong>clic en la mitad izquierda</strong> del panadaptador para sintonizar VFO A o en la <strong>mitad derecha</strong> para sintonizar VFO B. Pulsa el botón táctil ámbar <strong>SKIN ▾</strong> para cambiar entre los distintos equipos.</li>
         </ul>
-        <h4>2. Cambio de Skin desde la pantalla</h4>
+
+        <h4>2. Cómo usar el DX Cluster en tiempo real</h4>
         <ul>
-          <li>Pulsa el botón táctil ámbar <strong>SKIN</strong> en la esquina inferior derecha de la pantalla LCD para cambiar al instante entre el <strong>Elecraft K4</strong> y el <strong>ICOM IC-7300MK2+</strong> conservando tus memorias SDR.</li>
+          <li><strong>Abrir el Cluster:</strong> Con el equipo encendido, pulsa el botón verde <strong>📡 CLUSTER</strong> (en el centro superior de la pantalla LCD) para descargar al instante los últimos spots activos en HF.</li>
+          <li><strong>Filtro Geográfico (🇪🇺 OÍDO EN EU/EA vs 🌍 MUNDO ENTERO):</strong> Por defecto se activa <strong>🇪🇺 OÍDO EN EU/EA</strong>, que prioriza las estaciones de España (<code>EA/EB/EC</code>) y Europa o los DX mundiales reportados desde receptores europeos. Púlsalo si quieres ver el listado mundial completo.</li>
+          <li><strong>Filtros combinados de Modo y Banda:</strong> Los botones iluminados en azul muestran tu selección activa. Combina cualquier <strong>Modo</strong> (<code>TODOS</code>, <code>SSB</code>, <code>CW</code>, <code>DATA</code>) con cualquier <strong>Banda</strong> (<code>80m</code>, <code>40m</code>, bandas WARC <code>30m</code>, <code>17m</code>, <code>12m</code> y altas <code>20m</code>, <code>15m</code>, <code>10m</code>).</li>
+          <li><strong>Sintonía con un clic y actualización:</strong> Haz <strong>clic sobre cualquier indicativo</strong> de la lista para cerrar el panel y sintonizar automáticamente esa frecuencia y modo en VFO A (y en el WebSDR inferior si está abierto). Pulsa <strong>↻</strong> para refrescar los spots en cualquier momento.</li>
+        </ul>
+
+        <h4>3. Conexión con Receptores WebSDR (Slots y Sincronización)</h4>
+        <ul>
+          <li><strong>Slots HTTPS y HTTP:</strong> <strong>Slot 1</strong> y <strong>Slot 2</strong> vienen preconfigurados con receptores <strong>HTTPS</strong> listos para usar con <strong>📺 Incrustar SDR aquí</strong> o <strong>↗ Abrir SDR directo</strong>. Guarda tus propias URLs desde <strong>🌍 Mapa KiwiSDR</strong> en los Slots 3 a 6. Para receptores <code>http://</code> sin cifrar, ábrelos en pestaña aparte o permite <em>Contenido no seguro</em> en Chrome/Edge.</li>
+          <li><strong>Sincronización Estándar (Sin programas externos):</strong> Con el modo <strong>AHK</strong> apagado (estado por defecto), cualquier cambio de frecuencia o modo en el frontal recarga automáticamente el receptor WebSDR inferior tras 350 ms.</li>
+        </ul>
+
+        <h4>4. Modo Avanzado AHK (Sincronización Bidireccional Sin Recarga en Windows)</h4>
+        <ul>
+          <li><strong>¿Para qué sirve?</strong> Permite sintonizar el KiwiSDR incrustado sin recargar la página (conservando el audio continuo sin cortes) y, además, sincroniza en sentido inverso: al hacer clic en la cascada del KiwiSDR o en sus botones <code>+</code> / <code>-</code>, el frontal de la radio actualiza automáticamente su frecuencia y modo.</li>
+          <li><strong>Paso 1 · Instalar AutoHotkey v2:</strong> Descarga e instala gratuitamente <strong>AutoHotkey v2.0</strong> en tu PC desde su web oficial: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (botón <em>Download → Download v2.0</em>).</li>
+          <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a los botones <strong>ES / EN</strong> para descargar el archivo <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él para dejarlo activo en segundo plano (verás un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
+          <li><strong>Paso 3 · Activar y calibrar:</strong> Enciende la radio, pulsa el botón <strong>AHK</strong> (entre <code>A&gt;B</code> y <code>MODE</code>, o el texto <code>AHK MODE</code> en pantalla) hasta que se ilumine en rojo, abre el KiwiSDR con <strong>📺 Incrustar SDR aquí</strong> y haz <strong>doble clic una sola vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para calibrar su posición.</li>
         </ul>
       </div>
+
       <div id="manualContentEn" style="display:none;">
-        <h4>1. Dual Receiver VFO A &amp; VFO B</h4>
+        <h4>1. Elecraft K4 Front Panel, Dual VFO A / VFO B &amp; Panadapter</h4>
         <ul>
-          <li>The main dial tunes <strong>VFO A</strong> (synced to the embedded SDR below after 450 ms) and the green right dial independently tunes <strong>VFO B (Sub RX)</strong> on the dual panadapter.</li>
-          <li>Press <strong>A/B</strong> to swap receivers or <strong>A&gt;B</strong> to copy VFO A into VFO B.</li>
+          <li><strong>Power &amp; Default Frequencies:</strong> Click <strong>POWER</strong> to turn on the transceiver (starts on <strong>7.085.00 LSB</strong> in VFO A and <strong>14.255.00 USB</strong> in VFO B). The main dial tunes <strong>VFO A</strong> and the green right dial independently tunes <strong>VFO B (Sub RX)</strong>.</li>
+          <li><strong>Controls &amp; Direct Tuning:</strong> Use <strong>A/B</strong> to swap receivers, <strong>A&gt;B</strong> to equalize them, <strong>SUB RX</strong> to toggle the sub-receiver, <strong>RATE</strong> to change tuning steps, and <strong>LOCK</strong> to lock the main dial. <strong>Click directly on the VFO A or VFO B frequency digits</strong> (or press <strong>FREQ</strong>) to type a frequency in MHz or kHz.</li>
+          <li><strong>Dual Spectrum &amp; SKIN Switcher:</strong> <strong>Click on the left half</strong> of the panadapter to tune VFO A or the <strong>right half</strong> to tune VFO B. Tap the amber <strong>SKIN ▾</strong> softkey to switch transceivers.</li>
         </ul>
-        <h4>2. Switching Skins from the LCD</h4>
+
+        <h4>2. How to use the Live DX Cluster</h4>
         <ul>
-          <li>Tap the amber <strong>SKIN</strong> softkey at the bottom-right of the LCD screen to switch between <strong>Elecraft K4</strong> and <strong>ICOM IC-7300MK2+</strong> while keeping your saved SDR slots.</li>
+          <li><strong>Opening the Cluster:</strong> With the transceiver powered on, click the green <strong>📡 CLUSTER</strong> button at the top-center of the LCD screen to load the latest live HF spots immediately.</li>
+          <li><strong>Geographic Filter (🇪🇺 HEARD IN EU/EA vs 🌍 WORLDWIDE):</strong> By default, <strong>🇪🇺 OÍDO EN EU/EA</strong> is active, prioritizing stations in Spain (<code>EA/EB/EC</code>) and Europe or worldwide DX spotted by European stations. Click it to toggle the full global spot list.</li>
+          <li><strong>Combined Mode &amp; Band Filters:</strong> Highlighted blue buttons indicate your active selection. Combine any <strong>Mode</strong> (<code>TODOS/ALL</code>, <code>SSB</code>, <code>CW</code>, <code>DATA</code>) with any <strong>Band</strong> (<code>80m</code>, <code>40m</code>, WARC bands <code>30m</code>, <code>17m</code>, <code>12m</code>, and upper bands <code>20m</code>, <code>15m</code>, <code>10m</code>).</li>
+          <li><strong>One-Click Tuning &amp; Refresh:</strong> <strong>Click on any callsign</strong> in the list to close the panel and automatically tune VFO A (and the embedded WebSDR below, if open) to that exact frequency and mode. Click <strong>↻</strong> anytime to refresh spots.</li>
         </ul>
+
+        <h4>3. WebSDR Connection (Slots &amp; Synchronization)</h4>
+        <ul>
+          <li><strong>HTTPS &amp; HTTP Slots:</strong> <strong>Slot 1</strong> and <strong>Slot 2</strong> come preloaded with <strong>HTTPS</strong> receivers ready for <strong>📺 Embed SDR here</strong> or <strong>↗ Open SDR directly</strong>. Save your own URLs from <strong>🌍 KiwiSDR Map</strong> into Slots 3–6. For unencrypted <code>http://</code> receivers, open them in a new tab or allow <em>Insecure content</em> in your browser's site settings.</li>
+          <li><strong>Standard Synchronization (No external software):</strong> With <strong>AHK</strong> mode off (default state), any frequency or mode change on the front panel automatically reloads the embedded WebSDR below after 350 ms.</li>
+        </ul>
+
+        <h4>4. Advanced AHK Mode (Two-Way Zero-Reload Sync on Windows)</h4>
+        <ul>
+          <li><strong>What does it do?</strong> Enables seamless tuning of the embedded KiwiSDR without reloading the page (keeping uninterrupted audio) and adds reverse synchronization: clicking anywhere on the KiwiSDR waterfall or its <code>+</code> / <code>-</code> buttons automatically updates the transceiver's front panel frequency and mode.</li>
+          <li><strong>Step 1 · Install AutoHotkey v2:</strong> Download and install <strong>AutoHotkey v2.0</strong> for free on your Windows PC from the official website: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (click <em>Download → Download v2.0</em>).</li>
+          <li><strong>Step 2 · Download &amp; run the script:</strong> Click the <strong>📥 AHK Download</strong> button at the top next to the <strong>ES / EN</strong> language buttons to download <code>Sincro_SDR_v2.ahk</code>, then double-click it to keep it running in the background (a green <strong>H</strong> icon will appear in your Windows system tray).</li>
+          <li><strong>Step 3 · Enable &amp; calibrate:</strong> Power on the radio, click the <strong>AHK</strong> button (between <code>A&gt;B</code> and <code>MODE</code>, or the <code>AHK MODE</code> label on screen) until it lights up in red, open the KiwiSDR via <strong>📺 Embed SDR here</strong>, and <strong>double-click once</strong> inside the white KiwiSDR frequency input box to calibrate its position.</li>
+        </ul>
+      </div>
+      <div style="text-align:right; margin-top:16px;">
+        <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
       </div>
     </div>
   </div>
+
+
 <!-- ===================================================================== -->
 <!-- TERCERA PARTE (TRAMO B): CONTROLES K4, PANTALLA DOBLE Y OVERLAYS      -->
 <!-- ===================================================================== -->
@@ -395,6 +484,7 @@
     <button class="active-ctrl btn-fil" onclick="cycleFilter()">FIL</button>
     <button class="active-ctrl btn-ab" onclick="swapVfo()">A/B</button>
     <button class="active-ctrl btn-a2b" onclick="copyAtoB()">A&gt;B</button>
+    <button class="active-ctrl btn-ahk" id="btnAhkHw" onclick="toggleAhkMode()" title="AHK Sin Recarga: Sincroniza con WebSDR sin recargar página">AHK</button>
     <button class="active-ctrl btn-mode" onclick="cycleMode()">MODE</button>
 
     <button class="active-ctrl btn-freq" onclick="promptFreq()">FREQ</button>
@@ -419,15 +509,19 @@
     <!-- Pantalla Panorámica Doble Elecraft K4 -->
     <div class="lcd-screen powered-off" id="lcdScreen">
       <div class="k4-top-grid">
-        <div class="vfo-box">
-          <div class="vfo-header">
+
+               <div class="vfo-box">
+          <div class="vfo-header" style="flex-wrap: nowrap; gap: 4px; align-items: flex-end;">
             <span class="vfo-badge-a">A</span>
-            <span class="badge active-tag" id="modeTagA">LSB</span>
-            <span class="badge active-tag" id="filTag">FIL1 2.4k</span>
+            <span class="badge active-tag" id="modeTagA" style="white-space: nowrap;">LSB</span>
+            <span class="badge active-tag" id="filTag" style="white-space: nowrap;">FIL1 2.4k</span>
+            <span id="badgeAhkLcd" onclick="toggleAhkMode()" style="cursor: pointer; display: inline-block; text-align: center; font-size: clamp(7.5px, 0.78vw, 10px); font-weight: 800; color: #475569; margin-left: 3px; line-height: 0.95;" title="Alternar modo AHK Sin Recarga">AHK<br>MODE</span>
           </div>
-          <div class="freq-a" id="freqDisplayA">7.074.63</div>
+          <div class="freq-a" id="freqDisplayA" onclick="promptFreq('A')" style="cursor:pointer;" title="Clic: Introducir frecuencia VFO A">7.085.00</div>
           <div class="s-bar-mini"><div class="s-fill-a" id="sBarA"></div></div>
         </div>
+
+
 
         <div class="k4-center-status">
           <span class="badge" id="stepTag">RATE 100Hz</span>
@@ -436,6 +530,7 @@
             <span class="badge" id="tagNb">NB</span>
             <span class="badge" id="tagNr">NR</span>
           </div>
+          <span class="badge" onclick="openClusterMenu()" style="cursor:pointer;border-color:#22c55e;color:#4ade80;" title="Abrir DX Cluster EU/EA">📡 CLUSTER</span>
           <span class="badge" id="tagRit">RIT/XIT OFF</span>
         </div>
 
@@ -445,12 +540,12 @@
             <span class="badge active-tag" id="modeTagB" style="background:#00ff88;">USB</span>
             <span class="vfo-badge-b">B</span>
           </div>
-          <div class="freq-b" id="freqDisplayB">14.183.45</div>
+          <div class="freq-b" id="freqDisplayB" onclick="promptFreq('B')" style="cursor:pointer;" title="Clic: Introducir frecuencia VFO B">14.255.00</div>
           <div class="s-bar-mini"><div class="s-fill-b" id="sBarB"></div></div>
         </div>
       </div>
 
-      <div class="dual-waterfall-box">
+      <div class="dual-waterfall-box" onclick="clickDualScopeTune(event)" style="cursor:crosshair;" title="Clic izq: Sintonizar VFO A / Clic der: Sintonizar VFO B">
         <canvas id="k4Canvas"></canvas>
       </div>
 
@@ -459,7 +554,7 @@
         <button class="softkey-btn" onclick="cycleMode()">MODE</button>
         <button class="softkey-btn" onclick="toggleSubRx()">SUB RX</button>
         <button class="softkey-btn" onclick="swapVfo()">A/B</button>
-        <button class="softkey-btn" onclick="promptFreq()">FREQ</button>
+        <button class="softkey-btn" onclick="promptFreq('A')">FREQ</button>
         <button class="softkey-btn skin-key" onclick="toggleOverlay('skinOverlay')">SKIN ▾</button>
       </div>
 
@@ -473,9 +568,9 @@
           <button class="ov-btn" onclick="setBand(1840000,'LSB')">160M (1.8)</button>
           <button class="ov-btn" onclick="setBand(3705000,'LSB')">80M (3.5)</button>
           <button class="ov-btn" onclick="setBand(5357000,'USB')">60M (5.3)</button>
-          <button class="ov-btn" onclick="setBand(7074630,'LSB')">40M (7.0)</button>
+          <button class="ov-btn" onclick="setBand(7085000,'LSB')">40M (7.0)</button>
           <button class="ov-btn" onclick="setBand(10136000,'USB')">30M (10.1)</button>
-          <button class="ov-btn" onclick="setBand(14183450,'USB')">20M (14.1)</button>
+          <button class="ov-btn" onclick="setBand(14255000,'USB')">20M (14.2)</button>
           <button class="ov-btn" onclick="setBand(18100000,'USB')">17M (18.1)</button>
           <button class="ov-btn" onclick="setBand(21250000,'USB')">15M (21.2)</button>
           <button class="ov-btn" onclick="setBand(24940000,'USB')">12M (24.9)</button>
@@ -496,11 +591,42 @@
           <button class="ov-btn current-skin" onclick="toggleOverlay('skinOverlay')">📻 Elecraft K4</button>
           <button class="ov-btn" onclick="cambiarSkin('sdrftx1.html')">📻 Yaesu FTX-1</button>
           <button class="ov-btn" onclick="cambiarSkin('sdr890s.html')">📻 Kenwood TS-890S</button>
-
           <button class="ov-btn" onclick="cambiarSkin('sdrflex.html')">📻 Flex 8400M</button>
-
         </div>
       </div>
+
+      <!-- Overlay DX Cluster en tiempo real -->
+      <div class="lcd-overlay" id="clusterOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:#4ade80;font-size:11px;">📡 DX CLUSTER EU/EA</strong>
+          <div style="display:flex;gap:4px;">
+            <button class="ov-btn" id="btnSoloEu" style="padding:2px 6px;border-color:#facc15;color:#facc15;" onclick="toggleSoloEuropa()">🇪🇺 OÍDO EN EU/EA</button>
+            <button class="ov-btn" style="padding:2px 7px;" onclick="cargarDxCluster()">↻</button>
+            <button class="ov-btn" style="padding:2px 7px;" onclick="toggleOverlay('clusterOverlay')">CERRAR</button>
+          </div>
+        </div>
+        <div class="cluster-filter-bar">
+          <button class="ov-btn filter-active" id="mod-ALL"  style="padding:2px 6px;" onclick="filtrarModoCluster('ALL')">TODOS</button>
+          <button class="ov-btn"               id="mod-SSB"  style="padding:2px 6px;" onclick="filtrarModoCluster('SSB')">SSB</button>
+          <button class="ov-btn"               id="mod-CW"   style="padding:2px 6px;" onclick="filtrarModoCluster('CW')">CW</button>
+          <button class="ov-btn"               id="mod-DATA" style="padding:2px 6px;" onclick="filtrarModoCluster('DATA')">DATA</button>
+        </div>
+        <div class="cluster-filter-bar">
+          <button class="ov-btn filter-active" id="bnd-ALL" style="padding:2px 5px;" onclick="filtrarBandaCluster('ALL')">BANDAS</button>
+          <button class="ov-btn"               id="bnd-80M" style="padding:2px 5px;" onclick="filtrarBandaCluster('80M')">80m</button>
+          <button class="ov-btn"               id="bnd-40M" style="padding:2px 5px;" onclick="filtrarBandaCluster('40M')">40m</button>
+          <button class="ov-btn"               id="bnd-30M" style="padding:2px 5px;" onclick="filtrarBandaCluster('30M')">30m</button>
+          <button class="ov-btn"               id="bnd-20M" style="padding:2px 5px;" onclick="filtrarBandaCluster('20M')">20m</button>
+          <button class="ov-btn"               id="bnd-17M" style="padding:2px 5px;" onclick="filtrarBandaCluster('17M')">17m</button>
+          <button class="ov-btn"               id="bnd-15M" style="padding:2px 5px;" onclick="filtrarBandaCluster('15M')">15m</button>
+          <button class="ov-btn"               id="bnd-12M" style="padding:2px 5px;" onclick="filtrarBandaCluster('12M')">12m</button>
+          <button class="ov-btn"               id="bnd-10M" style="padding:2px 5px;" onclick="filtrarBandaCluster('10M')">10m</button>
+        </div>
+        <div class="cluster-list" id="clusterList">
+          <div style="padding:12px;text-align:center;color:#94a3b8;font-size:11px;">Pulsa ↻ para cargar spots DX en vivo...</div>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -509,12 +635,13 @@
   </div>
 
 
+
 <!-- ===================================================================== -->
 <!-- CUARTA PARTE (TRAMO A): VARIABLES Y CONTROLES DEL ELECRAFT K4         -->
 <!-- ===================================================================== -->
 <script>
-  let freqA = 7074630;
-  let freqB = 14183450;
+  let freqA = 7085000;
+  let freqB = 14255000;
   const modes = ['LSB', 'USB', 'CW', 'DATA', 'AM', 'FM'];
   let modeIdxA = 0;
   let modeIdxB = 1;
@@ -566,6 +693,33 @@
     }, 3000);
   }
 
+  let ahkNoReload = false;
+  const baseDocTitle = document.title;
+
+  function actualizarEstadoAhk() {
+    const btn = document.getElementById('btnAhkHw');
+    const badge = document.getElementById('badgeAhkLcd');
+    const active = isPowered && ahkNoReload;
+    if (btn) btn.classList.toggle('is-on', active);
+    if (badge) {
+      badge.style.color = active ? '#ff8585' : '#475569';
+      badge.style.textShadow = active ? '0 0 3px rgba(255, 59, 48, 0.55)' : 'none';
+    }
+  }
+
+  function toggleAhkMode() {
+    if (!isPowered) return;
+    ahkNoReload = !ahkNoReload;
+    actualizarEstadoAhk();
+  }
+
+  function enviarCambioAhk(hz, modoStr) {
+    const khz = (hz / 1000).toFixed(2);
+    const mod = (modoStr === 'DATA' ? 'USB' : modoStr).toUpperCase();
+    document.title = `${baseDocTitle} [SET:${khz}:${mod}]`;
+    setTimeout(() => { document.title = baseDocTitle; }, 350);
+  }
+
   function updateDisplay(syncSdr = true) {
     document.getElementById('freqDisplayA').textContent = formatFreq(freqA);
     document.getElementById('freqDisplayB').textContent = formatFreq(freqB);
@@ -580,9 +734,13 @@
       if (box && box.style.display === 'block') {
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => {
-          const url = getSdrUrl();
-          if (url) document.getElementById('sdrIframe').src = url;
-        }, 450);
+          if (ahkNoReload) {
+            enviarCambioAhk(freqA, modes.at(modeIdxA));
+          } else {
+            const url = getSdrUrl();
+            if (url) document.getElementById('sdrIframe').src = url;
+          }
+        }, 350);
       }
     }
   }
@@ -661,18 +819,56 @@
     updateDivLed();
   }
 
-  function promptFreq() {
+  function parseSmartFreqHz(raw) {
+    if (!raw) return NaN;
+    let s = raw.trim().replace(/\s+/g, '');
+    if ((s.match(/\./g) || []).length > 1 || (s.match(/,/g) || []).length > 1) s = s.replace(/[.,]/g, '');
+    else s = s.replace(',', '.');
+    const val = parseFloat(s);
+    if (isNaN(val) || val <= 0) return NaN;
+    if (val < 1500) return Math.round(val * 1000000);
+    if (val < 1500000) return Math.round(val * 1000);
+    return Math.round(val);
+  }
+
+  function promptFreq(targetVfo = 'A') {
     if (!isPowered) return;
-    let input = prompt("Introduce frecuencia VFO A en kHz (ej. 7074.63):", (freqA / 1000));
-    if (input && !isNaN(input)) {
-      freqA = Math.round(parseFloat(input) * 1000);
-      updateDisplay(true);
+    const isB = targetVfo === 'B';
+    const cur = isB ? freqB : freqA;
+    const label = isB ? 'VFO B' : 'VFO A';
+    const input = prompt(`Introduce frecuencia ${label} (ej. 7.085 MHz o 7085 kHz):`, (cur / 1000000).toFixed(3));
+    const hz = parseSmartFreqHz(input);
+    if (!isNaN(hz)) {
+      if (isB) freqB = hz;
+      else freqA = hz;
+      updateDisplay(!isB);
       updateDivLed();
     }
   }
 
+  function clickDualScopeTune(e) {
+    if (!isPowered) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const xFrac = (e.clientX - rect.left) / rect.width;
+    if (xFrac < 0.5) {
+      if (isLocked) return;
+      const relX = (xFrac / 0.5) - 0.5;
+      const delta = Math.round((relX * 80000) / steps.at(stepIdx)) * steps.at(stepIdx);
+      freqA = Math.max(100000, freqA + delta);
+      updateDisplay(true);
+    } else {
+      const relX = ((xFrac - 0.5) / 0.5) - 0.5;
+      const delta = Math.round((relX * 80000) / steps.at(stepIdx)) * steps.at(stepIdx);
+      freqB = Math.max(100000, freqB + delta);
+      updateDisplay(false);
+    }
+    updateDivLed();
+  }
 
-         /* ===================================================================== */
+
+
+
+           /* ===================================================================== */
   /* CUARTA PARTE (TRAMO B): INDICADORES, MANUAL Y CONEXIÓN SDR            */
   /* ===================================================================== */
   function cyclePreamp(btn) {
@@ -746,6 +942,7 @@
         iframe.src = '';
       }
     }
+    actualizarEstadoAhk();
   }
 
   function toggleManualModal(abrir) { document.getElementById('manualModal').classList.toggle('open', abrir); }
@@ -762,6 +959,7 @@
       document.getElementById('optSlot' + i).textContent = isEn ? `📡 Slot ${i} · Custom ${i-2} (Paste URL)` : `📡 Slot ${i} · Personalizado ${i-2} (Pega URL)`;
     }
     document.getElementById('sdrCustomUrl').placeholder = isEn ? 'Paste an active SDR URL here (e.g. https://...)' : 'Pega aquí la URL de un SDR activo (ej. https://...)';
+    document.getElementById('btnDownloadAhk').textContent = isEn ? '📥 AHK Download' : '📥 Descargar AHK';
     document.getElementById('btnSaveSdr').textContent = isEn ? '💾 Save' : '💾 Guardar';
     document.getElementById('btnEmbedSdr').textContent = isEn ? '📺 Embed SDR here' : '📺 Incrustar SDR aquí';
     document.getElementById('btnExtSdr').textContent = isEn ? '↗ Open SDR directly' : '↗ Abrir SDR directo';
@@ -831,6 +1029,7 @@
       box.style.display = 'block';
     }
   }
+
 
 
   /* ===================================================================== */
@@ -928,6 +1127,231 @@
 
     setTimeout(() => requestAnimationFrame(renderK4Loop), 55);
   }
+
+
+  /* ===================================================================== */
+  /* PUENTE RECEPTOR PARA AUTOHOTKEY (CTRL + SHIFT + V)                    */
+  /* ===================================================================== */
+  const ahkBridge = document.createElement('input');
+  ahkBridge.type = 'text';
+  ahkBridge.id = 'ahkBridgeInput';
+  ahkBridge.style.cssText = 'position:fixed;top:-100px;left:-100px;opacity:0;';
+  document.body.appendChild(ahkBridge);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'V') {
+      e.preventDefault();
+      ahkBridge.value = '';
+      ahkBridge.focus();
+    }
+  });
+
+  ahkBridge.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const texto = ahkBridge.value.trim().toUpperCase();
+      ahkBridge.value = '';
+      ahkBridge.blur();
+
+      const matchNum = texto.match(/(\d+(?:[.,]\d+)?)/);
+      if (!matchNum) return;
+
+      const num = parseFloat(matchNum[1].replace(',', '.'));
+      if (isNaN(num) || num <= 0) return;
+
+      const hz = num < 1000000 ? Math.round(num * 1000) : Math.round(num);
+
+      let detectedMode = null;
+      const modeMatch = texto.match(/\b(USB|LSB|CW|DATA|AM|FM)\b/);
+      if (modeMatch) {
+        detectedMode = modeMatch[1];
+      } else {
+        if (hz >= 144000000) detectedMode = 'FM';
+        else if ((hz >= 3500000 && hz <= 3570000) || (hz >= 7000000 && hz <= 7040000) || (hz >= 14000000 && hz <= 14070000) || (hz >= 21000000 && hz <= 21070000) || (hz >= 28000000 && hz <= 28070000)) detectedMode = 'CW';
+        else if (hz >= 26965000 && hz <= 27405000) detectedMode = 'AM';
+        else if (hz < 10000000) detectedMode = 'LSB';
+        else detectedMode = 'USB';
+      }
+
+      freqA = hz;
+      const mIndex = modes.indexOf(detectedMode);
+      if (mIndex !== -1) modeIdxA = mIndex;
+
+      if (!isPowered) togglePower();
+      updateDisplay(false);
+      updateDivLed();
+    }
+  });
+
+  /* ===================================================================== */
+  /* DX CLUSTER EN TIEMPO REAL (POTA + SOTA) ADAPTADO A ELECRAFT K4        */
+  /* ===================================================================== */
+  let dxSpotsCache = [];
+  let dxFiltroModo = 'ALL';
+  let dxFiltroBanda = 'ALL';
+  let dxSoloEuropa = true;
+
+  const REGEX_PREFIJOS_EU = /^(EA|EB|EC|ED|EE|EF|EG|EH|AM|AN|AO|CT|CS|CU|F|TM|TK|G|M|2E|GM|GW|GI|GD|GJ|GU|EI|EJ|I|IK|IZ|IU|IW|IN3|IS0|DL|DA|DB|DC|DD|DF|DG|DH|DJ|DK|DM|DN|DO|DP|DQ|DR|ON|OO|OP|OQ|OR|OS|OT|PA|PB|PC|PD|PE|PF|PG|PH|PI|HB|HE|OE|OK|OL|OM|SP|SN|SO|SQ|SR|3Z|HF|OZ|OU|OV|OW|XP|SM|SA|SB|SC|SD|SE|SF|SG|SH|SI|SJ|SK|SL|7S|8S|OH|OF|OG|OI|LA|LB|LC|LD|LE|LF|LG|LH|LI|LJ|LK|LL|LM|LN|SV|SW|SX|SY|SZ|J4|YU|YT|9A|S5|YO|YP|YQ|YR|LZ|HA|HG|Z3|E7|T9|4O|ZA|ER|UR|UT|UX|UY|US|YL|ES|LY)[0-9]/i;
+
+  function openClusterMenu() {
+    if (!isPowered) return;
+    toggleOverlay('clusterOverlay');
+    if (dxSpotsCache.length === 0) cargarDxCluster();
+  }
+
+  function filtrarModoCluster(modo) {
+    dxFiltroModo = modo;
+    ['ALL', 'SSB', 'CW', 'DATA'].forEach(m => {
+      const btn = document.getElementById('mod-' + m);
+      if (btn) btn.classList.toggle('filter-active', m === modo);
+    });
+    renderizarSpotsCluster();
+  }
+
+  function filtrarBandaCluster(banda) {
+    dxFiltroBanda = banda;
+    ['ALL', '80M', '40M', '30M', '20M', '17M', '15M', '12M', '10M'].forEach(b => {
+      const btn = document.getElementById('bnd-' + b);
+      if (btn) btn.classList.toggle('filter-active', b === banda);
+    });
+    renderizarSpotsCluster();
+  }
+
+  function toggleSoloEuropa() {
+    dxSoloEuropa = !dxSoloEuropa;
+    const btn = document.getElementById('btnSoloEu');
+    btn.textContent = dxSoloEuropa ? '🇪🇺 OÍDO EN EU/EA' : '🌍 MUNDO ENTERO';
+    btn.style.borderColor = dxSoloEuropa ? '#facc15' : '#38bdf8';
+    btn.style.color = dxSoloEuropa ? '#facc15' : '#38bdf8';
+    renderizarSpotsCluster();
+  }
+
+  function inferirModoSpot(khz, info) {
+    const txt = (info || '').toUpperCase();
+    if (/\bCW\b/.test(txt)) return 'CW';
+    if (/\b(FT8|FT4|RTTY|PSK|DATA|DIGI|JS8|SSTV|JT65)\b/.test(txt)) return 'DATA';
+    if (/\bUSB\b/.test(txt)) return 'USB';
+    if (/\bLSB\b/.test(txt)) return 'LSB';
+    if (/\bAM\b/.test(txt)) return 'AM';
+    if (/\bFM\b/.test(txt)) return 'FM';
+    const f = parseFloat(khz);
+    if ((f >= 3500 && f <= 3570) || (f >= 7000 && f <= 7040) || (f >= 10100 && f <= 10130) || (f >= 14000 && f <= 14070) || (f >= 18068 && f <= 18095) || (f >= 21000 && f <= 21070) || (f >= 24890 && f <= 24915) || (f >= 28000 && f <= 28070)) return 'CW';
+    if ((f >= 3570 && f <= 3600) || (f >= 7040 && f <= 7080) || (f >= 10130 && f <= 10150) || (f >= 14070 && f <= 14112) || (f >= 18095 && f <= 18110) || (f >= 21070 && f <= 21140) || (f >= 24915 && f <= 24930) || (f >= 28070 && f <= 28190)) return 'DATA';
+    return f < 10000 ? 'LSB' : 'USB';
+  }
+
+  async function cargarDxCluster() {
+    const lista = document.getElementById('clusterList');
+    lista.innerHTML = '<div style="padding:12px;text-align:center;color:#38bdf8;font-size:11px;">Cargando spots DX en tiempo real...</div>';
+
+    const urlPota = 'https://' + 'api.pota.app' + '/spot/activator';
+    const urlSota = 'https://' + 'api2.sota.org.uk' + '/api/spots/50/all';
+    let spots = [];
+
+    try {
+      const [resPota, resSota] = await Promise.allSettled([fetch(urlPota), fetch(urlSota)]);
+
+      if (resPota.status === 'fulfilled' && resPota.value.ok) {
+        const dataPota = await resPota.value.json();
+        dataPota.forEach(s => {
+          const fKhz = parseFloat(s.frequency);
+          const call = (s.activator || 'DX').toUpperCase();
+          const spotter = (s.spotter || s.reference || 'POTA').toUpperCase();
+          if (!isNaN(fKhz) && fKhz > 0) {
+            spots.push({
+              call: call,
+              khz: fKhz.toFixed(1),
+              hz: Math.round(fKhz * 1000),
+              mode: inferirModoSpot(fKhz, s.mode || s.comments),
+              spotter: spotter,
+              time: (s.spotTime || '').substring(11, 16) + 'Z',
+              isEuHeard: REGEX_PREFIJOS_EU.test(spotter) || REGEX_PREFIJOS_EU.test(call) || /^(EA|CT|F|G|I|DL|ON|PA|HB|OE|OK|OM|SP|OZ|SM|OH|LA|SV|9A|S5|YO|LZ|HA|EI)-/i.test(s.reference || '')
+            });
+          }
+        });
+      }
+
+      if (resSota.status === 'fulfilled' && resSota.value.ok) {
+        const dataSota = await resSota.value.json();
+        dataSota.forEach(s => {
+          const fKhz = parseFloat(s.frequency) * 1000;
+          const call = (s.activatorCallsign || 'DX').toUpperCase();
+          const assoc = (s.associationCode || '').toUpperCase();
+          const spotter = (s.callsign || assoc || 'SOTA').toUpperCase();
+          if (!isNaN(fKhz) && fKhz > 0) {
+            spots.push({
+              call: call,
+              khz: fKhz.toFixed(1),
+              hz: Math.round(fKhz * 1000),
+              mode: inferirModoSpot(fKhz, s.mode || s.comments),
+              spotter: spotter,
+              time: (s.timeStamp || '').substring(11, 16) + 'Z',
+              isEuHeard: REGEX_PREFIJOS_EU.test(spotter) || REGEX_PREFIJOS_EU.test(call) || /^(EA|CT|F|G|GM|GW|GI|EI|I|DL|DM|ON|PA|HB|OE|OK|OM|SP|OZ|SM|OH|LA|SV|9A|S5|YO|LZ|HA)/i.test(assoc)
+            });
+          }
+        });
+      }
+
+      if (spots.length === 0) throw new Error('Sin spots');
+
+      spots.sort((a, b) => {
+        const eaA = /^EA|EB|EC|ED/i.test(a.spotter) || /^EA|EB|EC|ED/i.test(a.call) ? 2 : (a.isEuHeard ? 1 : 0);
+        const eaB = /^EA|EB|EC|ED/i.test(b.spotter) || /^EA|EB|EC|ED/i.test(b.call) ? 2 : (b.isEuHeard ? 1 : 0);
+        return eaB - eaA;
+      });
+
+      dxSpotsCache = spots;
+      renderizarSpotsCluster();
+    } catch (err) {
+      lista.innerHTML = '<div style="padding:10px;text-align:center;color:#f87171;font-size:10px;">Sin respuesta del servidor DX. Pulsa ↻ para reintentar.</div>';
+    }
+  }
+
+  function renderizarSpotsCluster() {
+    const lista = document.getElementById('clusterList');
+    const filtrados = dxSpotsCache.filter(s => {
+      if (dxSoloEuropa && !s.isEuHeard) return false;
+      if (dxFiltroModo === 'SSB' && s.mode !== 'LSB' && s.mode !== 'USB') return false;
+      if (dxFiltroModo === 'CW'  && s.mode !== 'CW') return false;
+      if (dxFiltroModo === 'DATA' && s.mode !== 'DATA') return false;
+
+      if (dxFiltroBanda === '80M' && (s.hz < 3500000 || s.hz > 4000000)) return false;
+      if (dxFiltroBanda === '40M' && (s.hz < 7000000 || s.hz > 7300000)) return false;
+      if (dxFiltroBanda === '30M' && (s.hz < 10100000 || s.hz > 10150000)) return false;
+      if (dxFiltroBanda === '20M' && (s.hz < 14000000 || s.hz > 14350000)) return false;
+      if (dxFiltroBanda === '17M' && (s.hz < 18068000 || s.hz > 18168000)) return false;
+      if (dxFiltroBanda === '15M' && (s.hz < 21000000 || s.hz > 21450000)) return false;
+      if (dxFiltroBanda === '12M' && (s.hz < 24890000 || s.hz > 24990000)) return false;
+      if (dxFiltroBanda === '10M' && (s.hz < 28000000 || s.hz > 29700000)) return false;
+      return true;
+    });
+
+    if (filtrados.length === 0) {
+      lista.innerHTML = '<div style="padding:10px;text-align:center;color:#94a3b8;font-size:10px;">Sin spots con este filtro. Pulsa 🌍 MUNDO ENTERO o cambia de banda/modo.</div>';
+      return;
+    }
+
+    lista.innerHTML = filtrados.slice(0, 60).map(s => `
+      <div class="cluster-row" onclick="sintonizarSpotCluster(${s.hz}, '${s.mode}')">
+        <span class="cluster-call">${s.isEuHeard ? '🇪🇺 ' : ''}${s.call}</span>
+        <span class="cluster-freq">${s.khz} kHz</span>
+        <span class="cluster-mode">${s.mode}</span>
+        <span class="cluster-spotter">de ${s.spotter}</span>
+        <span class="cluster-time">${s.time}</span>
+      </div>
+    `).join('');
+  }
+
+  function sintonizarSpotCluster(hz, mode) {
+    freqA = hz;
+    const mIdx = modes.indexOf(mode);
+    if (mIdx !== -1) modeIdxA = mIdx;
+    document.getElementById('clusterOverlay').classList.remove('open');
+    updateDisplay(true);
+    updateDivLed();
+  }
+
+
 
   const savedLang = localStorage.getItem('sdr_ui_lang');
   if (savedLang) setUiLang(savedLang);
