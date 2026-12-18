@@ -162,6 +162,30 @@
   .btn-mdata { top: 78.3%; left: 54.9%; width: 3.0%; height: 5.2%; border-radius: 4px; }
 
   .btn-split { top: 18.6%; left: 67.7%; width: 3.1%; height: 4.5%; border-radius: 4px; }
+  
+  
+.btn-ahk   {
+    top: 24.6%; left: 67.7%; width: 3.1%; height: 4.5%; border-radius: 4px;
+    background: rgba(38, 43, 52, 0.94);
+    border-color: rgba(255, 59, 48, 0.45) !important;
+    box-shadow: 0 0 6px rgba(255, 59, 48, 0.25) !important;
+    color: rgba(255, 195, 190, 0.88) !important;
+  }
+  .radio-wrapper.is-off .btn-ahk {
+    background: #1f2329 !important;
+    border-color: rgba(255, 59, 48, 0.22) !important;
+    box-shadow: none !important;
+    color: rgba(255, 150, 145, 0.35) !important;
+  }
+  .btn-ahk:hover { background: #2c333f; border-color: rgba(255, 59, 48, 0.75) !important; }
+  .btn-ahk.is-on {
+    background: #991b1b !important;
+    border-color: #ff2a2a !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 14px #ff2a2a, inset 0 0 8px #ff9999 !important;
+  }
+
+
   .btn-lock  { top: 18.6%; left: 71.7%; width: 3.1%; height: 4.5%; border-radius: 4px; }
   .btn-ab    { top: 36.3%; left: 67.7%; width: 3.1%; height: 4.5%; border-radius: 4px; }
   .btn-scp   { top: 80.5%; left: 50.9%; width: 2.7%; height: 4.5%; border-radius: 4px; }
@@ -377,8 +401,13 @@
   <div style="width:100%; max-width:1200px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
     <span id="topBannerTitle" style="font-size:0.85rem; font-weight:bold; color:#7ee8fa; letter-spacing:0.5px;">📻 KENWOOD TS-890S · RECEPTOR VIRTUAL HF / 50MHz</span>
     <div style="display:flex; gap:6px; align-items:center;">
-      <button class="btn-open-sdr" onclick="setUiLang('es')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">ES</button>
+
+            <button class="btn-open-sdr" onclick="setUiLang('es')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">ES</button>
       <button class="btn-open-sdr" onclick="setUiLang('en')" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff; padding:5px 9px;">EN</button>
+      <a href="Sincro_SDR_v2.ahk" download="Sincro_SDR_v2.ahk" class="btn-open-sdr" id="btnDownloadAhk" style="background:#1e293b; color:#ff8585; border:1px solid #ff3b30; padding:5px 10px; text-decoration:none; font-size:0.82rem;" title="Descargar script AutoHotkey v2 para sincronización bidireccional sin recarga">📥 AHK Download</a>
+
+
+
       <button class="btn-open-sdr" onclick="abrirManualIdioma('es')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇪🇸 Manual de Usuario</button>
       <button class="btn-open-sdr" onclick="abrirManualIdioma('en')" style="background:#f59e0b; color:#000; padding:5px 12px;">🇬🇧 User Manual</button>
     </div>
@@ -422,11 +451,20 @@
           <li><strong>Sintonía con un clic y actualización:</strong> Haz <strong>clic sobre cualquier indicativo</strong> de la lista para cerrar el panel y sintonizar automáticamente esa frecuencia y modo en el equipo (y en el WebSDR inferior si está abierto). Pulsa <strong>↻</strong> para refrescar los spots en cualquier momento.</li>
         </ul>
 
-        <h4>3. Conexión con Receptores WebSDR (Slots y Sincronización)</h4>
+                <h4>3. Conexión con Receptores WebSDR (Slots y Sincronización)</h4>
         <ul>
           <li><strong>Slots HTTPS y HTTP:</strong> <strong>Slot 1</strong> y <strong>Slot 2</strong> vienen preconfigurados con receptores <strong>HTTPS</strong> listos para usar con <strong>📺 Incrustar SDR aquí</strong> o <strong>↗ Abrir SDR directo</strong>. Guarda tus propias URLs desde <strong>🌍 Mapa KiwiSDR</strong> en los Slots 3 a 6. Para receptores <code>http://</code> sin cifrar, ábrelos en pestaña aparte o permite <em>Contenido no seguro</em> en Chrome/Edge.</li>
-          <li><strong>Sincronización Unidireccional (Frontal → WebSDR):</strong> Cualquier cambio de frecuencia, banda o modo en el frontal se envía automáticamente al receptor WebSDR inferior. Por seguridad del navegador, el movimiento inverso (clicar dentro de la cascada del WebSDR hacia el frontal) no es posible directamente salvo mediante un complemento opcional externo en Windows.</li>
+          <li><strong>Sincronización Estándar (Sin programas externos):</strong> Con el modo <strong>AHK</strong> apagado (estado por defecto), cualquier cambio de frecuencia o modo en el frontal recarga automáticamente el receptor WebSDR inferior tras 450 ms.</li>
         </ul>
+
+        <h4>4. Modo Avanzado AHK (Sincronización Bidireccional Sin Recarga en Windows)</h4>
+        <ul>
+          <li><strong>¿Para qué sirve?</strong> Permite sintonizar el KiwiSDR incrustado sin recargar la página (conservando el audio continuo sin cortes) y sincroniza en sentido inverso: al hacer clic en la cascada del KiwiSDR, el frontal actualiza automáticamente su frecuencia.</li>
+          <li><strong>Paso 1 · Instalar AutoHotkey v2:</strong> Descarga e instala gratuitamente <strong>AutoHotkey v2.0</strong> en tu PC desde su web oficial: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (botón <em>Download → Download v2.0</em>).</li>
+          <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a <strong>ES / EN</strong> para descargar <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él (verás un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
+          <li><strong>Paso 3 · Calibración con Doble Clic (Scroll y Zoom):</strong> Enciende la radio, activa el botón <strong>AHK</strong> (debajo de SPLIT, o el texto <code>AHK MODE</code> sobre CLUSTER), abre el visor con <strong>📺 Incrustar SDR aquí</strong> y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición. <strong>Importante:</strong> Si mueves el desplazamiento vertical (<em>scroll</em>) de la página, cambias el zoom del navegador o cambias a otro equipo con distinta altura, simplemente vuelve a hacer <strong>doble clic</strong> dentro de la caja de frecuencia del KiwiSDR para recalibrarlo al instante.</li>
+        </ul>
+
       </div>
       <div id="manualContentEn" style="display:none;">
         <h4>1. Kenwood TS-890S Front Panel, Analog S-Meter &amp; VFO A/B</h4>
@@ -444,11 +482,20 @@
           <li><strong>One-Click Tuning &amp; Refresh:</strong> <strong>Click on any callsign</strong> in the list to close the panel and automatically tune the transceiver (and the embedded WebSDR below, if open) to that exact frequency and mode. Click <strong>↻</strong> anytime to refresh spots.</li>
         </ul>
 
-        <h4>3. WebSDR Connection (Slots &amp; Synchronization)</h4>
+                <h4>3. WebSDR Connection (Slots &amp; Synchronization)</h4>
         <ul>
           <li><strong>HTTPS &amp; HTTP Slots:</strong> <strong>Slot 1</strong> and <strong>Slot 2</strong> come preloaded with <strong>HTTPS</strong> receivers ready for <strong>📺 Embed SDR here</strong> or <strong>↗ Open SDR directly</strong>. Save your own URLs from <strong>🌍 KiwiSDR Map</strong> into Slots 3–6. For unencrypted <code>http://</code> receivers, open them in a new tab or allow <em>Insecure content</em> in your browser's site settings.</li>
-          <li><strong>One-Way Synchronization (Front Panel → WebSDR):</strong> Any frequency, band, or mode change on the front panel is automatically sent to the embedded WebSDR below. Due to browser security policies, reverse synchronization (from clicks inside the WebSDR waterfall back to the front panel) is not possible directly unless an optional external Windows helper add-on is installed.</li>
+          <li><strong>Standard Synchronization (No external software):</strong> With <strong>AHK</strong> mode off (default state), any frequency or mode change on the front panel automatically reloads the embedded WebSDR below after 450 ms.</li>
         </ul>
+
+        <h4>4. Advanced AHK Mode (Two-Way Zero-Reload Sync on Windows)</h4>
+        <ul>
+          <li><strong>What does it do?</strong> Enables seamless tuning of the embedded KiwiSDR without reloading the page (keeping uninterrupted audio) and adds reverse synchronization: clicking on the KiwiSDR waterfall automatically updates the transceiver's front panel frequency.</li>
+          <li><strong>Step 1 · Install AutoHotkey v2:</strong> Download and install <strong>AutoHotkey v2.0</strong> for free on your Windows PC from the official website: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (click <em>Download → Download v2.0</em>).</li>
+          <li><strong>Step 2 · Download &amp; run the script:</strong> Click the <strong>📥 AHK Download</strong> button at the top next to <strong>ES / EN</strong> to download <code>Sincro_SDR_v2.ahk</code>, then double-click it to keep it running in the background (a green <strong>H</strong> icon will appear in your Windows system tray).</li>
+          <li><strong>Step 3 · Double-Click Calibration (Scroll &amp; Zoom):</strong> Power on the radio, enable the <strong>AHK</strong> button (below SPLIT, or the <code>AHK MODE</code> label above CLUSTER), open the viewer via <strong>📺 Embed SDR here</strong>, and <strong>double-click once</strong> inside the white KiwiSDR frequency box to memorize its position. <strong>Important:</strong> If you scroll the webpage vertically, change browser zoom, or switch to another transceiver skin with a different height, simply <strong>double-click</strong> inside the KiwiSDR frequency box again to recalibrate instantly.</li>
+        </ul>
+
       </div>
       <div style="text-align:right; margin-top:16px;">
         <button class="btn-open-sdr" onclick="toggleManualModal(false)">✖ Cerrar / Close</button>
@@ -456,9 +503,7 @@
     </div>
   </div>
 
-    </div>
-  </div>
-
+    
 <!-- ===================================================================== -->
 <!-- TERCERA PARTE (TRAMO B): CONTROLES CHASIS TS-890S Y DISPLAY S-METER   -->
 <!-- ===================================================================== -->
@@ -495,9 +540,12 @@
     <button class="active-ctrl btn-mfm"   onclick="setDirectMode('FM')">FM/AM</button>
     <button class="active-ctrl btn-mdata" onclick="setDirectMode('DATA')">DATA</button>
 
-    <!-- Split, Lock, A/B, MHz, Fine y Dial VFO -->
+        <!-- Split, AHK, Lock, A/B, MHz, Fine y Dial VFO -->
     <button class="active-ctrl btn-split" id="btnSplit" onclick="toggleSplit(this)">SPLIT</button>
+    <button class="active-ctrl btn-ahk"   id="btnAhkHw" onclick="toggleAhkMode()" title="AHK Sin Recarga: Sincroniza con WebSDR sin recargar página">AHK</button>
     <button class="active-ctrl btn-lock"  id="btnLock"  onclick="toggleLock(this)">LOCK</button>
+
+
     <button class="active-ctrl btn-ab"    onclick="swapVfo()">A/B</button>
     <button class="active-ctrl btn-scp"   onclick="promptFreq()">MHz</button>
     <button class="active-ctrl btn-fine"  onclick="cycleStep()">FINE</button>
@@ -549,9 +597,10 @@
             </div>
             <div class="kw-rit-val" id="ritValDisplay">0.000</div>
           </div>
+                    <div id="badgeAhkLcd" onclick="toggleAhkMode()" style="cursor: pointer; text-align: center; font-size: clamp(6px, 0.62vw, 8.5px); font-weight: 800; color: #475569; line-height: 1;" title="Alternar modo AHK Sin Recarga">AHK MODE</div>
           <div onclick="openClusterMenu()" style="background:#052e16;border:1px solid #22c55e;color:#4ade80;font-weight:bold;text-align:center;border-radius:2px;padding:1px 0;cursor:pointer;font-size:clamp(6px, 0.6vw, 8px);" title="Abrir DX Cluster EU/EA">📡 CLUSTER</div>
           <div class="kw-split-tag" id="splitTag">SPLIT</div>
-        </div>
+</div>
 
         <div class="kw-sub-col">
           <div class="kw-filter-box">
@@ -667,6 +716,33 @@
   let isLocked = false;
   let syncTimer = null;
   let needleValue = 0.05;
+  let ahkNoReload = false;
+  const baseDocTitle = document.title;
+
+  function actualizarEstadoAhk() {
+    const btn = document.getElementById('btnAhkHw');
+    const badge = document.getElementById('badgeAhkLcd');
+    const active = isPowered && ahkNoReload;
+    if (btn) btn.classList.toggle('is-on', active);
+    if (badge) {
+      badge.style.color = active ? '#ff8585' : '#475569';
+      badge.style.textShadow = active ? '0 0 3px rgba(255, 59, 48, 0.55)' : 'none';
+    }
+  }
+
+  function toggleAhkMode() {
+    if (!isPowered) return;
+    ahkNoReload = !ahkNoReload;
+    actualizarEstadoAhk();
+  }
+
+  function enviarCambioAhk(hz, modoStr) {
+    const khz = (hz / 1000).toFixed(2);
+    const mod = modoStr.toUpperCase().replace('DATA', 'USB');
+    document.title = `${baseDocTitle} [SET:${khz}:${mod}]`;
+    setTimeout(() => { document.title = baseDocTitle; }, 350);
+  }
+
 
   const SLOTS_DEFECTO = {
     slot1: 'https://' + 'kiwi.' + '770net' + '.de:8073',
@@ -696,16 +772,21 @@
     const sign = ritHz > 0 ? '+' : '';
     document.getElementById('ritValDisplay').textContent = sign + (ritHz / 1000).toFixed(3);
 
-    if (syncSdr) {
+        if (syncSdr) {
       const box = document.getElementById('sdrFrameBox');
       if (box && box.style.display === 'block') {
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => {
-          const url = getSdrUrl();
-          if (url) document.getElementById('sdrIframe').src = url;
+          if (ahkNoReload) {
+            enviarCambioAhk(freqA, modes[modeIdxA]);
+          } else {
+            const url = getSdrUrl();
+            if (url) document.getElementById('sdrIframe').src = url;
+          }
         }, 450);
       }
     }
+
   }
 
   function tuneVfoA(e) {
@@ -859,13 +940,15 @@ function promptFreq(targetVfo = 'A') {
     document.getElementById('radioWrapper').classList.toggle('is-off', !isPowered);
     document.getElementById('ledBusy').classList.toggle('on-green', isPowered);
 
-    if (!isPowered) {
+        if (!isPowered) {
       needleValue = 0;
       const box = document.getElementById('sdrFrameBox');
       const iframe = document.getElementById('sdrIframe');
       if (box && iframe) { box.style.display = 'none'; iframe.src = ''; }
     }
+    actualizarEstadoAhk();
   }
+
 
     /* ===================================================================== */
   /* CUARTA PARTE (TRAMO B - PARTE 1): S-METER ANALÓGICO DE AGUJA          */
@@ -1078,14 +1161,26 @@ function promptFreq(targetVfo = 'A') {
   }
 
   function toggleManualModal(abrir) { document.getElementById('manualModal').classList.toggle('open', abrir); }
+  
   function setUiLang(lang) {
     localStorage.setItem('sdr_ui_lang', lang);
     const isEn = lang === 'en';
+    document.getElementById('topBannerTitle').textContent = isEn
+      ? '📻 KENWOOD TS-890S · VIRTUAL HF / 50MHz TRANSCEIVER'
+      : '📻 KENWOOD TS-890S · RECEPTOR VIRTUAL HF / 50MHz';
+    document.getElementById('manualTitle').textContent = isEn
+      ? '📖 User Manual · Kenwood TS-890S Virtual'
+      : '📖 Manual de Usuario · Kenwood TS-890S Virtual';
+    document.getElementById('sdrCustomUrl').placeholder = isEn
+      ? 'Paste an active SDR URL here (e.g. https://...)'
+      : 'Pega aquí la URL de un SDR activo (ej. https://...)';
+    document.getElementById('btnDownloadAhk').textContent = isEn ? '📥 AHK Download' : '📥 Descargar AHK';
     document.getElementById('btnSaveSdr').textContent = isEn ? '💾 Save' : '💾 Guardar';
     document.getElementById('btnEmbedSdr').textContent = isEn ? '📺 Embed SDR here' : '📺 Incrustar SDR aquí';
     document.getElementById('btnExtSdr').textContent = isEn ? '↗ Open SDR directly' : '↗ Abrir SDR directo';
     document.getElementById('btnMapSdr').textContent = isEn ? '🌍 KiwiSDR Map' : '🌍 Mapa KiwiSDR';
   }
+
   function abrirManualIdioma(lang) {
     setUiLang(lang);
     document.getElementById('manualContentEs').style.display = lang === 'en' ? 'none' : 'block';
@@ -1093,12 +1188,13 @@ function promptFreq(targetVfo = 'A') {
     toggleManualModal(true);
   }
   function abrirMapaKiwi() { window.open('http://' + 'kiwisdr' + '.com' + '/pub' + 'lic/', '_blank'); }
-  function cargarPresetGuardado() {
+      function cargarPresetGuardado() {
     const id = document.getElementById('sdrSelector').value;
     document.getElementById('sdrCustomUrl').value = sdrSlots[id] || '';
     const box = document.getElementById('sdrFrameBox');
     if (box && box.style.display === 'block' && sdrSlots[id]) document.getElementById('sdrIframe').src = getSdrUrl();
   }
+
   function guardarSdrSlot() {
     const id = document.getElementById('sdrSelector').value;
     let url = document.getElementById('sdrCustomUrl').value.trim().replace(/\/+$/, '');
