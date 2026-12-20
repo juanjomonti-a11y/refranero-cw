@@ -108,38 +108,41 @@ VigilarCambiosFrontal()
         return
     }
 
-    ; 1. Doble clic en la caja de frecuencia del KiwiSDR para calibrar y leer
-    if (A_PriorHotkey = "~LButton" && A_TimeSincePriorHotkey < 350)
+    ; 1. Doble clic en la mitad inferior para calibrar la caja de frecuencia del KiwiSDR
+    if (A_PriorHotkey = "~LButton" && A_TimeSincePriorHotkey < 400)
     {
-        if (my > wy + (wh * 0.50))
+        if (my > wy + (wh * 0.48))
         {
+            prevX := relBoxX
+            prevY := relBoxY
             relBoxX := mx - wx
             relBoxY := my - wy
 
-            ToolTip("✅ Caja KiwiSDR calibrada")
-            SetTimer(() => ToolTip(), -1500)
-
-            LeerYSincronizarHaciaFrontal(wx, wy, mx, my)
+            if LeerYSincronizarHaciaFrontal(wx, wy, mx, my, true)
+            {
+                ToolTip("✅ Caja KiwiSDR calibrada")
+                SetTimer(() => ToolTip(), -1500)
+            }
+            else
+            {
+                relBoxX := prevX
+                relBoxY := prevY
+            }
         }
         return
     }
 
-    
     ; 2. Esperar a soltar el botón izquierdo para no interferir si estás arrastrando la cascada
     KeyWait("LButton")
 
-    ; Evita actuar si al hacer clic cambiaste a otra pestaña del navegador
     if !WinActive("Frontal Real SDR")
         return
-
-    MouseGetPos(&endX, &endY)
-
 
     MouseGetPos(&endX, &endY)
     if (Abs(endX - mx) > 5 || Abs(endY - my) > 5)
         return
 
-    ; 3. Si el clic fue en la zona del KiwiSDR (botones + / -, modos o cascada)
+    ; 3. Clic simple en botones + / -, modos o cascada cuando ya está calibrado
     if (relBoxX > 0 && relBoxY > 0 && my > wy + relBoxY - 25 && my < wy + wh - 15)
     {
         boxX := wx + relBoxX
@@ -150,24 +153,47 @@ VigilarCambiosFrontal()
             return
 
         Sleep(220)
-        LeerYSincronizarHaciaFrontal(wx, wy, endX, endY)
+        LeerYSincronizarHaciaFrontal(wx, wy, endX, endY, false)
     }
 }
 
-LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY)
+LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY, esDobleClic := false)
 {
     global relBoxX, relBoxY
     boxX := wx + relBoxX
     boxY := wy + relBoxY
 
+    A_Clipboard := ""
+
     OcultarCursor(true)
-    Click(boxX, boxY)
-    Sleep(35)
+    if (!esDobleClic)
+    {
+        Click(boxX, boxY)
+        Sleep(40)
+    }
+    else
+    {
+        Sleep(50)
+    }
+
     Send("^a")
-    Sleep(30)
-    Send("^c")
     Sleep(35)
+    Send("^c")
+    ClipWait(0.25)
     freqTexto := Trim(A_Clipboard)
+
+    ; Quita el subrayado azul de selección dentro de la caja blanca
+    Click(boxX, boxY)
+    Sleep(20)
+
+    ; Si lo copiado no es una frecuencia numérica válida, aborta sin descalibrar ni pegar nada
+    if !RegExMatch(freqTexto, "^[0-9]+([.,][0-9]+)?$")
+    {
+        Click(wx + 30, wy + 220)
+        MouseMove(returnX, returnY, 0)
+        OcultarCursor(false)
+        return false
+    }
 
     botones := Map("AM", -27, "LSB", 114, "USB", 160, "CW", 202, "FM", 252)
     modoDetectado := ""
@@ -184,16 +210,13 @@ LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY)
     MouseMove(returnX, returnY, 0)
     OcultarCursor(false)
 
-    ; Si lo copiado no es una frecuencia numérica válida, aborta sin pegar nada
-    if !RegExMatch(freqTexto, "^[0-9]+([.,][0-9]+)?$")
-        return
-
     Sleep(30)
     Send("^+v")
     Sleep(35)
     SendText(Trim(freqTexto . " " . modoDetectado))
     Sleep(25)
     Send("{Enter}")
+    return true
 }
 
 #HotIf
@@ -204,4 +227,3 @@ F12::
     ToolTip(A_IsSuspended ? "⏸️ Sincro SDR PAUSADO (F12)" : "▶️ Sincro SDR ACTIVO (F12)")
     SetTimer(() => ToolTip(), -1500)
 }
-
