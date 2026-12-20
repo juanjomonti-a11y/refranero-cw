@@ -411,7 +411,7 @@
     <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
   </div>
 
-      <!-- VENTANA MODAL MANUAL DE USUARIO BILINGÜE -->
+        <!-- VENTANA MODAL MANUAL DE USUARIO BILINGÜE -->
   <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
     <div class="info-modal-box">
       <div class="info-modal-header">
@@ -448,7 +448,8 @@
           <li><strong>¿Para qué sirve?</strong> Permite sintonizar cualquier KiwiSDR incrustado (incluidos los receptores HTTP de los Slots 3 a 7) sin recargar la página ni cortar el audio, y sincroniza en sentido inverso: al hacer clic en la cascada del KiwiSDR, el frontal actualiza automáticamente su frecuencia y modo.</li>
           <li><strong>Paso 1 · Instalar AutoHotkey v2:</strong> Descarga e instala gratuitamente <strong>AutoHotkey v2.0</strong> en tu PC desde su web oficial: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (botón <em>Download → Download v2.0</em>).</li>
           <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a <strong>ES / EN</strong> para descargar <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él (aparecerá un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
-          <li><strong>Paso 3 · Calibración con Doble Clic (Scroll y Zoom):</strong> Enciende la radio, selecciona un Slot HTTP (o activa manualmente el botón rojo <strong>AHK</strong>), abre el visor con <strong>📺 Incrustar SDR aquí</strong> y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición. <strong>Importante:</strong> Si mueves el desplazamiento vertical (<em>scroll</em>) de la página, cambias el zoom del navegador o cambias a otro equipo con distinta altura, vuelve a hacer <strong>doble clic</strong> dentro de la caja de frecuencia del KiwiSDR para recalibrarlo al instante.</li>
+          <li><strong>Paso 3 · Calibración con Doble Clic (Scroll y Zoom):</strong> Enciende la radio, selecciona un Slot HTTP (o activa manualmente el botón rojo <strong>AHK</strong>), abre el visor con <strong>📺 Incrustar SDR aquí</strong> y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición. Si mueves el desplazamiento vertical (<em>scroll</em>) de la página, cambias el zoom del navegador o cambias a otro equipo con distinta altura, vuelve a hacer <strong>doble clic</strong> dentro de la caja de frecuencia del KiwiSDR para recalibrarlo al instante.</li>
+          <li><strong>⚠️ Importante (Pausar AHK al cambiar a Slots 1–2 o tras calibrar):</strong> Aunque al pasar de los <strong>Slots 3–7 (HTTP)</strong> de vuelta a los <strong>Slots 1–2 (HTTPS)</strong> el botón rojo <code>AHK</code> del frontal se desactiva automáticamente, se recomienda <strong>pausar también el script en Windows</strong> (clic derecho sobre el icono verde <strong>H</strong> junto al reloj → <em>Pause Script</em>) mientras uses los Slots 1–2 o una vez terminada la calibración, evitando así cualquier cambio de frecuencia accidental al hacer doble clic en pantalla.</li>
         </ul>
       </div>
 
@@ -481,7 +482,8 @@
           <li><strong>What does it do?</strong> Tunes any embedded KiwiSDR (including the HTTP receivers in Slots 3–7) without reloading the page or cutting audio, and adds reverse sync: clicking on the KiwiSDR waterfall automatically updates the transceiver's front panel frequency and mode.</li>
           <li><strong>Step 1 · Install AutoHotkey v2:</strong> Download and install <strong>AutoHotkey v2.0</strong> for free on your Windows PC from the official website: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (click <em>Download → Download v2.0</em>).</li>
           <li><strong>Step 2 · Download &amp; run the script:</strong> Click the <strong>📥 AHK Download</strong> button at the top next to <strong>ES / EN</strong> to download <code>Sincro_SDR_v2.ahk</code>, then double-click it to keep it running in the background (a green <strong>H</strong> icon will appear in your Windows system tray).</li>
-          <li><strong>Step 3 · Double-Click Calibration (Scroll &amp; Zoom):</strong> Power on the radio, select an HTTP Slot (or manually press the red <strong>AHK</strong> button), open the viewer via <strong>📺 Embed SDR here</strong>, and <strong>double-click once</strong> inside the white KiwiSDR frequency box to memorize its position. <strong>Important:</strong> If you scroll the webpage vertically, change browser zoom, or switch to another transceiver skin with a different height, simply <strong>double-click</strong> inside the KiwiSDR frequency box again to recalibrate instantly.</li>
+          <li><strong>Step 3 · Double-Click Calibration (Scroll &amp; Zoom):</strong> Power on the radio, select an HTTP Slot (or manually press the red <strong>AHK</strong> button), open the viewer via <strong>📺 Embed SDR here</strong>, and <strong>double-click once</strong> inside the white KiwiSDR frequency box to memorize its position. If you scroll the webpage vertically, change browser zoom, or switch to another transceiver skin with a different height, simply <strong>double-click</strong> inside the KiwiSDR frequency box again to recalibrate instantly.</li>
+          <li><strong>⚠️ Important (Pause AHK when switching back to Slots 1–2 or after calibration):</strong> Although switching from <strong>Slots 3–7 (HTTP)</strong> back to <strong>Slots 1–2 (HTTPS)</strong> automatically turns off the front panel's red <code>AHK</code> button, it is recommended to also <strong>pause the script in Windows</strong> (right-click the green <strong>H</strong> tray icon → <em>Pause Script</em>) while using Slots 1–2 or once calibration is complete, preventing accidental frequency jumps when double-clicking anywhere on screen.</li>
         </ul>
       </div>
 
@@ -490,6 +492,7 @@
       </div>
     </div>
   </div>
+
 
 
 
