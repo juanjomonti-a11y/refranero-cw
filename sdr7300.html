@@ -1019,26 +1019,46 @@
       : `${baseUrl}/#freq=${hz},mod=${mode}`;
   }
 
-  function sintonizarKiwiDirecto(hz, modoStr) {
+   function sintonizarKiwiDirecto(hz, modoStr) {
     const iframe = document.getElementById('sdrIframe');
     if (!iframe || !iframe.contentWindow) return false;
     try {
+      const win = iframe.contentWindow;
       const doc = iframe.contentDocument;
-      const inputFreq = doc.querySelector('input[type="text"]');
+      const khzNum = hz / 1000;
+      const modTarget = (modoStr === 'DATA' ? 'usb' : modoStr).toLowerCase();
+
+      // 1. Vía directa mediante las funciones internas de KiwiSDR (instantáneo y sin cortes)
+      if (typeof win.freq_set_khz === 'function') {
+        win.freq_set_khz(khzNum);
+        if (typeof win.demodulator_analog_replace === 'function') {
+          win.demodulator_analog_replace(modTarget);
+        } else if (typeof win.ext_set_mode === 'function') {
+          win.ext_set_mode(modTarget);
+        }
+        return true;
+      }
+
+      // 2. Vía alternativa: escribir en la caja de frecuencia de KiwiSDR (#id-freq-input)
+      const inputFreq = doc.getElementById('id-freq-input') || doc.querySelector('.id-freq-input') || doc.querySelector('input[type="text"]');
       if (!inputFreq) return false;
 
-      inputFreq.value = (hz / 1000).toFixed(2);
-      inputFreq.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+      inputFreq.focus();
+      inputFreq.value = khzNum.toFixed(2);
+      inputFreq.dispatchEvent(new Event('change', { bubbles: true }));
+      inputFreq.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+      inputFreq.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
 
-      const modTarget = (modoStr === 'DATA' ? 'USB' : modoStr).toUpperCase();
-      const btns = Array.from(doc.querySelectorAll('button, div, span'));
-      const modeBtn = btns.find(b => b.textContent.trim().toUpperCase() === modTarget);
-      if (modeBtn) modeBtn.click();
+      const modeEl = doc.getElementById('id-demod-' + modTarget) ||
+        Array.from(doc.querySelectorAll('button, div, span')).find(b => b.textContent.trim().toLowerCase() === modTarget);
+      if (modeEl) modeEl.click();
+
       return true;
     } catch (e) {
       return false;
     }
   }
+
 
   function openExternalSDR() {
     const url = getSdrUrl(true);
@@ -1065,7 +1085,43 @@
     }
   }
 
+  let kiwiWatchInterval = null;
 
+  function iniciarVigilanciaKiwi() {
+    clearInterval(kiwiWatchInterval);
+    if (!location.hostname.endsWith('.workers.dev')) return;
+
+    let lastKiwiKhz = '';
+    kiwiWatchInterval = setInterval(() => {
+      const box = document.getElementById('sdrFrameBox');
+      const iframe = document.getElementById('sdrIframe');
+      if (!box || box.style.display !== 'block' || !iframe || !iframe.contentDocument) return;
+
+      try {
+        const doc = iframe.contentDocument;
+        const inputFreq = doc.getElementById('id-freq-input') || doc.querySelector('.id-freq-input') || doc.querySelector('input[type="text"]');
+        if (!inputFreq || document.activeElement === inputFreq) return;
+
+        const valStr = inputFreq.value.trim();
+        const khz = parseFloat(valStr);
+        if (!isNaN(khz) && khz > 0 && valStr !== lastKiwiKhz) {
+          lastKiwiKhz = valStr;
+          const nuevoHz = Math.round(khz * 1000);
+
+          const curHz = typeof freqHz !== 'undefined' ? freqHz : (typeof freqA !== 'undefined' ? freqA : freqMain);
+          if (Math.abs(nuevoHz - curHz) >= 10) {
+            if (typeof freqHz !== 'undefined') freqHz = nuevoHz;
+            if (typeof freqA !== 'undefined') freqA = nuevoHz;
+            if (typeof freqMain !== 'undefined') freqMain = nuevoHz;
+            updateDisplay(false);
+          }
+        }
+      } catch (e) {}
+    }, 450);
+  }
+
+
+    
 
     /* MOTOR DE SEÑAL EN S-METER, ESPECTRO Y CASCADA (CANVAS) */
   const scopeCanvas = document.getElementById('scopeCanvas');
