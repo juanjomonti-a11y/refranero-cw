@@ -999,7 +999,7 @@
     }
   }
 
-           function getSdrUrl(forceDirect = false) {
+            function getSdrUrl(forceDirect = false) {
     const id = document.getElementById('sdrSelector').value;
     let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
     if (!baseUrl) return '';
@@ -1010,18 +1010,16 @@
     const khz = (hz / 1000).toFixed(2);
     const mode = mStr.toLowerCase().replace('data', 'usb');
 
-    const esHttpPuerto80 = /^http:\/\//i.test(baseUrl) && !/:8073|:8075|:8888/i.test(baseUrl);
+    const esProxyKiwi = /\.proxy\.kiwisdr\.com/i.test(baseUrl);
 
-    if (!forceDirect && esHttpPuerto80 && location.hostname.endsWith('.workers.dev')) {
+    if (!forceDirect && !esProxyKiwi && location.hostname.endsWith('.workers.dev')) {
       return `/kiwi-embed/?target=${encodeURIComponent(baseUrl)}&f=${khz}${mode}`;
     }
 
-    return /kiwisdr|kiwi\.|:8073|:8075|888/i.test(baseUrl)
+    return /kiwisdr|kiwi\.|:\d{4}/i.test(baseUrl)
       ? `${baseUrl}/?f=${khz}${mode}`
       : `${baseUrl}/#freq=${hz},mod=${mode}`;
   }
-
-
 
 
 
