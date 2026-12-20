@@ -999,16 +999,11 @@
     }
   }
 
-     function getSdrUrl(forceDirect = false) {
+       function getSdrUrl(forceDirect = false) {
     const id = document.getElementById('sdrSelector').value;
     let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
     if (!baseUrl) return '';
     if (!/^https?:\/\//i.test(baseUrl)) baseUrl = 'http://' + baseUrl;
-
-    // Los enlaces *.proxy.kiwisdr.com ya soportan HTTPS directo sin pasar por Cloudflare
-    if (/\.proxy\.kiwisdr\.com/i.test(baseUrl)) {
-      baseUrl = baseUrl.replace(/^http:\/\//i, 'https://');
-    }
 
     const hz = typeof freqHz !== 'undefined' ? freqHz : (typeof freqA !== 'undefined' ? freqA : freqMain);
     const mStr = typeof modeIdx !== 'undefined' ? modes[modeIdx] : (typeof modeIdxA !== 'undefined' ? modes.at(modeIdxA) : modes[modeIdxMain]);
@@ -1025,6 +1020,7 @@
       ? `${baseUrl}/?f=${khz}${mode}`
       : `${baseUrl}/#freq=${hz},mod=${mode}`;
   }
+
 
 
     let bloqueandoWatchKiwi = false;
