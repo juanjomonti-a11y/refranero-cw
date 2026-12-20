@@ -1019,46 +1019,53 @@
       : `${baseUrl}/#freq=${hz},mod=${mode}`;
   }
 
-   function sintonizarKiwiDirecto(hz, modoStr) {
+    let bloqueandoWatchKiwi = false;
+
+  function sintonizarKiwiDirecto(hz, modoStr) {
     const iframe = document.getElementById('sdrIframe');
     if (!iframe || !iframe.contentWindow) return false;
     try {
       const win = iframe.contentWindow;
       const doc = iframe.contentDocument;
       const khzNum = hz / 1000;
-      const modTarget = (modoStr === 'DATA' ? 'usb' : modoStr).toLowerCase();
+      const rawMod = (modoStr === 'DATA' ? 'usb' : modoStr).toLowerCase();
+      const kiwiMod = rawMod === 'fm' ? 'nbfm' : rawMod;
 
-      // 1. Vía directa mediante las funciones internas de KiwiSDR (instantáneo y sin cortes)
+      bloqueandoWatchKiwi = true;
+      setTimeout(() => { bloqueandoWatchKiwi = false; }, 750);
+
+      // 1. Cambiar frecuencia en KiwiSDR
       if (typeof win.freq_set_khz === 'function') {
         win.freq_set_khz(khzNum);
-        if (typeof win.demodulator_analog_replace === 'function') {
-          win.demodulator_analog_replace(modTarget);
-        } else if (typeof win.ext_set_mode === 'function') {
-          win.ext_set_mode(modTarget);
+      } else {
+        const inputFreq = doc.getElementById('id-freq-input') || doc.querySelector('.id-freq-input') || doc.querySelector('input[type="text"]');
+        if (inputFreq) {
+          inputFreq.value = khzNum.toFixed(2);
+          inputFreq.dispatchEvent(new Event('change', { bubbles: true }));
+          inputFreq.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
         }
-        return true;
       }
 
-      // 2. Vía alternativa: escribir en la caja de frecuencia de KiwiSDR (#id-freq-input)
-      const inputFreq = doc.getElementById('id-freq-input') || doc.querySelector('.id-freq-input') || doc.querySelector('input[type="text"]');
-      if (!inputFreq) return false;
+      // 2. Cambiar modo en KiwiSDR
+      if (typeof win.demodulator_analog_replace === 'function') {
+        win.demodulator_analog_replace(kiwiMod);
+      } else if (typeof win.ext_set_mode === 'function') {
+        win.ext_set_mode(kiwiMod);
+      }
 
-      inputFreq.focus();
-      inputFreq.value = khzNum.toFixed(2);
-      inputFreq.dispatchEvent(new Event('change', { bubbles: true }));
-      inputFreq.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
-      inputFreq.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
-
-      const modeEl = doc.getElementById('id-demod-' + modTarget) ||
-        Array.from(doc.querySelectorAll('button, div, span')).find(b => b.textContent.trim().toLowerCase() === modTarget);
-      if (modeEl) modeEl.click();
+      const btnModo = doc.getElementById('id-demod-' + kiwiMod) ||
+                      doc.getElementById('id-demod-' + rawMod) ||
+                      Array.from(doc.querySelectorAll('button, div, span')).find(el => {
+                        const t = el.textContent.trim().toLowerCase();
+                        return t === rawMod || t === kiwiMod;
+                      });
+      if (btnModo) btnModo.click();
 
       return true;
     } catch (e) {
       return false;
     }
   }
-
 
   function openExternalSDR() {
     const url = getSdrUrl(true);
@@ -1073,6 +1080,7 @@
     if (box.style.display === 'block') {
       box.style.display = 'none';
       iframe.src = '';
+      clearInterval(kiwiWatchInterval);
     } else {
       const url = getSdrUrl(false);
       if (!url) {
@@ -1080,6 +1088,7 @@
         return;
       }
       if (!isPowered) setPowerState(true);
+      iframe.onload = iniciarVigilanciaKiwi;
       iframe.src = url;
       box.style.display = 'block';
     }
@@ -1091,25 +1100,37 @@
     clearInterval(kiwiWatchInterval);
     if (!location.hostname.endsWith('.workers.dev')) return;
 
-    let lastKiwiKhz = '';
+    let ultimoHzLeido = 0;
+
     kiwiWatchInterval = setInterval(() => {
+      if (bloqueandoWatchKiwi) return;
+
       const box = document.getElementById('sdrFrameBox');
       const iframe = document.getElementById('sdrIframe');
-      if (!box || box.style.display !== 'block' || !iframe || !iframe.contentDocument) return;
+      if (!box || box.style.display !== 'block' || !iframe || !iframe.contentWindow) return;
 
       try {
+        const win = iframe.contentWindow;
         const doc = iframe.contentDocument;
-        const inputFreq = doc.getElementById('id-freq-input') || doc.querySelector('.id-freq-input') || doc.querySelector('input[type="text"]');
-        if (!inputFreq || document.activeElement === inputFreq) return;
+        let nuevoHz = 0;
 
-        const valStr = inputFreq.value.trim();
-        const khz = parseFloat(valStr);
-        if (!isNaN(khz) && khz > 0 && valStr !== lastKiwiKhz) {
-          lastKiwiKhz = valStr;
-          const nuevoHz = Math.round(khz * 1000);
+        if (typeof win.ext_get_freq === 'function') {
+          nuevoHz = Math.round(win.ext_get_freq());
+        } else if (typeof win.freq_car_Hz === 'number' && win.freq_car_Hz > 0) {
+          nuevoHz = Math.round(win.freq_car_Hz);
+        } else {
+          const inputFreq = doc.getElementById('id-freq-input') || doc.querySelector('.id-freq-input') || doc.querySelector('input[type="text"]');
+          if (inputFreq && doc.activeElement !== inputFreq) {
+            const khz = parseFloat(inputFreq.value.replace(',', '.'));
+            if (!isNaN(khz) && khz > 0) nuevoHz = Math.round(khz * 1000);
+          }
+        }
 
+        if (nuevoHz > 10000 && nuevoHz !== ultimoHzLeido) {
+          ultimoHzLeido = nuevoHz;
           const curHz = typeof freqHz !== 'undefined' ? freqHz : (typeof freqA !== 'undefined' ? freqA : freqMain);
-          if (Math.abs(nuevoHz - curHz) >= 10) {
+
+          if (Math.abs(nuevoHz - curHz) >= 5) {
             if (typeof freqHz !== 'undefined') freqHz = nuevoHz;
             if (typeof freqA !== 'undefined') freqA = nuevoHz;
             if (typeof freqMain !== 'undefined') freqMain = nuevoHz;
@@ -1117,8 +1138,9 @@
           }
         }
       } catch (e) {}
-    }, 450);
+    }, 300);
   }
+
 
 
     
