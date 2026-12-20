@@ -1094,13 +1094,15 @@
     }
   }
 
-  let kiwiWatchInterval = null;
+ 
+   let kiwiWatchInterval = null;
 
   function iniciarVigilanciaKiwi() {
     clearInterval(kiwiWatchInterval);
     if (!location.hostname.endsWith('.workers.dev')) return;
 
     let ultimoHzLeido = 0;
+    let ultimoModoLeido = '';
 
     kiwiWatchInterval = setInterval(() => {
       if (bloqueandoWatchKiwi) return;
@@ -1113,7 +1115,9 @@
         const win = iframe.contentWindow;
         const doc = iframe.contentDocument;
         let nuevoHz = 0;
+        let cambioDetectado = false;
 
+        // 1. Leer frecuencia actual del KiwiSDR
         if (typeof win.ext_get_freq === 'function') {
           nuevoHz = Math.round(win.ext_get_freq());
         } else if (typeof win.freq_car_Hz === 'number' && win.freq_car_Hz > 0) {
@@ -1134,12 +1138,46 @@
             if (typeof freqHz !== 'undefined') freqHz = nuevoHz;
             if (typeof freqA !== 'undefined') freqA = nuevoHz;
             if (typeof freqMain !== 'undefined') freqMain = nuevoHz;
-            updateDisplay(false);
+            cambioDetectado = true;
           }
+        }
+
+        // 2. Leer modo actual del KiwiSDR (AM, LSB, USB, CW, NBFM -> FM)
+        let rawMode = '';
+        if (typeof win.ext_get_mode === 'function') {
+          rawMode = (win.ext_get_mode() || '').toUpperCase();
+        } else if (typeof win.cur_mode === 'string') {
+          rawMode = win.cur_mode.toUpperCase();
+        } else {
+          const activeBtn = doc.querySelector('[id^="id-demod-"].w3-green, [id^="id-demod-"].id-btn-selected, [id^="id-demod-"][style*="0, 255, 0"], [id^="id-demod-"][style*="rgb(0, 255"]');
+          if (activeBtn) rawMode = activeBtn.id.replace('id-demod-', '').toUpperCase();
+        }
+
+        if (rawMode) {
+          if (rawMode.includes('FM')) rawMode = 'FM';
+          else if (rawMode.includes('CW')) rawMode = 'CW';
+          else if (rawMode.includes('LSB')) rawMode = 'LSB';
+          else if (rawMode.includes('USB')) rawMode = 'USB';
+          else if (rawMode.includes('AM')) rawMode = 'AM';
+
+          if (rawMode !== ultimoModoLeido) {
+            ultimoModoLeido = rawMode;
+            const mIdx = modes.indexOf(rawMode);
+            if (mIdx !== -1) {
+              if (typeof modeIdx !== 'undefined' && modeIdx !== mIdx) { modeIdx = mIdx; cambioDetectado = true; }
+              if (typeof modeIdxA !== 'undefined' && modeIdxA !== mIdx) { modeIdxA = mIdx; cambioDetectado = true; }
+              if (typeof modeIdxMain !== 'undefined' && modeIdxMain !== mIdx) { modeIdxMain = mIdx; cambioDetectado = true; }
+            }
+          }
+        }
+
+        if (cambioDetectado) {
+          updateDisplay(false);
         }
       } catch (e) {}
     }, 300);
   }
+
 
 
 
