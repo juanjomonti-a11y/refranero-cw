@@ -999,7 +999,7 @@
     }
   }
 
-         function getSdrUrl(forceDirect = false) {
+           function getSdrUrl(forceDirect = false) {
     const id = document.getElementById('sdrSelector').value;
     let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
     if (!baseUrl) return '';
@@ -1013,13 +1013,14 @@
     const esHttpPuerto80 = /^http:\/\//i.test(baseUrl) && !/:8073|:8075|:8888/i.test(baseUrl);
 
     if (!forceDirect && esHttpPuerto80 && location.hostname.endsWith('.workers.dev')) {
-      return `/proxy-init?target=${encodeURIComponent(baseUrl)}&f=${khz}${mode}`;
+      return `/kiwi-embed/?target=${encodeURIComponent(baseUrl)}&f=${khz}${mode}`;
     }
 
     return /kiwisdr|kiwi\.|:8073|:8075|888/i.test(baseUrl)
       ? `${baseUrl}/?f=${khz}${mode}`
       : `${baseUrl}/#freq=${hz},mod=${mode}`;
   }
+
 
 
 
