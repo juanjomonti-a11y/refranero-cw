@@ -726,21 +726,28 @@
     document.getElementById('vfoTag').textContent = 'VFO ' + activeVfo;
     maxHold = null;
 
-    if (syncSdr) {
+        if (syncSdr) {
       const box = document.getElementById('sdrFrameBox');
       if (box && box.style.display === 'block') {
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => {
-          if (ahkNoReload) {
-            enviarCambioAhk(freqHz, modes[modeIdx]);
+          const hz = typeof freqHz !== 'undefined' ? freqHz : (typeof freqA !== 'undefined' ? freqA : freqMain);
+          const mStr = typeof modeIdx !== 'undefined' ? modes[modeIdx] : (typeof modeIdxA !== 'undefined' ? modes.at(modeIdxA) : modes[modeIdxMain]);
+
+          if (location.hostname.endsWith('.workers.dev') && sintonizarKiwiDirecto(hz, mStr)) {
+            return;
+          }
+          if (typeof ahkNoReload !== 'undefined' && ahkNoReload) {
+            enviarCambioAhk(hz, mStr);
           } else {
-            const url = getSdrUrl();
+            const url = getSdrUrl(false);
             if (url) document.getElementById('sdrIframe').src = url;
           }
         }, 350);
       }
     }
   }
+
 
   function tuneVfo(e) {
     if (!isPowered) return;
@@ -992,35 +999,62 @@
     }
   }
 
-  function getSdrUrl() {
+   function getSdrUrl(forceDirect = false) {
     const id = document.getElementById('sdrSelector').value;
     let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
     if (!baseUrl) return '';
     if (!/^https?:\/\//i.test(baseUrl)) baseUrl = 'https://' + baseUrl;
 
-    const khz = (freqHz / 1000).toFixed(2);
-    const mode = modes[modeIdx].toLowerCase();
+    const hz = typeof freqHz !== 'undefined' ? freqHz : (typeof freqA !== 'undefined' ? freqA : freqMain);
+    const mStr = typeof modeIdx !== 'undefined' ? modes[modeIdx] : (typeof modeIdxA !== 'undefined' ? modes.at(modeIdxA) : modes[modeIdxMain]);
+    const khz = (hz / 1000).toFixed(2);
+    const mode = mStr.toLowerCase().replace('data', 'usb');
+
+    if (!forceDirect && location.hostname.endsWith('.workers.dev')) {
+      return `/sdr/?target=${encodeURIComponent(baseUrl)}&f=${khz}${mode}`;
+    }
 
     return /kiwisdr|kiwi\.|:8073|:8075|888/i.test(baseUrl)
       ? `${baseUrl}/?f=${khz}${mode}`
-      : `${baseUrl}/#freq=${freqHz},mod=${mode}`;
+      : `${baseUrl}/#freq=${hz},mod=${mode}`;
+  }
+
+  function sintonizarKiwiDirecto(hz, modoStr) {
+    const iframe = document.getElementById('sdrIframe');
+    if (!iframe || !iframe.contentWindow) return false;
+    try {
+      const doc = iframe.contentDocument;
+      const inputFreq = doc.querySelector('input[type="text"]');
+      if (!inputFreq) return false;
+
+      inputFreq.value = (hz / 1000).toFixed(2);
+      inputFreq.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+
+      const modTarget = (modoStr === 'DATA' ? 'USB' : modoStr).toUpperCase();
+      const btns = Array.from(doc.querySelectorAll('button, div, span'));
+      const modeBtn = btns.find(b => b.textContent.trim().toUpperCase() === modTarget);
+      if (modeBtn) modeBtn.click();
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   function openExternalSDR() {
-    const url = getSdrUrl();
+    const url = getSdrUrl(true);
     if (!url) { alert('Pega primero la URL de un receptor SDR desde el botón 🌍 Mapa KiwiSDR.'); return; }
     if (!isPowered) setPowerState(true);
     window.open(url, '_blank');
   }
 
-   function toggleEmbedSDR() {
+  function toggleEmbedSDR() {
     const box = document.getElementById('sdrFrameBox');
     const iframe = document.getElementById('sdrIframe');
     if (box.style.display === 'block') {
       box.style.display = 'none';
       iframe.src = '';
     } else {
-      const url = getSdrUrl();
+      const url = getSdrUrl(false);
       if (!url) {
         alert('Pega primero la URL de un receptor SDR desde el botón 🌍 Mapa KiwiSDR.');
         return;
@@ -1030,6 +1064,7 @@
       box.style.display = 'block';
     }
   }
+
 
 
     /* MOTOR DE SEÑAL EN S-METER, ESPECTRO Y CASCADA (CANVAS) */
