@@ -323,6 +323,46 @@
   }
 
 
+  /* Botones táctiles - / + en la parte inferior del dial VFO del Yaesu FTX-1 */
+  .vfo-touch-controls {
+    position: absolute;
+    top: 82.0%;
+    left: 65.4%;
+    width: 18.0%;
+    display: none;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 25;
+  }
+  .vfo-touch-controls.visible {
+    display: flex;
+  }
+  .vfo-step-btn {
+    pointer-events: auto;
+    width: clamp(24px, 2.8vw, 36px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: rgba(6, 18, 34, 0.92);
+    border: 2px solid var(--neon-blue);
+    color: #ffffff;
+    font-size: clamp(14px, 1.5vw, 20px);
+    font-weight: 900;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 12px rgba(0, 210, 255, 0.9);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .vfo-step-btn:active {
+    background: var(--neon-blue);
+    color: #000;
+    transform: scale(0.92);
+  }
+
+
+
   /* ===================================================================== */
   /* SEGUNDA PARTE (TRAMO B): PANTALLA TFT YAESU FTX-1 Y MODALES           */
   /* ===================================================================== */
@@ -566,14 +606,19 @@
   </div>
 
   <div class="sdr-toolbar">
-    <select id="sdrSelector" onchange="cargarPresetGuardado()">
-      <option id="optSlot1" value="slot1">📡 Slot 1 · 770net.de (HTTPS · Listo)</option>
-      <option id="optSlot2" value="slot2">📡 Slot 2 · DB0NAS (HTTPS · Listo)</option>
-      <option id="optSlot3" value="slot3">📡 Slot 3 · Personalizado 1 (Pega URL)</option>
-      <option id="optSlot4" value="slot4">📡 Slot 4 · Personalizado 2 (Pega URL)</option>
-      <option id="optSlot5" value="slot5">📡 Slot 5 · Personalizado 3 (Pega URL)</option>
-      <option id="optSlot6" value="slot6">📡 Slot 6 · Personalizado 4 (Pega URL)</option>
+
+        <select id="sdrSelector" onchange="cargarPresetGuardado()">
+      <option id="optSlot1" value="slot1">📡 Slot 1 · Alemania 770net (HTTPS · Universal)</option>
+      <option id="optSlot2" value="slot2">📡 Slot 2 · Alemania DB0NAS (HTTPS · Universal)</option>
+      <option id="optSlot3" value="slot3">🇪🇸 Slot 3 · Sevilla EA8CHC · Skyloop (HTTP · AHK)</option>
+      <option id="optSlot4" value="slot4">🇪🇸 Slot 4 · Alicante EI2HH · DeltaLoop (HTTP · AHK)</option>
+      <option id="optSlot5" value="slot5">🇪🇸 Slot 5 · Barcelona · Dipolo W8010 (HTTP · AHK)</option>
+      <option id="optSlot6" value="slot6">🇪🇸 Slot 6 · Navarra · End-Fed 40m (HTTP · AHK)</option>
+      <option id="optSlot7" value="slot7">🇮🇹 Slot 7 · Italia IZ6198SWL (HTTP · AHK)</option>
+      <option id="optSlot8" value="slot8">📡 Slot 8 · Personalizado (Pega tu URL)</option>
     </select>
+
+
     <input type="text" id="sdrCustomUrl" placeholder="Pega aquí la URL de un SDR activo (ej. https://...)" style="background:#0a0d12;color:#00d2ff;border:1px solid #2a3444;padding:6px 10px;border-radius:5px;flex:2;min-width:220px;user-select:text;" onkeydown="if(event.key==='Enter') guardarSdrSlot()">
     <button class="btn-open-sdr" id="btnSaveSdr" onclick="guardarSdrSlot()">💾 Guardar</button>
     <button class="btn-open-sdr" id="btnEmbedSdr" onclick="toggleEmbedSDR()">📺 Incrustar SDR aquí</button>
@@ -581,7 +626,7 @@
     <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
   </div>
 
-  <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+    <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
     <div class="info-modal-box">
       <div class="info-modal-header">
         <h3 id="manualTitle">📖 Manual de Usuario · Yaesu FTX-1 Field Virtual</h3>
@@ -590,9 +635,9 @@
       <div id="manualContentEs">
         <h4>1. Manejo del Frontal Yaesu FTX-1 Field, Doble VFO y Espectro 3DSS</h4>
         <ul>
-          <li><strong>Encendido y Frecuencias Base:</strong> Pulsa <strong>POWER/LOCK</strong> a la izquierda para encender el transceptor (arranca en <strong>7.085.000 LSB</strong> en <strong>MAIN VFO</strong> y guarda <strong>14.255.000 USB</strong> en <strong>SUB VFO</strong>). Haz clic sobre cualquiera de los dos cuadros VFO en pantalla para seleccionarlo y sintonizarlo con el <strong>Dial Principal</strong>, o usa <strong>A/B</strong> en los botones superiores.</li>
-          <li><strong>Botones Superiores y Perillas:</strong> Usa <strong>BAND</strong> para cambiar de banda, <strong>MODE</strong> para alternar entre <strong>USB, LSB, CW, DATA, AM y FM</strong>, <strong>NB/NR</strong> para activar DNR, y <strong>SPLIT</strong> para operar con ambos VFO. Pulsa <strong>QMB</strong> o <strong>V/M</strong> para escribir una frecuencia exacta en kHz.</li>
-          <li><strong>Espectro 3DSS / 2D y Clic Directo:</strong> Pulsa <strong>DISP</strong> (o la tecla táctil <strong>3DSS/2D</strong>) para alternar entre el espectro tridimensional en perspectiva y la cascada 2D. Haz <strong>clic en cualquier punto del espectro</strong> para sintonizar al instante, y pulsa <strong>SKIN ▾</strong> para cambiar de transceptor.</li>
+          <li><strong>Encendido:</strong> Pulsa <strong>POWER/LOCK</strong> a la izquierda para encender el transceptor (arranca en <strong>7.085.000 LSB</strong> en <strong>MAIN VFO</strong> y guarda <strong>14.255.000 USB</strong> en <strong>SUB VFO</strong>), o selecciona directamente un receptor en la barra superior y pulsa <strong>📺 Incrustar SDR aquí</strong> para encender el equipo automáticamente.</li>
+          <li><strong>Diales y Controles:</strong> Haz clic sobre <strong>MAIN VFO</strong> o <strong>SUB VFO</strong> para seleccionarlo y sintonizarlo con el <strong>Dial Principal</strong> (en móvil toca el dial para sacar los botones <strong>− / +</strong> o desliza el dedo en círculo), o usa <strong>A/B</strong> en los botones superiores. Usa <strong>BAND</strong> para cambiar de banda, <strong>MODE</strong> para alternar modo, <strong>NB/NR</strong> para DNR, <strong>SPLIT</strong> para Split, y <strong>QMB</strong> o <strong>V/M</strong> (o clic sobre los dígitos de frecuencia) para escribir una frecuencia en MHz o kHz.</li>
+          <li><strong>Espectro 3DSS / 2D y Clic Directo:</strong> Pulsa <strong>DISP</strong> (o la tecla táctil <strong>3DSS/2D</strong>) para alternar entre espectro 3D y cascada 2D. Haz <strong>clic en cualquier punto del espectro</strong> para sintonizar al instante, y pulsa <strong>SKIN ▾</strong> para cambiar de transceptor.</li>
         </ul>
 
         <h4>2. Cómo usar el DX Cluster en tiempo real</h4>
@@ -603,27 +648,29 @@
           <li><strong>Sintonía con un clic y actualización:</strong> Haz <strong>clic sobre cualquier indicativo</strong> de la lista para cerrar el panel y sintonizar automáticamente esa frecuencia y modo en el VFO activo (y en el WebSDR inferior si está abierto). Pulsa <strong>↻</strong> para refrescar los spots en cualquier momento.</li>
         </ul>
 
-        <h4>3. Conexión con Receptores WebSDR (Slots y Sincronización)</h4>
+        <h4>3. Banco de 8 Receptores WebSDR (Slots HTTPS y HTTP)</h4>
         <ul>
-          <li><strong>Slots HTTPS y HTTP:</strong> <strong>Slot 1</strong> y <strong>Slot 2</strong> vienen preconfigurados con receptores <strong>HTTPS</strong> listos para usar con <strong>📺 Incrustar SDR aquí</strong> o <strong>↗ Abrir SDR directo</strong>. Guarda tus propias URLs desde <strong>🌍 Mapa KiwiSDR</strong> en los Slots 3 a 6. Para receptores <code>http://</code> sin cifrar, ábrelos en pestaña aparte o permite <em>Contenido no seguro</em> en Chrome/Edge.</li>
-          <li><strong>Sincronización Estándar (Sin programas externos):</strong> Con el modo <strong>AHK</strong> apagado (estado por defecto), cualquier cambio de frecuencia, banda o modo en el frontal recarga automáticamente el receptor WebSDR inferior tras 350 ms.</li>
+          <li><strong>Slots 1 y 2 (HTTPS · Universales):</strong> Precargados con receptores seguros <strong>HTTPS</strong> (<em>Alemania 770net</em> y <em>DB0NAS</em>). Funcionan directamente incrustados tanto en <strong>móviles (Android/iOS)</strong> como en <strong>PC</strong> sin instalar nada. Si accedes desde el enlace de Cloudflare (<code>workers.dev</code>), además sintonizan en ambos sentidos sin recargar la página ni cortar el audio.</li>
+          <li><strong>Slots 3 a 7 (HTTP · España e Italia · Modo AHK):</strong> Precargados con receptores de alta ganancia (<em>Sevilla Skyloop, Alicante DeltaLoop, Barcelona W8010, Navarra End-Fed e Italia IZ6198SWL</em>). Al elegir cualquiera de estos slots <code>http://</code>, el frontal <strong>activa automáticamente el modo AHK</strong> (botón rojo <strong>AHK</strong> + texto <code>AHK MODE</code>) y muestra un aviso en pantalla. En PC funcionan incrustados permitiendo <em>Contenido no seguro</em> en Chrome/Edge; en móvil ábrelos con <strong>↗ Abrir SDR directo</strong>.</li>
+          <li><strong>Slot 8 (Personalizado):</strong> Espacio libre para pegar y guardar cualquier URL que elijas desde <strong>🌍 Mapa KiwiSDR</strong> (se guarda en la memoria de tu navegador).</li>
         </ul>
 
         <h4>4. Modo Avanzado AHK (Sincronización Bidireccional Sin Recarga en Windows)</h4>
         <ul>
-          <li><strong>¿Para qué sirve?</strong> Permite sintonizar el KiwiSDR incrustado sin recargar la página (conservando el audio continuo sin cortes) y sincroniza en sentido inverso: al hacer clic en la cascada del KiwiSDR, el frontal actualiza automáticamente su frecuencia.</li>
+          <li><strong>¿Para qué sirve?</strong> Permite sintonizar cualquier KiwiSDR incrustado (incluidos los receptores HTTP de los Slots 3 a 7) sin recargar la página ni cortar el audio, y sincroniza en sentido inverso: al hacer clic en la cascada del KiwiSDR, el frontal actualiza automáticamente su frecuencia y modo.</li>
           <li><strong>Paso 1 · Instalar AutoHotkey v2:</strong> Descarga e instala gratuitamente <strong>AutoHotkey v2.0</strong> en tu PC desde su web oficial: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (botón <em>Download → Download v2.0</em>).</li>
-          <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a <strong>ES / EN</strong> para descargar <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él (verás un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
-          <li><strong>Paso 3 · Calibración con Doble Clic (Scroll y Zoom):</strong> Enciende la radio, activa el botón superior <strong>AHK</strong> (o el texto <code>AHK MODE</code> en pantalla), abre el visor con <strong>📺 Incrustar SDR aquí</strong> y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición. <strong>Importante:</strong> Si mueves el desplazamiento vertical (<em>scroll</em>) de la página, cambias el zoom del navegador o cambias a otro equipo con distinta altura, simplemente vuelve a hacer <strong>doble clic</strong> dentro de la caja de frecuencia del KiwiSDR para recalibrarlo al instante.</li>
+          <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a <strong>ES / EN</strong> para descargar <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él (aparecerá un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
+          <li><strong>Paso 3 · Calibración y Pantalla Completa (F11):</strong> Para mejor experiencia operativa, ajusta el zoom del navegador (<code>Ctrl + -</code>) de modo que a pantalla completa no aparezca barra de desplazamiento (<em>scroll</em>), pulsa <strong>F11</strong> (Pantalla Completa) y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición.</li>
+          <li><strong>⚠️ Atajos clave (F10 Recalibrar · F12 Pausar · Slots 1–2 HTTPS):</strong> Si cambias de zoom o de transceptor <code>SKIN</code>, pulsa <strong>F10</strong> para reiniciar la calibración y vuelve a hacer doble clic en la caja blanca del KiwiSDR. Pulsa <strong>F12</strong> en cualquier momento para pausar o reanudar el script. Al volver a los <strong>Slots 1–2 (HTTPS)</strong>, el frontal desactiva automáticamente el botón rojo <code>AHK</code>.</li>
         </ul>
       </div>
 
       <div id="manualContentEn" style="display:none;">
         <h4>1. Yaesu FTX-1 Field Front Panel, Dual VFO &amp; 3DSS Spectrum</h4>
         <ul>
-          <li><strong>Power &amp; Default Frequencies:</strong> Click <strong>POWER/LOCK</strong> on the left to turn on the transceiver (starts on <strong>7.085.000 LSB</strong> in <strong>MAIN VFO</strong> and stores <strong>14.255.000 USB</strong> in <strong>SUB VFO</strong>). Click either VFO box on the display to select it and tune via the <strong>Main Dial</strong>, or use <strong>A/B</strong> on the top buttons.</li>
-          <li><strong>Top Buttons &amp; Knobs:</strong> Use <strong>BAND</strong> to change bands, <strong>MODE</strong> to switch between <strong>USB, LSB, CW, DATA, AM, and FM</strong>, <strong>NB/NR</strong> to toggle DNR, and <strong>SPLIT</strong> for split operation. Click <strong>QMB</strong> or <strong>V/M</strong> to type an exact frequency in kHz.</li>
-          <li><strong>3DSS / 2D Spectrum &amp; Click Tuning:</strong> Press <strong>DISP</strong> (or the <strong>3DSS/2D</strong> softkey) to toggle between 3D perspective spectrum and 2D waterfall. <strong>Click anywhere on the spectrum</strong> to tune immediately, and click <strong>SKIN ▾</strong> to switch transceivers.</li>
+          <li><strong>Power On:</strong> Click <strong>POWER/LOCK</strong> on the left to turn on the transceiver (starts on <strong>7.085.000 LSB</strong> in <strong>MAIN VFO</strong> and stores <strong>14.255.000 USB</strong> in <strong>SUB VFO</strong>), or select a receiver from the top bar and click <strong>📺 Embed SDR here</strong> to power on the radio automatically.</li>
+          <li><strong>Dials &amp; Controls:</strong> Click either <strong>MAIN VFO</strong> or <strong>SUB VFO</strong> on screen to select it and tune via the <strong>Main Dial</strong> (on mobile tap the dial to show <strong>− / +</strong> buttons or drag in a circle), or use <strong>A/B</strong> on the top buttons. Use <strong>BAND</strong> to change bands, <strong>MODE</strong> to switch modes, <strong>NB/NR</strong> for DNR, <strong>SPLIT</strong> for split operation, and <strong>QMB</strong> or <strong>V/M</strong> (or click the frequency digits) to type a frequency in MHz or kHz.</li>
+          <li><strong>3DSS / 2D Spectrum &amp; Click Tuning:</strong> Press <strong>DISP</strong> (or the <strong>3DSS/2D</strong> softkey) to toggle between 3D spectrum and 2D waterfall. <strong>Click anywhere on the spectrum</strong> to tune immediately, and click <strong>SKIN ▾</strong> to switch transceivers.</li>
         </ul>
 
         <h4>2. How to use the Live DX Cluster</h4>
@@ -634,18 +681,20 @@
           <li><strong>One-Click Tuning &amp; Refresh:</strong> <strong>Click on any callsign</strong> in the list to close the panel and automatically tune the active VFO (and the embedded WebSDR below, if open) to that exact frequency and mode. Click <strong>↻</strong> anytime to refresh spots.</li>
         </ul>
 
-        <h4>3. WebSDR Connection (Slots &amp; Synchronization)</h4>
+        <h4>3. 8-Slot WebSDR Receiver Bank (HTTPS &amp; HTTP Slots)</h4>
         <ul>
-          <li><strong>HTTPS &amp; HTTP Slots:</strong> <strong>Slot 1</strong> and <strong>Slot 2</strong> come preloaded with <strong>HTTPS</strong> receivers ready for <strong>📺 Embed SDR here</strong> or <strong>↗ Open SDR directly</strong>. Save your own URLs from <strong>🌍 KiwiSDR Map</strong> into Slots 3–6. For unencrypted <code>http://</code> receivers, open them in a new tab or allow <em>Insecure content</em> in your browser's site settings.</li>
-          <li><strong>Standard Synchronization (No external software):</strong> With <strong>AHK</strong> mode off (default state), any frequency or mode change on the front panel automatically reloads the embedded WebSDR below after 350 ms.</li>
+          <li><strong>Slots 1 &amp; 2 (HTTPS · Universal):</strong> Preloaded with secure <strong>HTTPS</strong> receivers (<em>Germany 770net</em> and <em>DB0NAS</em>). They work embedded directly on both <strong>mobile devices (Android/iOS)</strong> and <strong>PC</strong> with zero setup. When accessed via the Cloudflare link (<code>workers.dev</code>), they also provide two-way tuning without reloading the page or interrupting audio.</li>
+          <li><strong>Slots 3 to 7 (HTTP · Spain &amp; Italy · AHK Mode):</strong> Preloaded with high-gain receivers (<em>Seville Skyloop, Alicante DeltaLoop, Barcelona W8010, Navarre End-Fed, and Italy IZ6198SWL</em>). Selecting any <code>http://</code> slot <strong>automatically enables AHK mode</strong> (red <strong>AHK</strong> button + <code>AHK MODE</code> label) and displays an on-screen notice. On PC, embed them by allowing <em>Insecure content</em> in Chrome/Edge; on mobile, open them via <strong>↗ Open SDR directly</strong>.</li>
+          <li><strong>Slot 8 (Custom):</strong> Free slot to paste and save any URL you pick from <strong>🌍 KiwiSDR Map</strong> (saved in your browser's local storage).</li>
         </ul>
 
         <h4>4. Advanced AHK Mode (Two-Way Zero-Reload Sync on Windows)</h4>
         <ul>
-          <li><strong>What does it do?</strong> Enables seamless tuning of the embedded KiwiSDR without reloading the page (keeping uninterrupted audio) and adds reverse synchronization: clicking on the KiwiSDR waterfall automatically updates the transceiver's front panel frequency.</li>
+          <li><strong>What does it do?</strong> Tunes any embedded KiwiSDR (including the HTTP receivers in Slots 3–7) without reloading the page or cutting audio, and adds reverse sync: clicking on the KiwiSDR waterfall automatically updates the transceiver's front panel frequency and mode.</li>
           <li><strong>Step 1 · Install AutoHotkey v2:</strong> Download and install <strong>AutoHotkey v2.0</strong> for free on your Windows PC from the official website: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (click <em>Download → Download v2.0</em>).</li>
           <li><strong>Step 2 · Download &amp; run the script:</strong> Click the <strong>📥 AHK Download</strong> button at the top next to <strong>ES / EN</strong> to download <code>Sincro_SDR_v2.ahk</code>, then double-click it to keep it running in the background (a green <strong>H</strong> icon will appear in your Windows system tray).</li>
-          <li><strong>Step 3 · Double-Click Calibration (Scroll &amp; Zoom):</strong> Power on the radio, enable the top <strong>AHK</strong> button (or the <code>AHK MODE</code> label on screen), open the viewer via <strong>📺 Embed SDR here</strong>, and <strong>double-click once</strong> inside the white KiwiSDR frequency box to memorize its position. <strong>Important:</strong> If you scroll the webpage vertically, change browser zoom, or switch to another transceiver skin with a different height, simply <strong>double-click</strong> inside the KiwiSDR frequency box again to recalibrate instantly.</li>
+          <li><strong>Step 3 · Calibration &amp; Fullscreen (F11):</strong> For the best operating experience, adjust your browser zoom (<code>Ctrl + -</code>) so that no scrollbar appears in fullscreen mode, press <strong>F11</strong> (Fullscreen), and <strong>double-click once</strong> inside the white KiwiSDR frequency box to lock in its position.</li>
+          <li><strong>⚠️ Key Shortcuts (F10 Recalibrate · F12 Pause · Slots 1–2 HTTPS):</strong> If you change zoom or switch transceiver <code>SKIN</code>, press <strong>F10</strong> to reset calibration and double-click the white KiwiSDR frequency box again. Press <strong>F12</strong> anytime to pause or resume the script. Switching back to <strong>Slots 1–2 (HTTPS)</strong> automatically turns off the red <code>AHK</code> button.</li>
         </ul>
       </div>
       <div style="text-align:right; margin-top:16px;">
@@ -691,9 +740,25 @@
     <div class="active-ctrl knob-af"   onwheel="adjustGain(event)" title="Rueda ratón: Nivel AF"><span id="afLabel">85%</span></div>
 
     <!-- Dial principal VFO (inicia a las 6 en punto = 180deg) -->
-    <div class="active-ctrl knob-vfo" id="knobVfo" onwheel="tuneActiveVfo(event)" title="Rueda ratón: Sintonizar VFO activo">
+        <div class="active-ctrl knob-vfo" id="knobVfo" onwheel="tuneActiveVfo(event)" onclick="toggleVfoTouchBtns()" title="Rueda ratón o toque táctil: Sintonizar VFO activo">
       <div class="vfo-dimple"></div>
     </div>
+
+    <div class="vfo-touch-controls" id="vfoTouchControls">
+      <button class="vfo-step-btn"
+        onpointerdown="startStepHold(-1, event)"
+        onpointerup="stopStepHold()"
+        onpointerleave="stopStepHold()"
+        onpointercancel="stopStepHold()"
+        title="Bajar frecuencia (STEP)">−</button>
+      <button class="vfo-step-btn"
+        onpointerdown="startStepHold(1, event)"
+        onpointerup="stopStepHold()"
+        onpointerleave="stopStepHold()"
+        onpointercancel="stopStepHold()"
+        title="Subir frecuencia (STEP)">+</button>
+    </div>
+
 
     <!-- Pantalla TFT Multifunción Yaesu FTX-1 -->
     <div class="lcd-screen powered-off" id="lcdScreen">
@@ -780,6 +845,9 @@
             <button class="ov-btn" style="padding:2px 7px;" onclick="toggleOverlay('clusterOverlay')">CERRAR</button>
           </div>
         </div>
+
+
+
         <div class="cluster-filter-bar">
           <button class="ov-btn filter-active" id="mod-ALL"  style="padding:2px 6px;" onclick="filtrarModoCluster('ALL')">TODOS</button>
           <button class="ov-btn"               id="mod-SSB"  style="padding:2px 6px;" onclick="filtrarModoCluster('SSB')">SSB</button>
@@ -797,8 +865,21 @@
           <button class="ov-btn"               id="bnd-12M" style="padding:2px 5px;" onclick="filtrarBandaCluster('12M')">12m</button>
           <button class="ov-btn"               id="bnd-10M" style="padding:2px 5px;" onclick="filtrarBandaCluster('10M')">10m</button>
         </div>
-        <div class="cluster-list" id="clusterList">
+
+    <div class="cluster-list" id="clusterList">
           <div style="padding:12px;text-align:center;color:#94a3b8;font-size:11px;">Pulsa ↻ para cargar spots DX en vivo...</div>
+        </div>
+      </div>
+
+      <!-- Overlay Entrada Directa de Frecuencia (sin congelar audio en Android) -->
+      <div class="lcd-overlay" id="freqOverlay" style="justify-content:center; align-items:center; gap:10px; background:rgba(3,10,22,0.94);">
+        <strong id="freqModalTitle" style="color:var(--neon-blue); font-size:clamp(11px, 1.1vw, 14px);">FRECUENCIA MAIN VFO (MHz o kHz)</strong>
+        <input type="text" id="freqManualInput" inputmode="decimal" placeholder="Ej: 7.085 o 7085"
+          style="width:82%; max-width:240px; padding:8px 12px; font-size:18px; font-family:'Courier New',monospace; font-weight:bold; text-align:center; background:#02060d; color:#00ff66; border:2px solid var(--neon-blue); border-radius:6px; outline:none; user-select:text;"
+          onkeydown="if(event.key==='Enter') confirmarFreqModal(); if(event.key==='Escape') cerrarFreqModal();">
+        <div style="display:flex; gap:8px;">
+          <button class="ov-btn" style="padding:6px 16px; background:var(--neon-blue); color:#000;" onclick="confirmarFreqModal()">✔ OK</button>
+          <button class="ov-btn" style="padding:6px 14px;" onclick="cerrarFreqModal()">✖ CANCELAR</button>
         </div>
       </div>
 
@@ -806,6 +887,8 @@
   </div>
 
   <div class="sdr-frame-container" id="sdrFrameBox">
+
+
     <iframe id="sdrIframe" src=""></iframe>
   </div>
 
@@ -873,15 +956,26 @@
     setTimeout(() => { document.title = baseDocTitle; }, 350);
   }
 
+    const P_KIWI = '.proxy.' + 'kiwisdr.com';
+
   const SLOTS_DEFECTO = {
     slot1: 'https://' + 'kiwi.' + '770net' + '.de:8073',
     slot2: 'https://' + 'kwsdr.' + 'db0nas' + '.de',
-    slot3: '', slot4: '', slot5: '', slot6: ''
+    slot3: 'http://' + 'ea8chc-kiwisdr.' + 'ddns.net:8070',
+    slot4: 'http://' + 'ei2hh' + P_KIWI,
+    slot5: 'http://' + '22626' + P_KIWI,
+    slot6: 'http://' + '21959' + P_KIWI,
+    slot7: 'http://' + 'iz6198swl' + P_KIWI,
+    slot8: ''
   };
 
-  let sdrSlots = Object.assign({}, SLOTS_DEFECTO, JSON.parse(localStorage.getItem('ic7300_slots') || '{}'));
-  if (!sdrSlots.slot1) sdrSlots.slot1 = SLOTS_DEFECTO.slot1;
-  if (!sdrSlots.slot2) sdrSlots.slot2 = SLOTS_DEFECTO.slot2;
+  let sdrSlots = Object.assign({}, SLOTS_DEFECTO, JSON.parse(localStorage.getItem('sdr_slots_v2') || '{}'));
+  ['slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6', 'slot7'].forEach(k => {
+    if (!sdrSlots[k] || sdrSlots[k] === 'http://kiwisdr.com') {
+      sdrSlots[k] = SLOTS_DEFECTO[k];
+    }
+  });
+  localStorage.setItem('sdr_slots_v2', JSON.stringify(sdrSlots));
 
   function formatFreqFtx(hz) {
     let str = Math.round(hz).toString().padStart(8, '0');
@@ -914,16 +1008,20 @@
         syncTimer = setTimeout(() => {
           const curHz = activeVfo === 'MAIN' ? freqMain : freqSub;
           const curMode = activeVfo === 'MAIN' ? modes[modeIdxMain] : modes[modeIdxSub];
-          if (ahkNoReload) {
+          if (location.hostname.endsWith('.workers.dev') && sintonizarKiwiDirecto(curHz, curMode)) {
+            return;
+          }
+          if (typeof ahkNoReload !== 'undefined' && ahkNoReload) {
             enviarCambioAhk(curHz, curMode);
           } else {
-            const url = getSdrUrl();
+            const url = getSdrUrl(false);
             if (url) document.getElementById('sdrIframe').src = url;
           }
         }, 350);
       }
     }
   }
+
 
   function selectVfo(vfo) {
     if (!isPowered) return;
@@ -944,6 +1042,101 @@
     document.getElementById('knobVfo').style.transform = `rotate(${angleVfo}deg)`;
     updateDisplay(true);
   }
+
+  let vfoTouchTimer = null;
+  let stepHoldTimer = null;
+  let stepHoldInterval = null;
+
+  function stepVfo(dir) {
+    if (!isPowered) return;
+    if (activeVfo === 'MAIN') {
+      freqMain = Math.max(100000, freqMain + dir * steps[stepIdx]);
+    } else {
+      freqSub = Math.max(100000, freqSub + dir * steps[stepIdx]);
+    }
+    angleVfo = (angleVfo + dir * 15) % 360;
+    document.getElementById('knobVfo').style.transform = `rotate(${angleVfo}deg)`;
+    updateDisplay(true);
+    mostrarVfoTouchBtns();
+  }
+
+  function mostrarVfoTouchBtns() {
+    if (!isPowered) return;
+    const box = document.getElementById('vfoTouchControls');
+    if (!box) return;
+    box.classList.add('visible');
+    clearTimeout(vfoTouchTimer);
+    vfoTouchTimer = setTimeout(() => { box.classList.remove('visible'); }, 4500);
+  }
+
+  function toggleVfoTouchBtns() {
+    if (!isPowered) return;
+    const box = document.getElementById('vfoTouchControls');
+    if (!box) return;
+    if (box.classList.contains('visible')) {
+      box.classList.remove('visible');
+      clearTimeout(vfoTouchTimer);
+    } else {
+      mostrarVfoTouchBtns();
+    }
+  }
+
+  function startStepHold(dir, e) {
+    if (e) e.stopPropagation();
+    stopStepHold();
+    stepVfo(dir);
+    stepHoldTimer = setTimeout(() => {
+      stepHoldInterval = setInterval(() => stepVfo(dir), 110);
+    }, 380);
+  }
+
+  function stopStepHold() {
+    clearTimeout(stepHoldTimer);
+    clearInterval(stepHoldInterval);
+  }
+
+  (function initVfoTouchDrag() {
+    const knob = document.getElementById('knobVfo');
+    if (!knob) return;
+    let lastAngle = null;
+    let accumDeg = 0;
+
+    function getTouchAngle(touch) {
+      const r = knob.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      return Math.atan2(touch.clientY - cy, touch.clientX - cx) * (180 / Math.PI);
+    }
+
+    knob.addEventListener('touchstart', (e) => {
+      if (!isPowered || e.touches.length !== 1) return;
+      lastAngle = getTouchAngle(e.touches[0]);
+      accumDeg = 0;
+    }, { passive: true });
+
+    knob.addEventListener('touchmove', (e) => {
+      if (!isPowered || lastAngle === null || e.touches.length !== 1) return;
+      e.preventDefault();
+      const curAngle = getTouchAngle(e.touches[0]);
+      let diff = curAngle - lastAngle;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      lastAngle = curAngle;
+      accumDeg += diff;
+
+      if (Math.abs(accumDeg) >= 14) {
+        const dir = accumDeg > 0 ? 1 : -1;
+        accumDeg = 0;
+        stepVfo(dir);
+      }
+    }, { passive: false });
+
+    knob.addEventListener('touchend', () => {
+      lastAngle = null;
+      accumDeg = 0;
+    });
+  })();
+
 
     function tuneSub(e) {
     e.preventDefault();
@@ -1058,11 +1251,28 @@
     return Math.round(val);
   }
 
-  function promptFreq() {
+    function promptFreq() {
     if (!isPowered) return;
+    document.querySelectorAll('.lcd-overlay').forEach(el => el.classList.remove('open'));
+
     const cur = activeVfo === 'MAIN' ? freqMain : freqSub;
-    const input = prompt(`Frecuencia ${activeVfo} VFO (ej. 7.085 MHz o 7085 kHz):`, (cur / 1000000).toFixed(3));
-    const hz = parseSmartFreqHz(input);
+    const titleEl = document.getElementById('freqModalTitle');
+    if (titleEl) titleEl.textContent = `FRECUENCIA ${activeVfo} VFO (MHz o kHz)`;
+
+    const inp = document.getElementById('freqManualInput');
+    inp.value = (cur / 1000000).toFixed(3);
+    document.getElementById('freqOverlay').classList.add('open');
+    setTimeout(() => { inp.focus(); inp.select(); }, 40);
+  }
+
+  function cerrarFreqModal() {
+    document.getElementById('freqOverlay').classList.remove('open');
+  }
+
+  function confirmarFreqModal() {
+    const inp = document.getElementById('freqManualInput');
+    const hz = parseSmartFreqHz(inp.value);
+    cerrarFreqModal();
     if (!isNaN(hz)) {
       if (activeVfo === 'MAIN') freqMain = hz;
       else freqSub = hz;
@@ -1141,15 +1351,17 @@
 
     });
 
-    if (!isPowered) {
+        if (!isPowered) {
       document.getElementById('smeterMain').style.width = '0%';
       document.getElementById('smeterSub').style.width = '0%';
+      document.querySelectorAll('.lcd-overlay').forEach(el => el.classList.remove('open'));
+      document.getElementById('vfoTouchControls')?.classList.remove('visible');
       const box = document.getElementById('sdrFrameBox');
       const iframe = document.getElementById('sdrIframe');
       if (box && iframe) { box.style.display = 'none'; iframe.src = ''; }
     }
     actualizarEstadoAhk();
-  }
+}
 
 /* ===================================================================== */
 /* CUARTA PARTE (TRAMO B-1): ESPECTRO 3DSS / 2D Y DOBLE S-METER          */
@@ -1325,9 +1537,9 @@
 /* ===================================================================== */
 /* CUARTA PARTE (TRAMO B-2): IDIOMAS ES/EN, SLOTS SDR Y CIERRE           */
 /* ===================================================================== */
-  function toggleManualModal(abrir) { document.getElementById('manualModal').classList.toggle('open', abrir); }
+    function toggleManualModal(abrir) { document.getElementById('manualModal').classList.toggle('open', abrir); }
 
-    function setUiLang(lang) {
+  function setUiLang(lang) {
     localStorage.setItem('sdr_ui_lang', lang);
     const isEn = lang === 'en';
     document.getElementById('topBannerTitle').textContent = isEn
@@ -1336,6 +1548,16 @@
     document.getElementById('manualTitle').textContent = isEn
       ? '📖 User Manual · Yaesu FTX-1 Field Virtual'
       : '📖 Manual de Usuario · Yaesu FTX-1 Field Virtual';
+
+    document.getElementById('optSlot1').textContent = isEn ? '📡 Slot 1 · Germany 770net (HTTPS · Universal)' : '📡 Slot 1 · Alemania 770net (HTTPS · Universal)';
+    document.getElementById('optSlot2').textContent = isEn ? '📡 Slot 2 · Germany DB0NAS (HTTPS · Universal)' : '📡 Slot 2 · Alemania DB0NAS (HTTPS · Universal)';
+    document.getElementById('optSlot3').textContent = isEn ? '🇪🇸 Slot 3 · Seville EA8CHC · Skyloop (HTTP · AHK)' : '🇪🇸 Slot 3 · Sevilla EA8CHC · Skyloop (HTTP · AHK)';
+    document.getElementById('optSlot4').textContent = isEn ? '🇪🇸 Slot 4 · Alicante EI2HH · DeltaLoop (HTTP · AHK)' : '🇪🇸 Slot 4 · Alicante EI2HH · DeltaLoop (HTTP · AHK)';
+    document.getElementById('optSlot5').textContent = isEn ? '🇪🇸 Slot 5 · Barcelona · W8010 Dipole (HTTP · AHK)' : '🇪🇸 Slot 5 · Barcelona · Dipolo W8010 (HTTP · AHK)';
+    document.getElementById('optSlot6').textContent = isEn ? '🇪🇸 Slot 6 · Navarre · 40m End-Fed (HTTP · AHK)' : '🇪🇸 Slot 6 · Navarra · End-Fed 40m (HTTP · AHK)';
+    document.getElementById('optSlot7').textContent = isEn ? '🇮🇹 Slot 7 · Italy IZ6198SWL (HTTP · AHK)' : '🇮🇹 Slot 7 · Italia IZ6198SWL (HTTP · AHK)';
+    document.getElementById('optSlot8').textContent = isEn ? '📡 Slot 8 · Custom (Paste URL)' : '📡 Slot 8 · Personalizado (Pega tu URL)';
+
     document.getElementById('sdrCustomUrl').placeholder = isEn
       ? 'Paste an active SDR URL here (e.g. https://...)'
       : 'Pega aquí la URL de un SDR activo (ej. https://...)';
@@ -1346,7 +1568,6 @@
     document.getElementById('btnMapSdr').textContent = isEn ? '🌍 KiwiSDR Map' : '🌍 Mapa KiwiSDR';
   }
 
-
   function abrirManualIdioma(lang) {
     setUiLang(lang);
     document.getElementById('manualContentEs').style.display = lang === 'en' ? 'none' : 'block';
@@ -1356,37 +1577,205 @@
 
   function abrirMapaKiwi() { window.open('http://' + 'kiwisdr' + '.com' + '/pub' + 'lic/', '_blank'); }
 
+  function mostrarAvisoHttpAhk() {
+    let aviso = document.getElementById('toastHttpAhk');
+    if (!aviso) {
+      aviso = document.createElement('div');
+      aviso.id = 'toastHttpAhk';
+      aviso.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e1b18;border:1px solid #ff3b30;color:#fecaca;padding:10px 16px;border-radius:8px;font-size:12px;z-index:9999;box-shadow:0 8px 25px rgba(0,0,0,0.85);max-width:92%;text-align:center;';
+      document.body.appendChild(aviso);
+    }
+    const isEn = localStorage.getItem('sdr_ui_lang') === 'en';
+    aviso.innerHTML = isEn
+      ? '⚡ <strong>HTTP Receiver Selected · AHK Mode ON:</strong> On Windows run <code>Sincro_SDR_v2.ahk</code> (and allow <em>Insecure content</em> if embedded). On mobile tap <strong>↗ Open SDR directly</strong>.'
+      : '⚡ <strong>Receptor HTTP seleccionado · Modo AHK activado:</strong> En Windows ejecuta <code>Sincro_SDR_v2.ahk</code> (y permite <em>Contenido no seguro</em> si lo incrustas). En móvil usa <strong>↗ Abrir SDR directo</strong>.';
+    aviso.style.display = 'block';
+    clearTimeout(aviso._timer);
+    aviso._timer = setTimeout(() => { aviso.style.display = 'none'; }, 6500);
+  }
+
   function cargarPresetGuardado() {
     const id = document.getElementById('sdrSelector').value;
-    document.getElementById('sdrCustomUrl').value = sdrSlots[id] || '';
+    const urlGuardada = sdrSlots[id] || '';
+    document.getElementById('sdrCustomUrl').value = urlGuardada;
+
+    if (/^http:\/\//i.test(urlGuardada)) {
+      ahkNoReload = true;
+      actualizarEstadoAhk();
+      mostrarAvisoHttpAhk();
+    } else if (/^https:\/\//i.test(urlGuardada)) {
+      ahkNoReload = false;
+      actualizarEstadoAhk();
+    }
+
     const box = document.getElementById('sdrFrameBox');
-    if (box && box.style.display === 'block' && sdrSlots[id]) document.getElementById('sdrIframe').src = getSdrUrl();
+    if (box && box.style.display === 'block' && urlGuardada) {
+      document.getElementById('sdrIframe').src = getSdrUrl(false);
+    }
   }
 
   function guardarSdrSlot() {
     const id = document.getElementById('sdrSelector').value;
     let url = document.getElementById('sdrCustomUrl').value.trim().replace(/\/+$/, '');
     if (!url) return;
-    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    if (!/^https?:\/\//i.test(url)) url = 'http://' + url;
     sdrSlots[id] = url;
-    localStorage.setItem('ic7300_slots', JSON.stringify(sdrSlots));
+    localStorage.setItem('sdr_slots_v2', JSON.stringify(sdrSlots));
     document.getElementById('sdrCustomUrl').value = url;
+
+    if (/^http:\/\//i.test(url)) {
+      ahkNoReload = true;
+      actualizarEstadoAhk();
+      mostrarAvisoHttpAhk();
+    }
+
+    const box = document.getElementById('sdrFrameBox');
+    if (box && box.style.display === 'block') {
+      document.getElementById('sdrIframe').src = getSdrUrl(false);
+    }
   }
 
-  function getSdrUrl() {
+  function getSdrUrl(forceDirect = false) {
     const id = document.getElementById('sdrSelector').value;
     let baseUrl = (document.getElementById('sdrCustomUrl').value.trim() || sdrSlots[id] || '').replace(/\/+$/, '');
     if (!baseUrl) return '';
-    if (!/^https?:\/\//i.test(baseUrl)) baseUrl = 'https://' + baseUrl;
+    if (!/^https?:\/\//i.test(baseUrl)) baseUrl = 'http://' + baseUrl;
+
     const hz = activeVfo === 'MAIN' ? freqMain : freqSub;
     const mIdx = activeVfo === 'MAIN' ? modeIdxMain : modeIdxSub;
     const khz = (hz / 1000).toFixed(2);
     const mode = modes[mIdx].toLowerCase().replace('data', 'usb');
-    return /kiwisdr|kiwi\.|:8073|:8075|888/i.test(baseUrl) ? `${baseUrl}/?f=${khz}${mode}` : `${baseUrl}/#freq=${hz},mod=${mode}`;
+
+    const esHttps = /^https:\/\//i.test(baseUrl);
+    if (!forceDirect && esHttps && location.hostname.endsWith('.workers.dev')) {
+      return `/sdr/?target=${encodeURIComponent(baseUrl)}&f=${khz}${mode}`;
+    }
+
+    return /kiwisdr|kiwi\.|:\d{4}/i.test(baseUrl) ? `${baseUrl}/?f=${khz}${mode}` : `${baseUrl}/#freq=${hz},mod=${mode}`;
+  }
+
+  let bloqueandoWatchKiwi = false;
+
+  function sintonizarKiwiDirecto(hz, modoStr) {
+    const iframe = document.getElementById('sdrIframe');
+    if (!iframe || !iframe.contentWindow) return false;
+    try {
+      const win = iframe.contentWindow;
+      const doc = iframe.contentDocument;
+      const khzNum = hz / 1000;
+      const rawMod = (modoStr === 'DATA' ? 'usb' : modoStr).toLowerCase();
+      const kiwiMod = rawMod === 'fm' ? 'nbfm' : rawMod;
+
+      bloqueandoWatchKiwi = true;
+      setTimeout(() => { bloqueandoWatchKiwi = false; }, 750);
+
+      if (typeof win.freq_set_khz === 'function') {
+        win.freq_set_khz(khzNum);
+      } else {
+        const inputFreq = doc.getElementById('id-freq-input') || doc.querySelector('.id-freq-input') || doc.querySelector('input[type="text"]');
+        if (inputFreq) {
+          inputFreq.value = khzNum.toFixed(2);
+          inputFreq.dispatchEvent(new Event('change', { bubbles: true }));
+          inputFreq.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+        }
+      }
+
+      if (typeof win.demodulator_analog_replace === 'function') {
+        win.demodulator_analog_replace(kiwiMod);
+      } else if (typeof win.ext_set_mode === 'function') {
+        win.ext_set_mode(kiwiMod);
+      }
+
+      const btnModo = doc.getElementById('id-demod-' + kiwiMod) ||
+                      doc.getElementById('id-demod-' + rawMod) ||
+                      Array.from(doc.querySelectorAll('button, div, span')).find(el => {
+                        const t = el.textContent.trim().toLowerCase();
+                        return t === rawMod || t === kiwiMod;
+                      });
+      if (btnModo) btnModo.click();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  let kiwiWatchInterval = null;
+
+  function iniciarVigilanciaKiwi() {
+    clearInterval(kiwiWatchInterval);
+    if (!location.hostname.endsWith('.workers.dev')) return;
+
+    let ultimoHzLeido = 0;
+    let ultimoModoLeido = '';
+
+    kiwiWatchInterval = setInterval(() => {
+      if (bloqueandoWatchKiwi) return;
+      const box = document.getElementById('sdrFrameBox');
+      const iframe = document.getElementById('sdrIframe');
+      if (!box || box.style.display !== 'block' || !iframe || !iframe.contentWindow) return;
+
+      try {
+        const win = iframe.contentWindow;
+        const doc = iframe.contentDocument;
+        let nuevoHz = 0;
+        let cambioDetectado = false;
+
+        if (typeof win.ext_get_freq === 'function') {
+          nuevoHz = Math.round(win.ext_get_freq());
+        } else if (typeof win.freq_car_Hz === 'number' && win.freq_car_Hz > 0) {
+          nuevoHz = Math.round(win.freq_car_Hz);
+        } else {
+          const inputFreq = doc.getElementById('id-freq-input') || doc.querySelector('.id-freq-input') || doc.querySelector('input[type="text"]');
+          if (inputFreq && doc.activeElement !== inputFreq) {
+            const khz = parseFloat(inputFreq.value.replace(',', '.'));
+            if (!isNaN(khz) && khz > 0) nuevoHz = Math.round(khz * 1000);
+          }
+        }
+
+        const curHz = activeVfo === 'MAIN' ? freqMain : freqSub;
+        if (nuevoHz > 10000 && nuevoHz !== ultimoHzLeido) {
+          ultimoHzLeido = nuevoHz;
+          if (Math.abs(nuevoHz - curHz) >= 5) {
+            if (activeVfo === 'MAIN') freqMain = nuevoHz;
+            else freqSub = nuevoHz;
+            cambioDetectado = true;
+          }
+        }
+
+        let rawMode = '';
+        if (typeof win.ext_get_mode === 'function') {
+          rawMode = (win.ext_get_mode() || '').toUpperCase();
+        } else if (typeof win.cur_mode === 'string') {
+          rawMode = win.cur_mode.toUpperCase();
+        } else {
+          const activeBtn = doc.querySelector('[id^="id-demod-"].w3-green, [id^="id-demod-"].id-btn-selected, [id^="id-demod-"][style*="0, 255, 0"], [id^="id-demod-"][style*="rgb(0, 255"]');
+          if (activeBtn) rawMode = activeBtn.id.replace('id-demod-', '').toUpperCase();
+        }
+
+        if (rawMode) {
+          if (rawMode.includes('FM')) rawMode = 'FM';
+          else if (rawMode.includes('CW')) rawMode = 'CW';
+          else if (rawMode.includes('LSB')) rawMode = 'LSB';
+          else if (rawMode.includes('USB')) rawMode = 'USB';
+          else if (rawMode.includes('AM')) rawMode = 'AM';
+
+          if (rawMode !== ultimoModoLeido) {
+            ultimoModoLeido = rawMode;
+            const mIdx = modes.indexOf(rawMode);
+            if (mIdx !== -1) {
+              if (activeVfo === 'MAIN' && modeIdxMain !== mIdx) { modeIdxMain = mIdx; cambioDetectado = true; }
+              if (activeVfo === 'SUB' && modeIdxSub !== mIdx) { modeIdxSub = mIdx; cambioDetectado = true; }
+            }
+          }
+        }
+
+        if (cambioDetectado) updateDisplay(false);
+      } catch (e) {}
+    }, 300);
   }
 
   function openExternalSDR() {
-    const url = getSdrUrl();
+    const url = getSdrUrl(true);
     if (!url) { alert('Pega primero la URL de un receptor SDR.'); return; }
     if (!isPowered) togglePower();
     window.open(url, '_blank');
@@ -1397,13 +1786,16 @@
     const iframe = document.getElementById('sdrIframe');
     if (box.style.display === 'block') {
       box.style.display = 'none'; iframe.src = '';
+      clearInterval(kiwiWatchInterval);
     } else {
-      const url = getSdrUrl();
+      const url = getSdrUrl(false);
       if (!url) { alert('Pega primero la URL de un receptor SDR.'); return; }
       if (!isPowered) togglePower();
+      iframe.onload = iniciarVigilanciaKiwi;
       iframe.src = url; box.style.display = 'block';
     }
   }
+
 
   const savedLang = localStorage.getItem('sdr_ui_lang');
   if (savedLang) setUiLang(savedLang);
