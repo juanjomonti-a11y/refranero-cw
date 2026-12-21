@@ -200,7 +200,6 @@
   }
 
 
-
   /* Diales giratorios clavados al milímetro */
   .knob-pbt    { top: 14.1%; left: 14.1%; width: 8.0%; aspect-ratio: 1/1; border-radius: 50%; }
   .knob-af     { top: 54.6%; left: 14.1%; width: 8.0%; aspect-ratio: 1/1; border-radius: 50%; }
@@ -216,6 +215,46 @@
     border: 1px solid var(--neon-blue); top: 14%; left: 41.5%;
     background: rgba(0, 210, 255, 0.3);
   }
+
+  /* Botones táctiles - / + para sintonía en móviles (Android / iOS) */
+  .vfo-touch-controls {
+    position: absolute;
+    top: 45.5%;
+    left: 72.2%;
+    width: 25.5%;
+    display: none;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 25;
+  }
+  .vfo-touch-controls.visible {
+    display: flex;
+  }
+  .vfo-step-btn {
+    pointer-events: auto;
+    width: clamp(28px, 3.6vw, 44px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: rgba(6, 18, 34, 0.92);
+    border: 2px solid var(--neon-blue);
+    color: #ffffff;
+    font-size: clamp(16px, 1.8vw, 24px);
+    font-weight: 900;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 14px rgba(0, 210, 255, 0.9);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .vfo-step-btn:active {
+    background: var(--neon-blue);
+    color: #000;
+    transform: scale(0.92);
+  }
+
+
 
   /* Pantalla TFT LCD Central Ampliada */
   .lcd-screen {
@@ -532,10 +571,27 @@
     <button class="active-ctrl btn-ahk" id="btnAhkHw" onclick="toggleAhkMode()" title="AHK Sin Recarga: Sincroniza con WebSDR sin recargar página">AHK</button>
 
 
-    <!-- Dial VFO Principal -->
-    <div class="active-ctrl knob-vfo" id="knobVfo" onwheel="tuneVfo(event)" title="Rueda ratón: Sintonizar VFO">
+        <!-- Dial VFO Principal (rueda ratón en PC + toque/arrastre táctil en móvil) -->
+    <div class="active-ctrl knob-vfo" id="knobVfo" onwheel="tuneVfo(event)" onclick="toggleVfoTouchBtns()" title="Rueda ratón o toque táctil: Sintonizar VFO">
       <div class="vfo-dimple"></div>
     </div>
+
+    <!-- Botones táctiles redondos - / + (se muestran al tocar el dial VFO) -->
+    <div class="vfo-touch-controls" id="vfoTouchControls">
+      <button class="vfo-step-btn"
+        onpointerdown="startStepHold(-1, event)"
+        onpointerup="stopStepHold()"
+        onpointerleave="stopStepHold()"
+        onpointercancel="stopStepHold()"
+        title="Bajar frecuencia (STEP)">−</button>
+      <button class="vfo-step-btn"
+        onpointerdown="startStepHold(1, event)"
+        onpointerup="stopStepHold()"
+        onpointerleave="stopStepHold()"
+        onpointercancel="stopStepHold()"
+        title="Subir frecuencia (STEP)">+</button>
+    </div>
+
 
         <!-- Pantalla TFT LCD (inicia apagada) -->
     <div class="lcd-screen powered-off" id="lcdScreen">
@@ -781,6 +837,103 @@
     updateDisplay();
   }
 
+
+  let vfoTouchTimer = null;
+  let stepHoldTimer = null;
+  let stepHoldInterval = null;
+
+  function stepVfo(dir) {
+    if (!isPowered) return;
+    freqHz = Math.max(100000, freqHz + dir * steps[stepIdx]);
+    vfoAngle += dir * 18;
+    document.getElementById('knobVfo').style.transform = `rotate(${vfoAngle}deg)`;
+    updateDisplay(true);
+    mostrarVfoTouchBtns();
+  }
+
+  function mostrarVfoTouchBtns() {
+    if (!isPowered) return;
+    const box = document.getElementById('vfoTouchControls');
+    if (!box) return;
+    box.classList.add('visible');
+    clearTimeout(vfoTouchTimer);
+    vfoTouchTimer = setTimeout(() => {
+      box.classList.remove('visible');
+    }, 4500);
+  }
+
+  function toggleVfoTouchBtns() {
+    if (!isPowered) return;
+    const box = document.getElementById('vfoTouchControls');
+    if (!box) return;
+    if (box.classList.contains('visible')) {
+      box.classList.remove('visible');
+      clearTimeout(vfoTouchTimer);
+    } else {
+      mostrarVfoTouchBtns();
+    }
+  }
+
+  function startStepHold(dir, e) {
+    if (e) e.stopPropagation();
+    stopStepHold();
+    stepVfo(dir);
+    stepHoldTimer = setTimeout(() => {
+      stepHoldInterval = setInterval(() => stepVfo(dir), 110);
+    }, 380);
+  }
+
+  function stopStepHold() {
+    clearTimeout(stepHoldTimer);
+    clearInterval(stepHoldInterval);
+  }
+
+  // Giro táctil arrastrando el dedo sobre el dial VFO en Android / iOS
+  (function initVfoTouchDrag() {
+    const knob = document.getElementById('knobVfo');
+    if (!knob) return;
+    let lastAngle = null;
+    let accumDeg = 0;
+
+    function getTouchAngle(touch) {
+      const r = knob.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      return Math.atan2(touch.clientY - cy, touch.clientX - cx) * (180 / Math.PI);
+    }
+
+    knob.addEventListener('touchstart', (e) => {
+      if (!isPowered || e.touches.length !== 1) return;
+      lastAngle = getTouchAngle(e.touches[0]);
+      accumDeg = 0;
+    }, { passive: true });
+
+    knob.addEventListener('touchmove', (e) => {
+      if (!isPowered || lastAngle === null || e.touches.length !== 1) return;
+      e.preventDefault();
+      const curAngle = getTouchAngle(e.touches[0]);
+      let diff = curAngle - lastAngle;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      lastAngle = curAngle;
+      accumDeg += diff;
+
+      if (Math.abs(accumDeg) >= 14) {
+        const dir = accumDeg > 0 ? 1 : -1;
+        accumDeg = 0;
+        stepVfo(dir);
+      }
+    }, { passive: false });
+
+    knob.addEventListener('touchend', () => {
+      lastAngle = null;
+      accumDeg = 0;
+    });
+  })();
+
+
+
+
   function clickScopeTune(e) {
     if (!isPowered) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -895,7 +1048,7 @@
     if (tagId === 'tagRit') tag.textContent = active ? 'RIT +120Hz' : 'RIT 0Hz';
   }
 
-  function setPowerState(on) {
+    function setPowerState(on) {
     isPowered = on;
     const wrapper = document.getElementById('radioWrapper');
     const lcd = document.getElementById('lcdScreen');
@@ -914,6 +1067,7 @@
       rxLed.classList.remove('led-active');
       document.getElementById('bandOverlay').classList.remove('open');
       document.getElementById('skinOverlay').classList.remove('open');
+      document.getElementById('vfoTouchControls')?.classList.remove('visible');
       document.getElementById('sBarFill').style.width = '0%';
       const box = document.getElementById('sdrFrameBox');
       const iframe = document.getElementById('sdrIframe');
@@ -922,6 +1076,7 @@
     }
     actualizarEstadoAhk();
   }
+
 
   function togglePower() {
     setPowerState(!isPowered);
