@@ -411,7 +411,7 @@
     <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
   </div>
 
-               <!-- VENTANA MODAL MANUAL DE USUARIO BILINGÜE -->
+    <!-- VENTANA MODAL MANUAL DE USUARIO BILINGÜE -->
   <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
     <div class="info-modal-box">
       <div class="info-modal-header">
@@ -448,7 +448,7 @@
           <li><strong>¿Para qué sirve?</strong> Permite sintonizar cualquier KiwiSDR incrustado (incluidos los receptores HTTP de los Slots 3 a 7) sin recargar la página ni cortar el audio, y sincroniza en sentido inverso: al hacer clic en la cascada del KiwiSDR, el frontal actualiza automáticamente su frecuencia y modo.</li>
           <li><strong>Paso 1 · Instalar AutoHotkey v2:</strong> Descarga e instala gratuitamente <strong>AutoHotkey v2.0</strong> en tu PC desde su web oficial: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (botón <em>Download → Download v2.0</em>).</li>
           <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a <strong>ES / EN</strong> para descargar <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él (aparecerá un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
-          <li><strong>Paso 3 · Ajuste de Zoom, Pantalla Completa (F11) y Calibración:</strong> Selecciona un Slot HTTP (o activa manualmente el botón rojo <strong>AHK</strong>) y abre el visor con <strong>📺 Incrustar SDR aquí</strong>. Ajusta el zoom del navegador (<code>Ctrl + -</code>) para que quepan el transceptor y el KiwiSDR completos sin barra de desplazamiento (<em>scroll</em>), pulsa <strong>F11</strong> (Pantalla Completa) y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición.</li>
+          <li><strong>Paso 3 · Calibración y Pantalla Completa (F11):</strong> Para mejor experiencia operativa, ajusta el zoom del navegador (<code>Ctrl + -</code>) de modo que a pantalla completa no aparezca barra de desplazamiento (<em>scroll</em>), pulsa <strong>F11</strong> (Pantalla Completa) y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición.</li>
           <li><strong>⚠️ Importante (Tecla F12 y Slots 1–2 HTTPS):</strong> Pulsa la tecla <strong>F12</strong> en cualquier momento para pausar o reanudar el script al instante. Al cambiar de los <strong>Slots 3–7 (HTTP)</strong> de vuelta a los <strong>Slots 1–2 (HTTPS)</strong>, el frontal desactiva automáticamente el botón rojo <code>AHK</code>.</li>
         </ul>
       </div>
@@ -482,7 +482,7 @@
           <li><strong>What does it do?</strong> Tunes any embedded KiwiSDR (including the HTTP receivers in Slots 3–7) without reloading the page or cutting audio, and adds reverse sync: clicking on the KiwiSDR waterfall automatically updates the transceiver's front panel frequency and mode.</li>
           <li><strong>Step 1 · Install AutoHotkey v2:</strong> Download and install <strong>AutoHotkey v2.0</strong> for free on your Windows PC from the official website: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (click <em>Download → Download v2.0</em>).</li>
           <li><strong>Step 2 · Download &amp; run the script:</strong> Click the <strong>📥 AHK Download</strong> button at the top next to <strong>ES / EN</strong> to download <code>Sincro_SDR_v2.ahk</code>, then double-click it to keep it running in the background (a green <strong>H</strong> icon will appear in your Windows system tray).</li>
-          <li><strong>Step 3 · Zoom Adjustment, Fullscreen (F11) &amp; Calibration:</strong> Select an HTTP Slot (or manually press the red <strong>AHK</strong> button) and open the viewer via <strong>📺 Embed SDR here</strong>. Adjust your browser zoom (<code>Ctrl + -</code>) so both the transceiver and the KiwiSDR fit entirely on screen with no scrollbar, press <strong>F11</strong> (Fullscreen), and <strong>double-click once</strong> inside the white KiwiSDR frequency box to lock in its position.</li>
+          <li><strong>Step 3 · Calibration &amp; Fullscreen (F11):</strong> For the best operating experience, adjust your browser zoom (<code>Ctrl + -</code>) so that no scrollbar appears in fullscreen mode, press <strong>F11</strong> (Fullscreen), and <strong>double-click once</strong> inside the white KiwiSDR frequency box to lock in its position.</li>
           <li><strong>⚠️ Important (F12 Toggle &amp; Slots 1–2 HTTPS):</strong> Press <strong>F12</strong> anytime to pause or resume the script on the fly. When switching from <strong>Slots 3–7 (HTTP)</strong> back to <strong>Slots 1–2 (HTTPS)</strong>, the front panel automatically turns off the red <code>AHK</code> button.</li>
         </ul>
       </div>
@@ -492,6 +492,7 @@
       </div>
     </div>
   </div>
+
 
 
 
