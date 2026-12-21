@@ -658,7 +658,7 @@
         </div>
       </div>
 
-      <!-- Menú Selector de Skins de Fabricantes -->
+            <!-- Menú Selector de Skins de Fabricantes -->
       <div class="band-overlay" id="skinOverlay">
         <div class="lcd-top-bar">
           <strong style="color:#ffaa00;">SELECT TRANSCEIVER SKIN</strong>
@@ -670,6 +670,18 @@
           <button class="ov-btn" onclick="window.location.href='sdr890s.html'">📻 Kenwood TS-890S</button>
           <button class="ov-btn" onclick="window.location.href='sdrftx1.html'">📻 Yaesu FTX-1</button>
           <button class="ov-btn" onclick="window.location.href='sdrflex.html'">📻 Flex 8400M</button>
+        </div>
+      </div>
+
+      <!-- Overlay Entrada Directa de Frecuencia (sin congelar audio en Android) -->
+      <div class="band-overlay" id="freqOverlay" style="justify-content:center; align-items:center; gap:10px; background:rgba(3,10,22,0.94);">
+        <strong id="freqModalTitle" style="color:var(--neon-blue); font-size:clamp(11px, 1.1vw, 14px);">FRECUENCIA VFO A (MHz o kHz)</strong>
+        <input type="text" id="freqManualInput" inputmode="decimal" placeholder="Ej: 7.085 o 7085"
+          style="width:82%; max-width:240px; padding:8px 12px; font-size:18px; font-family:'Courier New',monospace; font-weight:bold; text-align:center; background:#02060d; color:#00ff66; border:2px solid var(--neon-blue); border-radius:6px; outline:none; user-select:text;"
+          onkeydown="if(event.key==='Enter') confirmarFreqModal(); if(event.key==='Escape') cerrarFreqModal();">
+        <div style="display:flex; gap:8px;">
+          <button class="ov-btn" style="padding:6px 16px; background:var(--neon-blue); color:#000;" onclick="confirmarFreqModal()">✔ OK</button>
+          <button class="ov-btn" style="padding:6px 14px;" onclick="cerrarFreqModal()">✖ CANCELAR</button>
         </div>
       </div>
 
@@ -707,6 +719,7 @@
 
     </div>
   </div>
+
 
 
 
@@ -1009,15 +1022,38 @@
     return Math.round(val);
   }
 
-  function promptFreq() {
+    function promptFreq() {
     if (!isPowered) return;
-    const input = prompt(`Frecuencia VFO ${activeVfo} (ej. 7.085 MHz o 7085 kHz):`, (freqHz / 1000000).toFixed(3));
-    const hz = parseSmartFreqHz(input);
+    document.getElementById('bandOverlay').classList.remove('open');
+    document.getElementById('skinOverlay').classList.remove('open');
+    document.getElementById('clusterOverlay').classList.remove('open');
+
+    const titleEl = document.getElementById('freqModalTitle');
+    if (titleEl) titleEl.textContent = `FRECUENCIA VFO ${activeVfo} (MHz o kHz)`;
+
+    const inp = document.getElementById('freqManualInput');
+    inp.value = (freqHz / 1000000).toFixed(3);
+    document.getElementById('freqOverlay').classList.add('open');
+    setTimeout(() => {
+      inp.focus();
+      inp.select();
+    }, 40);
+  }
+
+  function cerrarFreqModal() {
+    document.getElementById('freqOverlay').classList.remove('open');
+  }
+
+  function confirmarFreqModal() {
+    const inp = document.getElementById('freqManualInput');
+    const hz = parseSmartFreqHz(inp.value);
+    cerrarFreqModal();
     if (!isNaN(hz)) {
       freqHz = hz;
       updateDisplay(true);
     }
   }
+
 
   function cyclePreamp(btn) {
     if (!isPowered) return;
@@ -1049,7 +1085,7 @@
     if (tagId === 'tagRit') tag.textContent = active ? 'RIT +120Hz' : 'RIT 0Hz';
   }
 
-    function setPowerState(on) {
+      function setPowerState(on) {
     isPowered = on;
     const wrapper = document.getElementById('radioWrapper');
     const lcd = document.getElementById('lcdScreen');
@@ -1068,6 +1104,7 @@
       rxLed.classList.remove('led-active');
       document.getElementById('bandOverlay').classList.remove('open');
       document.getElementById('skinOverlay').classList.remove('open');
+      document.getElementById('freqOverlay')?.classList.remove('open');
       document.getElementById('vfoTouchControls')?.classList.remove('visible');
       document.getElementById('sBarFill').style.width = '0%';
       const box = document.getElementById('sdrFrameBox');
@@ -1077,6 +1114,7 @@
     }
     actualizarEstadoAhk();
   }
+
 
 
   function togglePower() {
