@@ -388,7 +388,7 @@
     <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
   </div>
 
-      <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+        <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
     <div class="info-modal-box">
       <div class="info-modal-header">
         <h3 id="manualTitle">📖 Manual de Usuario · FlexRadio FLEX-8400M Virtual</h3>
@@ -399,7 +399,7 @@
         <h4>1. Manejo del Frontal FLEX-8400M y Doble Receptor SmartSDR (Slice A / B)</h4>
         <ul>
           <li><strong>Encendido:</strong> Pulsa el botón verde superior izquierdo para encender el transceptor (arranca en <strong>7.085.000 LSB</strong> en Slice A y <strong>14.255.000 USB</strong> en Slice B), o selecciona directamente un receptor en la barra superior y pulsa <strong>📺 Incrustar SDR aquí</strong> para encender el equipo automáticamente.</li>
-          <li><strong>Diales y Operación Split (RX / TX):</strong> Gira el <strong>Dial Grande A</strong> con la rueda del ratón para sintonizar <strong>Slice A</strong> (en móvil toca el dial para sacar los botones <strong>− / +</strong> o desliza el dedo en círculo) y el <strong>Dial Mediano B</strong> para <strong>Slice B</strong>. Los botones redondos <strong>RX</strong> y <strong>TX</strong> de cada lado son independientes, y <strong>A•B</strong> intercambia ambos Slices.</li>
+          <li><strong>Diales y Operación Split (RX / TX):</strong> Gira el <strong>Dial Grande A</strong> con la rueda del ratón para sintonizar <strong>Slice A</strong> y el <strong>Dial Mediano B</strong> para <strong>Slice B</strong> (en móvil toca cualquiera de los dos diales para sacar sus botones <strong>− / +</strong> o desliza el dedo en círculo). Los botones redondos <strong>RX</strong> y <strong>TX</strong> de cada lado son independientes, y <strong>A•B</strong> intercambia ambos Slices.</li>
           <li><strong>Sintonía Directa y Cambio de Skin:</strong> Haz clic en cualquier punto del panadaptador o cascada para sintonizar, o pulsa <strong>FREQ</strong> (o directamente sobre los dígitos grandes de frecuencia) para escribir una frecuencia en MHz o kHz. Pulsa <strong>MENU</strong> o <strong>SKIN ▾</strong> para cambiar de transceptor.</li>
         </ul>
 
@@ -424,7 +424,7 @@
           <li><strong>Paso 1 · Instalar AutoHotkey v2:</strong> Descarga e instala gratuitamente <strong>AutoHotkey v2.0</strong> en tu PC desde su web oficial: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (botón <em>Download → Download v2.0</em>).</li>
           <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a <strong>ES / EN</strong> para descargar <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él (aparecerá un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
           <li><strong>Paso 3 · Calibración y Pantalla Completa (F11):</strong> Para mejor experiencia operativa, ajusta el zoom del navegador (<code>Ctrl + -</code>) de modo que a pantalla completa no aparezca barra de desplazamiento (<em>scroll</em>), pulsa <strong>F11</strong> (Pantalla Completa) y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición.</li>
-          <li><strong>⚠️ Importante (Tecla F12 y Slots 1–2 HTTPS):</strong> Pulsa la tecla <strong>F12</strong> en cualquier momento para pausar o reanudar el script al instante. Al cambiar de los <strong>Slots 3–7 (HTTP)</strong> de vuelta a los <strong>Slots 1–2 (HTTPS)</strong>, el frontal desactiva automáticamente el botón rojo <code>AHK</code>.</li>
+          <li><strong>⚠️ Atajos clave (F10 Recalibrar · F12 Pausar · Slots 1–2 HTTPS):</strong> Si cambias de zoom o de transceptor <code>SKIN</code>, pulsa <strong>F10</strong> para reiniciar la calibración y vuelve a hacer doble clic en la caja blanca del KiwiSDR. Pulsa <strong>F12</strong> en cualquier momento para pausar o reanudar el script. Al volver a los <strong>Slots 1–2 (HTTPS)</strong>, el frontal desactiva automáticamente el botón rojo <code>AHK</code>.</li>
         </ul>
       </div>
 
@@ -432,7 +432,7 @@
         <h4>1. FLEX-8400M Front Panel Operation &amp; Dual SmartSDR Receivers (Slice A / B)</h4>
         <ul>
           <li><strong>Power On:</strong> Click the top-left green power button to turn on (starts on <strong>7.085.000 LSB</strong> in Slice A and <strong>14.255.000 USB</strong> in Slice B), or select a receiver from the top bar and click <strong>📺 Embed SDR here</strong> to power on the radio automatically.</li>
-          <li><strong>Dials &amp; Split Operation (RX / TX):</strong> Scroll your mouse wheel over <strong>Large Dial A</strong> to tune <strong>Slice A</strong> (on mobile tap the dial to show <strong>− / +</strong> buttons or drag in a circle) and <strong>Medium Dial B</strong> for <strong>Slice B</strong>. The round <strong>RX</strong> and <strong>TX</strong> buttons on each side work independently, and <strong>A•B</strong> swaps both slices.</li>
+          <li><strong>Dials &amp; Split Operation (RX / TX):</strong> Scroll your mouse wheel over <strong>Large Dial A</strong> to tune <strong>Slice A</strong> and <strong>Medium Dial B</strong> for <strong>Slice B</strong> (on mobile tap either dial to show <strong>− / +</strong> buttons or drag in a circle). The round <strong>RX</strong> and <strong>TX</strong> buttons on each side work independently, and <strong>A•B</strong> swaps both slices.</li>
           <li><strong>Direct Tuning &amp; Skin Switcher:</strong> Click anywhere on the panadapter or waterfall to tune, or click <strong>FREQ</strong> (or directly on the large frequency digits) to type a frequency in MHz or kHz. Click <strong>MENU</strong> or <strong>SKIN ▾</strong> to switch transceivers.</li>
         </ul>
 
@@ -457,7 +457,7 @@
           <li><strong>Step 1 · Install AutoHotkey v2:</strong> Download and install <strong>AutoHotkey v2.0</strong> for free on your Windows PC from the official website: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (click <em>Download → Download v2.0</em>).</li>
           <li><strong>Step 2 · Download &amp; run the script:</strong> Click the <strong>📥 AHK Download</strong> button at the top next to <strong>ES / EN</strong> to download <code>Sincro_SDR_v2.ahk</code>, then double-click it to keep it running in the background (a green <strong>H</strong> icon will appear in your Windows system tray).</li>
           <li><strong>Step 3 · Calibration &amp; Fullscreen (F11):</strong> For the best operating experience, adjust your browser zoom (<code>Ctrl + -</code>) so that no scrollbar appears in fullscreen mode, press <strong>F11</strong> (Fullscreen), and <strong>double-click once</strong> inside the white KiwiSDR frequency box to lock in its position.</li>
-          <li><strong>⚠️ Important (F12 Toggle &amp; Slots 1–2 HTTPS):</strong> Press <strong>F12</strong> anytime to pause or resume the script on the fly. When switching from <strong>Slots 3–7 (HTTP)</strong> back to <strong>Slots 1–2 (HTTPS)</strong>, the front panel automatically turns off the red <code>AHK</code> button.</li>
+          <li><strong>⚠️ Key Shortcuts (F10 Recalibrate · F12 Pause · Slots 1–2 HTTPS):</strong> If you change zoom or switch transceiver <code>SKIN</code>, press <strong>F10</strong> to reset calibration and double-click the white KiwiSDR frequency box again. Press <strong>F12</strong> anytime to pause or resume the script. Switching back to <strong>Slots 1–2 (HTTPS)</strong> automatically turns off the red <code>AHK</code> button.</li>
         </ul>
       </div>
 
@@ -466,6 +466,7 @@
       </div>
     </div>
   </div>
+
 
 
 

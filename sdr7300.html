@@ -451,7 +451,7 @@
     <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
   </div>
 
-    <!-- VENTANA MODAL MANUAL DE USUARIO BILINGÜE -->
+      <!-- VENTANA MODAL MANUAL DE USUARIO BILINGÜE -->
   <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
     <div class="info-modal-box">
       <div class="info-modal-header">
@@ -462,8 +462,8 @@
       <div id="manualContentEs">
         <h4>1. Manejo del Frontal IC-7300MK2+, VFO A/B y Espectro</h4>
         <ul>
-          <li><strong>Encendido:</strong> Pulsa <strong>POWER</strong> para encender el transceptor (arranca en <strong>7.085.00 LSB</strong> en VFO A y guarda <strong>14.255.00 USB</strong> en VFO B), o bien selecciona directamente un receptor en la barra superior y pulsa <strong>📺 Incrustar SDR aquí</strong> para encender el equipo automáticamente.</li>
-          <li><strong>VFO A/B y Controles:</strong> Pulsa <strong>A/B</strong> para alternar entre ambos VFO con su modo guardado, y <strong>A=B</strong> para igualarlos. Gira la rueda <strong>MAIN VFO</strong> con el ratón para sintonizar, pulsa <strong>STEP</strong> para cambiar el salto (10 Hz a 5 kHz), <strong>BAND</strong> para el registro rápido de bandas, <strong>MODE</strong> para cambiar el modo y <strong>FREQ</strong> (o clic directo sobre los dígitos de frecuencia) para escribir una frecuencia exacta en MHz o kHz.</li>
+          <li><strong>Encendido:</strong> Pulsa <strong>POWER</strong> para encender el transceptor (arranca en <strong>7.085.00 LSB</strong> en VFO A y guarda <strong>14.255.00 USB</strong> en VFO B), o selecciona directamente un receptor en la barra superior y pulsa <strong>📺 Incrustar SDR aquí</strong> para encender el equipo automáticamente.</li>
+          <li><strong>Dial Principal y Controles:</strong> Gira la rueda <strong>MAIN VFO</strong> con el ratón para sintonizar (en móvil toca el dial para sacar los botones <strong>− / +</strong> o desliza el dedo en círculo), pulsa <strong>A/B</strong> para alternar ambos VFO, <strong>A=B</strong> para igualarlos, <strong>STEP</strong> para el salto, <strong>BAND</strong> para bandas, <strong>MODE</strong> para modo y <strong>FREQ</strong> (o clic directo sobre los dígitos de frecuencia) para escribir una frecuencia exacta en MHz o kHz.</li>
           <li><strong>Filtros, Previo y Reducción de Ruido:</strong> Usa <strong>P.AMP</strong> para alternar entre <em>OFF</em>, <em>P.AMP1</em> y atenuador <em>ATT</em>; activa <strong>NB</strong> y <strong>NR</strong> para limpiar interferencias, y ajusta el ancho de banda con <strong>FIL</strong> o girando la rueda superior izquierda.</li>
           <li><strong>Espectro con Max Hold y Clic:</strong> El analizador muestra la señal en verde y la retención de picos (<em>Max Hold</em>) en rojo (muy visible al activar <strong>ATT</strong>). Haz <strong>clic en cualquier punto del espectro o cascada</strong> para sintonizar directamente, y pulsa <strong>SKIN</strong> para cambiar entre los distintos transceptores disponibles.</li>
         </ul>
@@ -489,7 +489,7 @@
           <li><strong>Paso 1 · Instalar AutoHotkey v2:</strong> Descarga e instala gratuitamente <strong>AutoHotkey v2.0</strong> en tu PC desde su web oficial: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (botón <em>Download → Download v2.0</em>).</li>
           <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a <strong>ES / EN</strong> para descargar <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él (aparecerá un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
           <li><strong>Paso 3 · Calibración y Pantalla Completa (F11):</strong> Para mejor experiencia operativa, ajusta el zoom del navegador (<code>Ctrl + -</code>) de modo que a pantalla completa no aparezca barra de desplazamiento (<em>scroll</em>), pulsa <strong>F11</strong> (Pantalla Completa) y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición.</li>
-          <li><strong>⚠️ Importante (Tecla F12 y Slots 1–2 HTTPS):</strong> Pulsa la tecla <strong>F12</strong> en cualquier momento para pausar o reanudar el script al instante. Al cambiar de los <strong>Slots 3–7 (HTTP)</strong> de vuelta a los <strong>Slots 1–2 (HTTPS)</strong>, el frontal desactiva automáticamente el botón rojo <code>AHK</code>.</li>
+          <li><strong>⚠️ Atajos clave (F10 Recalibrar · F12 Pausar · Slots 1–2 HTTPS):</strong> Si cambias de zoom o de transceptor <code>SKIN</code>, pulsa <strong>F10</strong> para reiniciar la calibración y vuelve a hacer doble clic en la caja blanca del KiwiSDR. Pulsa <strong>F12</strong> en cualquier momento para pausar o reanudar el script. Al volver a los <strong>Slots 1–2 (HTTPS)</strong>, el frontal desactiva automáticamente el botón rojo <code>AHK</code>.</li>
         </ul>
       </div>
 
@@ -497,7 +497,7 @@
         <h4>1. IC-7300MK2+ Front Panel Operation, VFO A/B &amp; Spectrum</h4>
         <ul>
           <li><strong>Power On:</strong> Click <strong>POWER</strong> to turn on the transceiver (starts on <strong>7.085.00 LSB</strong> in VFO A and stores <strong>14.255.00 USB</strong> in VFO B), or select a receiver from the top bar and click <strong>📺 Embed SDR here</strong> to power on the radio automatically.</li>
-          <li><strong>VFO A/B &amp; Controls:</strong> Press <strong>A/B</strong> to toggle between both VFOs with their stored mode, and <strong>A=B</strong> to equalize them. Scroll your mouse wheel over <strong>MAIN VFO</strong> to tune, click <strong>STEP</strong> to change tuning steps (10 Hz to 5 kHz), <strong>BAND</strong> for quick band selection, <strong>MODE</strong> to switch modes, and <strong>FREQ</strong> (or click directly on the frequency digits) to enter an exact frequency in MHz or kHz.</li>
+          <li><strong>Main Dial &amp; Controls:</strong> Scroll your mouse wheel over <strong>MAIN VFO</strong> to tune (on mobile tap the dial to show <strong>− / +</strong> buttons or drag in a circle), press <strong>A/B</strong> to toggle VFOs, <strong>A=B</strong> to equalize them, <strong>STEP</strong> for tuning steps, <strong>BAND</strong> for bands, <strong>MODE</strong> for modes, and <strong>FREQ</strong> (or click directly on the frequency digits) to enter an exact frequency in MHz or kHz.</li>
           <li><strong>Filters, Preamp &amp; Noise Reduction:</strong> Use <strong>P.AMP</strong> to cycle through <em>OFF</em>, <em>P.AMP1</em>, and <em>ATT</em>; toggle <strong>NB</strong> and <strong>NR</strong> to reduce noise, and adjust filter width via <strong>FIL</strong> or the top-left knob.</li>
           <li><strong>Peak-Hold Spectrum &amp; Click Tuning:</strong> The scope shows real-time signal in green and red <em>Max Hold</em> peak fill (clearly visible when toggling <strong>ATT</strong>). <strong>Click anywhere on the spectrum or waterfall</strong> to tune directly, and click <strong>SKIN</strong> to switch between available transceivers.</li>
         </ul>
@@ -523,7 +523,7 @@
           <li><strong>Step 1 · Install AutoHotkey v2:</strong> Download and install <strong>AutoHotkey v2.0</strong> for free on your Windows PC from the official website: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (click <em>Download → Download v2.0</em>).</li>
           <li><strong>Step 2 · Download &amp; run the script:</strong> Click the <strong>📥 AHK Download</strong> button at the top next to <strong>ES / EN</strong> to download <code>Sincro_SDR_v2.ahk</code>, then double-click it to keep it running in the background (a green <strong>H</strong> icon will appear in your Windows system tray).</li>
           <li><strong>Step 3 · Calibration &amp; Fullscreen (F11):</strong> For the best operating experience, adjust your browser zoom (<code>Ctrl + -</code>) so that no scrollbar appears in fullscreen mode, press <strong>F11</strong> (Fullscreen), and <strong>double-click once</strong> inside the white KiwiSDR frequency box to lock in its position.</li>
-          <li><strong>⚠️ Important (F12 Toggle &amp; Slots 1–2 HTTPS):</strong> Press <strong>F12</strong> anytime to pause or resume the script on the fly. When switching from <strong>Slots 3–7 (HTTP)</strong> back to <strong>Slots 1–2 (HTTPS)</strong>, the front panel automatically turns off the red <code>AHK</code> button.</li>
+          <li><strong>⚠️ Key Shortcuts (F10 Recalibrate · F12 Pause · Slots 1–2 HTTPS):</strong> If you change zoom or switch transceiver <code>SKIN</code>, press <strong>F10</strong> to reset calibration and double-click the white KiwiSDR frequency box again. Press <strong>F12</strong> anytime to pause or resume the script. Switching back to <strong>Slots 1–2 (HTTPS)</strong> automatically turns off the red <code>AHK</code> button.</li>
         </ul>
       </div>
 
@@ -532,7 +532,6 @@
       </div>
     </div>
   </div>
-
 
 
 

@@ -9,8 +9,18 @@ global relBoxX := 0
 global relBoxY := 0
 global ultimoComandoSet := ""
 
-; Vigila cada 100 ms si el frontal envía un cambio [SET:frecuencia:modo]
 SetTimer(VigilarCambiosFrontal, 100)
+
+ObtenerVentanaFrontal()
+{
+    for pat in ["Frontal Real SDR", "IC-7300", "Elecraft K4", "TS-890S", "FTX-1", "FLEX-8400M"]
+    {
+        hwnd := WinActive(pat)
+        if hwnd
+            return hwnd
+    }
+    return 0
+}
 
 OcultarCursor(ocultar)
 {
@@ -28,7 +38,7 @@ VigilarCambiosFrontal()
 {
     global relBoxX, relBoxY, ultimoComandoSet
 
-    hwnd := WinActive("Frontal Real SDR")
+    hwnd := ObtenerVentanaFrontal()
     if !hwnd
         return
 
@@ -47,7 +57,7 @@ VigilarCambiosFrontal()
 
         if (relBoxX = 0 || relBoxY = 0)
         {
-            ToolTip("⚠️ Haz doble clic una vez en la caja de frecuencia del KiwiSDR para calibrar")
+            ToolTip("⚠️ Haz doble clic una vez en la caja blanca de frecuencia del KiwiSDR para calibrar")
             SetTimer(() => ToolTip(), -3000)
             return
         }
@@ -91,13 +101,13 @@ VigilarCambiosFrontal()
     }
 }
 
-#HotIf WinActive("Frontal Real SDR")
+#HotIf ObtenerVentanaFrontal()
 
 ~LButton::
 {
     global relBoxX, relBoxY
 
-    hwnd := WinActive("Frontal Real SDR")
+    hwnd := ObtenerVentanaFrontal()
     if !hwnd
         return
 
@@ -108,13 +118,12 @@ VigilarCambiosFrontal()
         return
     }
 
-    ; 1. Doble clic en la mitad inferior para calibrar la caja de frecuencia del KiwiSDR
+        ; 1. Doble clic: SOLO calibra si aún NO está calibrado (relBoxX = 0).
+    ; Si ya está calibrado, ignora el doble clic para no descalibrar al pulsar rápido + / -
     if (A_PriorHotkey = "~LButton" && A_TimeSincePriorHotkey < 400)
     {
-        if (my > wy + (wh * 0.48))
+        if (relBoxX = 0 && relBoxY = 0 && my > wy + (wh * 0.48))
         {
-            prevX := relBoxX
-            prevY := relBoxY
             relBoxX := mx - wx
             relBoxY := my - wy
 
@@ -125,24 +134,25 @@ VigilarCambiosFrontal()
             }
             else
             {
-                relBoxX := prevX
-                relBoxY := prevY
+                relBoxX := 0
+                relBoxY := 0
             }
         }
         return
     }
 
-    ; 2. Esperar a soltar el botón izquierdo para no interferir si estás arrastrando la cascada
+
+    ; 2. Esperar a soltar el botón izquierdo para no interferir al arrastrar
     KeyWait("LButton")
 
-    if !WinActive("Frontal Real SDR")
+    if !ObtenerVentanaFrontal()
         return
 
     MouseGetPos(&endX, &endY)
     if (Abs(endX - mx) > 5 || Abs(endY - my) > 5)
         return
 
-    ; 3. Clic simple en botones + / -, modos o cascada cuando ya está calibrado
+    ; 3. Clic simple en los botones + / -, modos o cascada cuando ya está calibrado
     if (relBoxX > 0 && relBoxY > 0 && my > wy + relBoxY - 25 && my < wy + wh - 15)
     {
         boxX := wx + relBoxX
@@ -186,8 +196,17 @@ LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY, esDobleClic := false)
     Click(boxX, boxY)
     Sleep(20)
 
-    ; Si lo copiado no es una frecuencia numérica válida, aborta sin descalibrar ni pegar nada
+    ; Primero comprueba que sea texto numérico puro antes de convertir a Number()
     if !RegExMatch(freqTexto, "^[0-9]+([.,][0-9]+)?$")
+    {
+        Click(wx + 30, wy + 220)
+        MouseMove(returnX, returnY, 0)
+        OcultarCursor(false)
+        return false
+    }
+
+    freqNum := Number(StrReplace(freqTexto, ",", "."))
+    if (freqNum < 10 || freqNum > 30000)
     {
         Click(wx + 30, wy + 220)
         MouseMove(returnX, returnY, 0)
@@ -226,4 +245,14 @@ F12::
     Suspend(-1)
     ToolTip(A_IsSuspended ? "⏸️ Sincro SDR PAUSADO (F12)" : "▶️ Sincro SDR ACTIVO (F12)")
     SetTimer(() => ToolTip(), -1500)
+}
+
+F10::
+{
+    global relBoxX, relBoxY, ultimoComandoSet
+    relBoxX := 0
+    relBoxY := 0
+    ultimoComandoSet := ""
+    ToolTip("🔄 Calibración reiniciada (F10): haz doble clic en la caja blanca del KiwiSDR")
+    SetTimer(() => ToolTip(), -2500)
 }

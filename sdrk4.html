@@ -485,8 +485,8 @@
     <button class="btn-open-sdr" id="btnMapSdr" onclick="abrirMapaKiwi()" style="background:#1e293b;color:#7ee8fa;border:1px solid #00d2ff;">🌍 Mapa KiwiSDR</button>
   </div>
 
-  <!-- MODAL MANUAL DE USUARIO -->
-    <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+    <!-- MODAL MANUAL DE USUARIO -->
+  <div id="manualModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
     <div class="info-modal-box">
       <div class="info-modal-header">
         <h3 id="manualTitle">📖 Manual de Usuario · Elecraft K4 Virtual</h3>
@@ -496,7 +496,7 @@
         <h4>1. Manejo del Frontal Elecraft K4, Doble Receptor VFO A / VFO B y Panadaptador</h4>
         <ul>
           <li><strong>Encendido:</strong> Pulsa <strong>POWER</strong> para encender el transceptor (arranca en <strong>7.085.00 LSB</strong> en VFO A y <strong>14.255.00 USB</strong> en VFO B), o selecciona directamente un receptor en la barra superior y pulsa <strong>📺 Incrustar SDR aquí</strong> para encender el equipo automáticamente.</li>
-          <li><strong>Diales y Controles:</strong> La rueda grande sintoniza <strong>VFO A</strong> (en móvil toca el dial para sacar los botones <strong>− / +</strong> o desliza el dedo en círculo) y la rueda derecha verde sintoniza <strong>VFO B (Sub RX)</strong>. Usa <strong>A/B</strong> para intercambiar ambos receptores, <strong>A&gt;B</strong> para igualarlos, <strong>SUB RX</strong> para activar/silenciar el segundo receptor, <strong>RATE</strong> para cambiar el paso y <strong>LOCK</strong> para bloquear el dial principal. Haz <strong>clic sobre los dígitos de VFO A o VFO B</strong> (o pulsa <strong>FREQ</strong>) para escribir una frecuencia en MHz o kHz.</li>
+          <li><strong>Diales y Controles:</strong> La rueda grande sintoniza <strong>VFO A</strong> y la rueda derecha verde sintoniza <strong>VFO B (Sub RX)</strong> (en móvil toca cualquiera de los dos diales para sacar sus botones <strong>− / +</strong> o desliza el dedo en círculo sobre VFO A). Usa <strong>A/B</strong> para intercambiar ambos receptores, <strong>A&gt;B</strong> para igualarlos, <strong>SUB RX</strong> para activar/silenciar el segundo receptor, <strong>RATE</strong> para cambiar el paso y <strong>LOCK</strong> para bloquear el dial principal. Haz <strong>clic sobre los dígitos de VFO A o VFO B</strong> (o pulsa <strong>FREQ</strong>) para escribir una frecuencia en MHz o kHz.</li>
           <li><strong>Doble Espectro y Selector SKIN:</strong> Haz <strong>clic en la mitad izquierda</strong> del panadaptador para sintonizar VFO A o en la <strong>mitad derecha</strong> para sintonizar VFO B. Pulsa el botón táctil ámbar <strong>SKIN ▾</strong> para cambiar entre los distintos equipos.</li>
         </ul>
 
@@ -521,7 +521,7 @@
           <li><strong>Paso 1 · Instalar AutoHotkey v2:</strong> Descarga e instala gratuitamente <strong>AutoHotkey v2.0</strong> en tu PC desde su web oficial: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (botón <em>Download → Download v2.0</em>).</li>
           <li><strong>Paso 2 · Descargar y ejecutar el script:</strong> Pulsa el botón <strong>📥 AHK Download</strong> situado arriba junto a <strong>ES / EN</strong> para descargar <code>Sincro_SDR_v2.ahk</code> y haz doble clic sobre él (aparecerá un icono verde con una <strong>H</strong> junto al reloj de Windows).</li>
           <li><strong>Paso 3 · Calibración y Pantalla Completa (F11):</strong> Para mejor experiencia operativa, ajusta el zoom del navegador (<code>Ctrl + -</code>) de modo que a pantalla completa no aparezca barra de desplazamiento (<em>scroll</em>), pulsa <strong>F11</strong> (Pantalla Completa) y haz <strong>doble clic una vez</strong> dentro de la caja blanca de frecuencia del KiwiSDR para memorizar su posición.</li>
-          <li><strong>⚠️ Importante (Tecla F12 y Slots 1–2 HTTPS):</strong> Pulsa la tecla <strong>F12</strong> en cualquier momento para pausar o reanudar el script al instante. Al cambiar de los <strong>Slots 3–7 (HTTP)</strong> de vuelta a los <strong>Slots 1–2 (HTTPS)</strong>, el frontal desactiva automáticamente el botón rojo <code>AHK</code>.</li>
+          <li><strong>⚠️ Atajos clave (F10 Recalibrar · F12 Pausar · Slots 1–2 HTTPS):</strong> Si cambias de zoom o de transceptor <code>SKIN</code>, pulsa <strong>F10</strong> para reiniciar la calibración y vuelve a hacer doble clic en la caja blanca del KiwiSDR. Pulsa <strong>F12</strong> en cualquier momento para pausar o reanudar el script. Al volver a los <strong>Slots 1–2 (HTTPS)</strong>, el frontal desactiva automáticamente el botón rojo <code>AHK</code>.</li>
         </ul>
       </div>
 
@@ -529,7 +529,7 @@
         <h4>1. Elecraft K4 Front Panel, Dual VFO A / VFO B &amp; Panadapter</h4>
         <ul>
           <li><strong>Power On:</strong> Click <strong>POWER</strong> to turn on the transceiver (starts on <strong>7.085.00 LSB</strong> in VFO A and <strong>14.255.00 USB</strong> in VFO B), or select a receiver from the top bar and click <strong>📺 Embed SDR here</strong> to power on the radio automatically.</li>
-          <li><strong>Dials &amp; Controls:</strong> The main dial tunes <strong>VFO A</strong> (on mobile tap the dial to show <strong>− / +</strong> buttons or drag in a circle) and the green right dial independently tunes <strong>VFO B (Sub RX)</strong>. Use <strong>A/B</strong> to swap receivers, <strong>A&gt;B</strong> to equalize them, <strong>SUB RX</strong> to toggle the sub-receiver, <strong>RATE</strong> to change tuning steps, and <strong>LOCK</strong> to lock the main dial. <strong>Click on the VFO A or VFO B frequency digits</strong> (or press <strong>FREQ</strong>) to type a frequency in MHz or kHz.</li>
+          <li><strong>Dials &amp; Controls:</strong> The main dial tunes <strong>VFO A</strong> and the green right dial independently tunes <strong>VFO B (Sub RX)</strong> (on mobile tap either dial to show <strong>− / +</strong> buttons or drag in a circle on VFO A). Use <strong>A/B</strong> to swap receivers, <strong>A&gt;B</strong> to equalize them, <strong>SUB RX</strong> to toggle the sub-receiver, <strong>RATE</strong> to change tuning steps, and <strong>LOCK</strong> to lock the main dial. <strong>Click on the VFO A or VFO B frequency digits</strong> (or press <strong>FREQ</strong>) to type a frequency in MHz or kHz.</li>
           <li><strong>Dual Spectrum &amp; SKIN Switcher:</strong> <strong>Click on the left half</strong> of the panadapter to tune VFO A or the <strong>right half</strong> to tune VFO B. Tap the amber <strong>SKIN ▾</strong> softkey to switch transceivers.</li>
         </ul>
 
@@ -554,7 +554,7 @@
           <li><strong>Step 1 · Install AutoHotkey v2:</strong> Download and install <strong>AutoHotkey v2.0</strong> for free on your Windows PC from the official website: <a href="https://autohotkey.com" target="_blank" style="color:#38bdf8; font-weight:bold;">https://autohotkey.com</a> (click <em>Download → Download v2.0</em>).</li>
           <li><strong>Step 2 · Download &amp; run the script:</strong> Click the <strong>📥 AHK Download</strong> button at the top next to <strong>ES / EN</strong> to download <code>Sincro_SDR_v2.ahk</code>, then double-click it to keep it running in the background (a green <strong>H</strong> icon will appear in your Windows system tray).</li>
           <li><strong>Step 3 · Calibration &amp; Fullscreen (F11):</strong> For the best operating experience, adjust your browser zoom (<code>Ctrl + -</code>) so that no scrollbar appears in fullscreen mode, press <strong>F11</strong> (Fullscreen), and <strong>double-click once</strong> inside the white KiwiSDR frequency box to lock in its position.</li>
-          <li><strong>⚠️ Important (F12 Toggle &amp; Slots 1–2 HTTPS):</strong> Press <strong>F12</strong> anytime to pause or resume the script on the fly. When switching from <strong>Slots 3–7 (HTTP)</strong> back to <strong>Slots 1–2 (HTTPS)</strong>, the front panel automatically turns off the red <code>AHK</code> button.</li>
+          <li><strong>⚠️ Key Shortcuts (F10 Recalibrate · F12 Pause · Slots 1–2 HTTPS):</strong> If you change zoom or switch transceiver <code>SKIN</code>, press <strong>F10</strong> to reset calibration and double-click the white KiwiSDR frequency box again. Press <strong>F12</strong> anytime to pause or resume the script. Switching back to <strong>Slots 1–2 (HTTPS)</strong> automatically turns off the red <code>AHK</code> button.</li>
         </ul>
       </div>
       <div style="text-align:right; margin-top:16px;">
@@ -562,6 +562,7 @@
       </div>
     </div>
   </div>
+
 
 
 
