@@ -168,6 +168,26 @@
   }
 
 
+  /* Botones táctiles - / + en la parte inferior del dial VFO B (Slice B) */
+  .vfo-touch-controls-b {
+    position: absolute;
+    top: 80.5%;
+    left: 86.2%;
+    width: 12.8%;
+    display: none;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 25;
+  }
+  .vfo-touch-controls-b.visible {
+    display: flex;
+  }
+  .vfo-step-btn.btn-b {
+    width: clamp(20px, 2.2vw, 28px);
+    font-size: clamp(12px, 1.3vw, 17px);
+  }
+
+
 
   /* Pantalla SmartSDR FLEX-8400M */
   .lcd-screen {
@@ -504,10 +524,24 @@
         title="Subir frecuencia (STEP)">+</button>
     </div>
 
-    <div class="active-ctrl knob-vfo-b" id="knobVfoB" onwheel="tuneSliceWheel(event, 'B')" title="Rueda ratón: Sintonizar Slice B">
+        <div class="active-ctrl knob-vfo-b" id="knobVfoB" onwheel="tuneSliceWheel(event, 'B')" onclick="toggleVfoTouchBtnsB()" title="Rueda ratón o toque táctil: Sintonizar Slice B">
       <div class="vfo-dimple"></div>
     </div>
 
+    <div class="vfo-touch-controls-b" id="vfoTouchControlsB">
+      <button class="vfo-step-btn btn-b"
+        onpointerdown="startStepHoldB(-1, event)"
+        onpointerup="stopStepHold()"
+        onpointerleave="stopStepHold()"
+        onpointercancel="stopStepHold()"
+        title="Bajar Slice B (STEP B)">−</button>
+      <button class="vfo-step-btn btn-b"
+        onpointerdown="startStepHoldB(1, event)"
+        onpointerup="stopStepHold()"
+        onpointerleave="stopStepHold()"
+        onpointercancel="stopStepHold()"
+        title="Subir Slice B (STEP B)">+</button>
+    </div>
 
 
 
@@ -918,6 +952,50 @@
     clearInterval(stepHoldInterval);
   }
 
+  let vfoTouchTimerB = null;
+
+  function stepVfoB(dir) {
+    if (!isPowered || isLockedB) return;
+    activeSlice = 'B';
+    freqB = Math.max(100000, freqB + dir * steps[stepIdxB]);
+    angleVfoB = (angleVfoB + dir * 18) % 360;
+    document.getElementById('knobVfoB').style.transform = `rotate(${angleVfoB}deg)`;
+    updateDisplay(true);
+    mostrarVfoTouchBtnsB();
+  }
+
+  function mostrarVfoTouchBtnsB() {
+    if (!isPowered) return;
+    const box = document.getElementById('vfoTouchControlsB');
+    if (!box) return;
+    box.classList.add('visible');
+    clearTimeout(vfoTouchTimerB);
+    vfoTouchTimerB = setTimeout(() => { box.classList.remove('visible'); }, 4500);
+  }
+
+  function toggleVfoTouchBtnsB() {
+    if (!isPowered) return;
+    const box = document.getElementById('vfoTouchControlsB');
+    if (!box) return;
+    if (box.classList.contains('visible')) {
+      box.classList.remove('visible');
+      clearTimeout(vfoTouchTimerB);
+    } else {
+      mostrarVfoTouchBtnsB();
+    }
+  }
+
+  function startStepHoldB(dir, e) {
+    if (e) e.stopPropagation();
+    stopStepHold();
+    stepVfoB(dir);
+    stepHoldTimer = setTimeout(() => {
+      stepHoldInterval = setInterval(() => stepVfoB(dir), 110);
+    }, 380);
+  }
+
+
+
   (function initVfoTouchDrag() {
     const knob = document.getElementById('knobVfoA');
     if (!knob) return;
@@ -1144,6 +1222,7 @@
       document.getElementById('btnMox').classList.remove('is-on');
       document.querySelectorAll('.lcd-overlay').forEach(el => el.classList.remove('open'));
       document.getElementById('vfoTouchControls')?.classList.remove('visible');
+      document.getElementById('vfoTouchControlsB')?.classList.remove('visible');
       document.getElementById('smeterA').style.width = '0%';
       document.getElementById('smeterB').style.width = '0%';
       const box = document.getElementById('sdrFrameBox');
