@@ -548,45 +548,7 @@
   </div>
 
 
-  <!-- MODAL CONFIGURACIÓN CAT (CI-V / PUERTO SERIE) -->
-  <div id="catModal" class="info-modal-backdrop" onclick="if(event.target===this) toggleCatModal(false)">
-    <div class="info-modal-box" style="max-width:450px;">
-      <div class="info-modal-header">
-        <h3>🔌 Configuración CAT · ICOM IC-7300</h3>
-        <button class="btn-open-sdr" onclick="toggleCatModal(false)">✖</button>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:12px; font-size:0.9rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#0a0d12; padding:8px 12px; border-radius:6px; border:1px solid #1e293b;">
-          <span>Estado de conexión:</span>
-          <strong id="catStatusText" style="color:#94a3b8;">DESCONECTADO</strong>
-        </div>
-        <label style="display:flex; justify-content:space-between; align-items:center;">
-          <span>Velocidad (Baudios):</span>
-          <select id="catBaudRate" style="background:#0a0d12; color:#00d2ff; border:1px solid #00d2ff; padding:5px 10px; border-radius:4px; font-weight:bold;">
-            <option value="4800">4800 bps</option>
-            <option value="9600">9600 bps</option>
-            <option value="19200" selected>19200 bps (Defecto)</option>
-            <option value="38400">38400 bps</option>
-            <option value="57600">57600 bps</option>
-            <option value="115200">115200 bps</option>
-          </select>
-        </label>
-        <label style="display:flex; justify-content:space-between; align-items:center;">
-          <span>Dirección CI-V (Hex):</span>
-          <input type="text" id="catCivAddr" value="94" maxlength="2" style="width:70px; text-align:center; text-transform:uppercase; background:#0a0d12; color:#00ff66; border:1px solid #00d2ff; padding:5px; border-radius:4px; font-family:monospace; font-weight:bold;">
-        </label>
-        <div style="font-size:0.78rem; color:#94a3b8; background:#0a0d12; padding:8px; border-radius:5px; border:1px solid #1e293b;">
-          💡 Al pulsar <strong>Conectar Puerto COM</strong>, Chrome/Edge te pedirá elegir tu puerto (ej. <strong>COM5 · VSPE</strong>). Verifica en tu IC-7300 (<em>SET → Connectors → CI-V</em>): <strong>19200 bps</strong>, <strong>Address 94h</strong> y <strong>CI-V Transceive: ON</strong>.
-        </div>
-        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:4px;">
-          <button class="btn-open-sdr" onclick="guardarConfigCat(false)" style="background:#1e293b; color:#7ee8fa; border:1px solid #00d2ff;">💾 Guardar ajustes</button>
-          <button class="btn-open-sdr" id="btnCatModalAction" onclick="guardarConfigCat(true)" style="background:#22c55e; color:#000;">🔌 Conectar Puerto COM</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-
+  
 
 <!-- ===================================================================== -->
 <!-- TERCERA PARTE (TRAMO B): CONTROLES DEL CHASIS Y PANTALLA LCD          -->
@@ -727,6 +689,8 @@
         </div>
       </div>
 
+
+
       <!-- Overlay Entrada Directa de Frecuencia (sin congelar audio en Android) -->
       <div class="band-overlay" id="freqOverlay" style="justify-content:center; align-items:center; gap:10px; background:rgba(3,10,22,0.94);">
         <strong id="freqModalTitle" style="color:var(--neon-blue); font-size:clamp(11px, 1.1vw, 14px);">FRECUENCIA VFO A (MHz o kHz)</strong>
@@ -771,22 +735,31 @@
         </div>
       </div>
 
-            <!-- Overlay Configuración CAT incrustado en LCD -->
-      <div class="band-overlay" id="catOverlay" style="justify-content:space-between; padding:2.5% 3.5%;">
+                 <!-- Overlay Configuración CAT Multiprotocolo incrustado en LCD -->
+      <div class="band-overlay" id="catOverlay" style="justify-content:space-between; padding:2.2% 3.2%;">
         <div class="lcd-top-bar">
-          <strong style="color:#4ade80; font-size:clamp(9px, 0.95vw, 12px);">🔌 CAT CI-V · ICOM IC-7300</strong>
+          <strong style="color:#4ade80; font-size:clamp(8.5px, 0.9vw, 11.5px);">🔌 CAT UNIVERSAL (COM / USB)</strong>
           <button class="ov-btn" style="padding:2px 8px;" onclick="toggleCatModal(false)">CERRAR</button>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#071324; padding:4px 8px; border-radius:4px; border:1px solid #1e4d7b; font-size:clamp(8.5px, 0.85vw, 11px);">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#071324; padding:3px 8px; border-radius:4px; border:1px solid #1e4d7b; font-size:clamp(8px, 0.82vw, 10.5px);">
           <span style="color:#94a3b8;">Estado:</span>
           <strong id="catStatusText" style="color:#94a3b8;">DESCONECTADO</strong>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:clamp(8.5px, 0.85vw, 11px);">
+        <div style="display:grid; grid-template-columns:1.4fr 1fr 0.7fr; gap:5px; font-size:clamp(8px, 0.8vw, 10.5px);">
+          <label style="display:flex; flex-direction:column; gap:2px; color:#7ee8fa;">
+            <span>Protocolo / Marca:</span>
+            <select id="catProtocol" onchange="onCatProtocolChange()" style="background:#02060d; color:#00ff66; border:1px solid var(--neon-blue); padding:3px 4px; border-radius:4px; font-weight:bold;">
+              <option value="icom">ICOM (CI-V)</option>
+              <option value="kenwood">Kenwood / K4 / Flex</option>
+              <option value="yaesu_new">Yaesu (FTX1/991/DX10)</option>
+              <option value="yaesu_old">Yaesu (FT-817/857/897)</option>
+            </select>
+          </label>
           <label style="display:flex; flex-direction:column; gap:2px; color:#7ee8fa;">
             <span>Baudios:</span>
-            <select id="catBaudRate" style="background:#02060d; color:#00ff66; border:1px solid var(--neon-blue); padding:3px 6px; border-radius:4px; font-weight:bold;">
+            <select id="catBaudRate" style="background:#02060d; color:#00ff66; border:1px solid var(--neon-blue); padding:3px 4px; border-radius:4px; font-weight:bold;">
               <option value="4800">4800 bps</option>
               <option value="9600">9600 bps</option>
               <option value="19200" selected>19200 bps</option>
@@ -795,9 +768,9 @@
               <option value="115200">115200 bps</option>
             </select>
           </label>
-          <label style="display:flex; flex-direction:column; gap:2px; color:#7ee8fa;">
-            <span>Dirección CI-V (Hex):</span>
-            <input type="text" id="catCivAddr" value="94" maxlength="2" style="background:#02060d; color:#00ff66; border:1px solid var(--neon-blue); padding:3px 6px; border-radius:4px; font-family:monospace; font-weight:bold; text-align:center; text-transform:uppercase; user-select:text;">
+          <label id="catCivAddrBox" style="display:flex; flex-direction:column; gap:2px; color:#7ee8fa;">
+            <span>CI-V Hex:</span>
+            <input type="text" id="catCivAddr" value="94" maxlength="2" style="background:#02060d; color:#00ff66; border:1px solid var(--neon-blue); padding:3px 4px; border-radius:4px; font-family:monospace; font-weight:bold; text-align:center; text-transform:uppercase; user-select:text;">
           </label>
         </div>
 
@@ -807,6 +780,7 @@
           <button class="ov-btn" id="btnCatOff" onclick="desconectarCatDesdePanel()" style="flex:1; display:none; background:#991b1b; color:#ffffff; border-color:#ff3b30;">✖ CAT OFF</button>
         </div>
       </div>
+
 
 
     </div>
@@ -906,8 +880,9 @@
     document.getElementById('vfoTag').textContent = 'VFO ' + activeVfo;
     maxHold = null;
 
-    // Envía siempre al transceptor físico salvo cuando el cambio viene del propio transceptor
-    enviarCatIcom(freqHz, modes[modeIdx]);
+        // Envía siempre al transceptor físico salvo cuando el cambio viene del propio transceptor
+    enviarCatUniversal(freqHz, modes[modeIdx]);
+
 
     if (syncSdr) {
       const box = document.getElementById('sdrFrameBox');
@@ -1983,8 +1958,8 @@
   });
 
 
-    /* ===================================================================== */
-  /* MÓDULO CAT BIDIRECCIONAL ICOM CI-V (WEB SERIAL API · COM / VSPE)      */
+     /* ===================================================================== */
+  /* MÓDULO CAT UNIVERSAL MULTIPROTOCOLO (ICOM / KENWOOD / YAESU / FLEX)   */
   /* ===================================================================== */
   let catPort = null;
   let catReader = null;
@@ -1994,23 +1969,38 @@
   let bloqueandoEnvioCat = false;
   let catIgnorarLecturaHasta = 0;
 
+  const CAT_DEFAULT_PROTO = 'icom';
   const catConfig = Object.assign(
-    { baudRate: 19200, civAddr: '94' },
-    JSON.parse(localStorage.getItem('ic7300_cat_cfg') || '{}')
+    { protocol: CAT_DEFAULT_PROTO, baudRate: 19200, civAddr: '94' },
+    JSON.parse(localStorage.getItem('sdr_cat_global_cfg') || localStorage.getItem('ic7300_cat_cfg') || '{}')
   );
+
+  function onCatProtocolChange() {
+    const proto = document.getElementById('catProtocol').value;
+    const civBox = document.getElementById('catCivAddrBox');
+    if (civBox) civBox.style.visibility = (proto === 'icom') ? 'visible' : 'hidden';
+  }
+
+  function leerFormularioCat() {
+    catConfig.protocol = document.getElementById('catProtocol').value || CAT_DEFAULT_PROTO;
+    catConfig.baudRate = parseInt(document.getElementById('catBaudRate').value, 10) || 19200;
+    const rawHex = document.getElementById('catCivAddr').value.trim().replace(/[^0-9a-fA-F]/g, '');
+    catConfig.civAddr = (rawHex.length === 2 ? rawHex : '94').toUpperCase();
+    localStorage.setItem('sdr_cat_global_cfg', JSON.stringify(catConfig));
+  }
 
   function toggleCatModal(abrir) {
     if (abrir && !isPowered) return;
     const overlay = document.getElementById('catOverlay');
     if (!overlay) return;
     if (abrir) {
-      document.getElementById('bandOverlay').classList.remove('open');
-      document.getElementById('skinOverlay').classList.remove('open');
-      document.getElementById('clusterOverlay').classList.remove('open');
-      document.getElementById('freqOverlay')?.classList.remove('open');
-
+      document.querySelectorAll('.band-overlay, .lcd-overlay').forEach(el => {
+        if (el.id !== 'catOverlay') el.classList.remove('open');
+      });
+      document.getElementById('catProtocol').value = catConfig.protocol;
       document.getElementById('catBaudRate').value = String(catConfig.baudRate);
       document.getElementById('catCivAddr').value = catConfig.civAddr;
+      onCatProtocolChange();
       actualizarBotonCat();
       comprobarPuertosAutorizados();
     }
@@ -2031,11 +2021,7 @@
   async function reconectarCatGuardado() {
     if (!('serial' in navigator)) return;
     try {
-      catConfig.baudRate = parseInt(document.getElementById('catBaudRate').value, 10) || 19200;
-      const rawHex = document.getElementById('catCivAddr').value.trim().replace(/[^0-9a-fA-F]/g, '');
-      catConfig.civAddr = (rawHex.length === 2 ? rawHex : '94').toUpperCase();
-      localStorage.setItem('ic7300_cat_cfg', JSON.stringify(catConfig));
-
+      leerFormularioCat();
       const ports = await navigator.serial.getPorts();
       if (ports.length > 0) {
         toggleCatModal(false);
@@ -2049,17 +2035,12 @@
   }
 
   async function desconectarCatDesdePanel() {
-    if (catConnected) {
-      await toggleCatSerial();
-    }
+    if (catConnected) await toggleCatSerial();
     comprobarPuertosAutorizados();
   }
 
   function guardarConfigCat(conectarAhora = false) {
-    catConfig.baudRate = parseInt(document.getElementById('catBaudRate').value, 10) || 19200;
-    const rawHex = document.getElementById('catCivAddr').value.trim().replace(/[^0-9a-fA-F]/g, '');
-    catConfig.civAddr = (rawHex.length === 2 ? rawHex : '94').toUpperCase();
-    localStorage.setItem('ic7300_cat_cfg', JSON.stringify(catConfig));
+    leerFormularioCat();
     if (conectarAhora) {
       toggleCatModal(false);
       if (!catConnected) toggleCatSerial();
@@ -2074,6 +2055,9 @@
     const actionBtn = document.getElementById('btnCatModalAction');
     const btnOff = document.getElementById('btnCatOff');
     const btnQuick = document.getElementById('btnCatQuickReconnect');
+
+    const nombresProto = { icom: 'ICOM', kenwood: 'KW/K4/FLEX', yaesu_new: 'YAESU', yaesu_old: 'FT-8x7' };
+    const etiqueta = nombresProto[catConfig.protocol] || 'CAT';
 
     if (badge) {
       if (catConnected) {
@@ -2091,18 +2075,12 @@
       }
     }
     if (statusTxt) {
-      statusTxt.textContent = catConnected ? `ON (${catConfig.baudRate} bps · ${catConfig.civAddr}h)` : 'DESCONECTADO';
+      statusTxt.textContent = catConnected ? `ON · ${etiqueta} (${catConfig.baudRate} bps)` : 'DESCONECTADO';
       statusTxt.style.color = catConnected ? '#00ff66' : '#94a3b8';
     }
-    if (actionBtn) {
-      actionBtn.style.display = catConnected ? 'none' : 'block';
-    }
-    if (btnOff) {
-      btnOff.style.display = catConnected ? 'block' : 'none';
-    }
-    if (btnQuick && catConnected) {
-      btnQuick.style.display = 'none';
-    }
+    if (actionBtn) actionBtn.style.display = catConnected ? 'none' : 'block';
+    if (btnOff) btnOff.style.display = catConnected ? 'block' : 'none';
+    if (btnQuick && catConnected) btnQuick.style.display = 'none';
   }
 
   async function conectarPuertoObjeto(portObj) {
@@ -2115,18 +2093,18 @@
       catConnected = true;
       actualizarBotonCat();
 
-      if (!isPowered) setPowerState(true);
-      iniciarLecturaCiv();
+      if (!isPowered) {
+        if (typeof setPowerState === 'function') setPowerState(true);
+        else if (typeof togglePower === 'function') togglePower();
+      }
+      iniciarLecturaCat();
 
-      await enviarTramaCiv([0x03]);
-      setTimeout(() => enviarTramaCiv([0x04]), 80);
-
+      solicitarEstadoCat();
       catPollTimer = setInterval(() => {
         if (catConnected && !bloqueandoEnvioCat && Date.now() >= catIgnorarLecturaHasta) {
-          enviarTramaCiv([0x03]);
-          setTimeout(() => enviarTramaCiv([0x04]), 60);
+          solicitarEstadoCat();
         }
-      }, 600);
+      }, 650);
     } catch (err) {
       catConnected = false;
       actualizarBotonCat();
@@ -2160,22 +2138,38 @@
     }
   }
 
-  async function enviarTramaCiv(payloadBytes) {
+  function solicitarEstadoCat() {
     if (!catConnected || !catWriter) return;
+    if (catConfig.protocol === 'icom') {
+      enviarTramaCiv([0x03]);
+      setTimeout(() => enviarTramaCiv([0x04]), 70);
+    } else if (catConfig.protocol === 'kenwood' || catConfig.protocol === 'yaesu_new') {
+      enviarTextoCat('FA;MD;');
+    } else if (catConfig.protocol === 'yaesu_old') {
+      enviarBytesCat([0x00, 0x00, 0x00, 0x00, 0x03]);
+    }
+  }
+
+  async function enviarBytesCat(arr) {
+    if (!catConnected || !catWriter) return;
+    try { await catWriter.write(new Uint8Array(arr)); } catch (e) {}
+  }
+
+  async function enviarTextoCat(txt) {
+    if (!catConnected || !catWriter) return;
+    try { await catWriter.write(new TextEncoder().encode(txt)); } catch (e) {}
+  }
+
+  async function enviarTramaCiv(payloadBytes) {
     const rigAddr = parseInt(catConfig.civAddr, 16) || 0x94;
-    const frame = new Uint8Array([0xFE, 0xFE, rigAddr, 0xE0, ...payloadBytes, 0xFD]);
-    try {
-      await catWriter.write(frame);
-    } catch (e) {}
+    await enviarBytesCat([0xFE, 0xFE, rigAddr, 0xE0, ...payloadBytes, 0xFD]);
   }
 
   function hzToCivBcd(hz) {
     const s = Math.round(hz).toString().padStart(10, '0');
     const bytes = [];
     for (let i = 8; i >= 0; i -= 2) {
-      const tens = parseInt(s[i], 10);
-      const ones = parseInt(s[i + 1], 10);
-      bytes.push((tens << 4) | ones);
+      bytes.push((parseInt(s[i], 10) << 4) | parseInt(s[i + 1], 10));
     }
     return bytes;
   }
@@ -2191,25 +2185,77 @@
     return parseInt(str, 10);
   }
 
-  const CIV_MODES_MAP = { LSB: 0x00, USB: 0x01, AM: 0x02, CW: 0x03, FM: 0x05 };
+  const CIV_MODES_MAP = { LSB: 0x00, USB: 0x01, AM: 0x02, CW: 0x03, FM: 0x05, DATA: 0x01 };
   const CIV_BYTE_TO_MODE = { 0x00: 'LSB', 0x01: 'USB', 0x02: 'AM', 0x03: 'CW', 0x05: 'FM', 0x07: 'CW' };
+  const KW_MODES_MAP = { LSB: '1', USB: '2', CW: '3', FM: '4', AM: '5', DATA: '2' };
+  const KW_CODE_TO_MODE = { '1': 'LSB', '2': 'USB', '3': 'CW', '4': 'FM', '5': 'AM', '6': 'DATA', '7': 'CW', '9': 'DATA' };
+  const YAESU_NEW_MODES = { LSB: '1', USB: '2', CW: '3', FM: '4', AM: '5', DATA: 'C' };
+  const YAESU_OLD_MODES = { LSB: 0x00, USB: 0x01, CW: 0x02, AM: 0x04, FM: 0x08, DATA: 0x0A };
+  const YAESU_OLD_TO_MODE = { 0x00: 'LSB', 0x01: 'USB', 0x02: 'CW', 0x03: 'CW', 0x04: 'AM', 0x08: 'FM', 0x0A: 'DATA', 0x0C: 'DATA' };
 
-  async function enviarCatIcom(hz, modoStr) {
+  async function enviarCatUniversal(hz, modoStr) {
     if (!catConnected || bloqueandoEnvioCat) return;
     catIgnorarLecturaHasta = Date.now() + 1000;
+    const mod = (modoStr || 'USB').toUpperCase();
+    const cleanHz = Math.round(hz / 10) * 10;
 
-    const bcd = hzToCivBcd(hz);
-    await enviarTramaCiv([0x05, ...bcd]);
-    const mByte = CIV_MODES_MAP[modoStr.toUpperCase()];
-    if (mByte !== undefined) {
-      setTimeout(() => enviarTramaCiv([0x06, mByte]), 50);
+    if (catConfig.protocol === 'icom') {
+      await enviarTramaCiv([0x05, ...hzToCivBcd(cleanHz)]);
+      const mByte = CIV_MODES_MAP[mod];
+      if (mByte !== undefined) setTimeout(() => enviarTramaCiv([0x06, mByte]), 50);
+    } else if (catConfig.protocol === 'kenwood') {
+      const fStr = cleanHz.toString().padStart(11, '0');
+      const mCode = KW_MODES_MAP[mod] || '2';
+      await enviarTextoCat(`FA${fStr};MD${mCode};`);
+    } else if (catConfig.protocol === 'yaesu_new') {
+      const fStr = cleanHz.toString().padStart(9, '0');
+      const mCode = YAESU_NEW_MODES[mod] || '2';
+      await enviarTextoCat(`FA${fStr};MD0${mCode};`);
+    } else if (catConfig.protocol === 'yaesu_old') {
+      const s = Math.floor(cleanHz / 10).toString().padStart(8, '0');
+      const b0 = (parseInt(s[0], 10) << 4) | parseInt(s[1], 10);
+      const b1 = (parseInt(s[2], 10) << 4) | parseInt(s[3], 10);
+      const b2 = (parseInt(s[4], 10) << 4) | parseInt(s[5], 10);
+      const b3 = (parseInt(s[6], 10) << 4) | parseInt(s[7], 10);
+      await enviarBytesCat([b0, b1, b2, b3, 0x01]);
+      const mByte = YAESU_OLD_MODES[mod];
+      if (mByte !== undefined) setTimeout(() => enviarBytesCat([mByte, 0x00, 0x00, 0x00, 0x07]), 55);
     }
   }
 
-  async function iniciarLecturaCiv() {
+  function aplicarCambioDesdeCat(nuevaHz, nuevoModo) {
+    let cambio = false;
+    const curHz = typeof freqHz !== 'undefined' ? freqHz : (typeof freqA !== 'undefined' ? freqA : freqMain);
+
+    if (!isNaN(nuevaHz) && nuevaHz >= 30000 && Math.abs(nuevaHz - curHz) >= 10) {
+      if (typeof freqHz !== 'undefined') freqHz = nuevaHz;
+      if (typeof freqA !== 'undefined') freqA = nuevaHz;
+      if (typeof freqMain !== 'undefined') freqMain = nuevaHz;
+      cambio = true;
+    }
+
+    if (nuevoModo) {
+      const mapped = (nuevoModo === 'DATA' && !modes.includes('DATA')) ? 'USB' : nuevoModo;
+      const idx = modes.indexOf(mapped);
+      if (idx !== -1) {
+        if (typeof modeIdx !== 'undefined' && modeIdx !== idx) { modeIdx = idx; cambio = true; }
+        if (typeof modeIdxA !== 'undefined' && modeIdxA !== idx) { modeIdxA = idx; cambio = true; }
+        if (typeof modeIdxMain !== 'undefined' && modeIdxMain !== idx) { modeIdxMain = idx; cambio = true; }
+      }
+    }
+
+    if (cambio) {
+      bloqueandoEnvioCat = true;
+      updateDisplay(true);
+      setTimeout(() => { bloqueandoEnvioCat = false; }, 160);
+    }
+  }
+
+  async function iniciarLecturaCat() {
     if (!catPort || !catPort.readable) return;
     catReader = catPort.readable.getReader();
-    let buffer = [];
+    let binBuf = [];
+    let asciiBuf = '';
 
     try {
       while (catConnected) {
@@ -2217,56 +2263,62 @@
         if (done) break;
         if (!value) continue;
 
-        for (const byte of value) {
-          buffer.push(byte);
-          if (byte === 0xFD) {
-            procesarTramaCiv(buffer);
-            buffer = [];
+        if (catConfig.protocol === 'icom') {
+          for (const byte of value) {
+            binBuf.push(byte);
+            if (byte === 0xFD) {
+              if (Date.now() >= catIgnorarLecturaHasta) procesarTramaCiv(binBuf);
+              binBuf = [];
+            }
+            if (binBuf.length > 64) binBuf = [];
           }
-          if (buffer.length > 64) buffer = [];
+        } else if (catConfig.protocol === 'yaesu_old') {
+          for (const byte of value) {
+            binBuf.push(byte);
+            if (binBuf.length === 5) {
+              if (Date.now() >= catIgnorarLecturaHasta) {
+                const str = binBuf.slice(0, 4).map(x => (((x >> 4) & 0xF).toString() + (x & 0xF).toString())).join('');
+                const hz = parseInt(str, 10) * 10;
+                const mod = YAESU_OLD_TO_MODE[binBuf[4] & 0x0F];
+                aplicarCambioDesdeCat(hz, mod);
+              }
+              binBuf = [];
+            }
+          }
+        } else {
+          asciiBuf += new TextDecoder().decode(value);
+          const parts = asciiBuf.split(';');
+          asciiBuf = parts.pop();
+          if (Date.now() >= catIgnorarLecturaHasta) {
+            parts.forEach(cmd => {
+              const mFreq = cmd.match(/^FA(\d{8,11})$/);
+              if (mFreq) aplicarCambioDesdeCat(parseInt(mFreq[1], 10), null);
+              const mMode = cmd.match(/^MD0?([0-9A-C])$/);
+              if (mMode) aplicarCambioDesdeCat(NaN, KW_CODE_TO_MODE[mMode[1]] || null);
+            });
+          }
+          if (asciiBuf.length > 120) asciiBuf = '';
         }
       }
     } catch (e) {}
   }
 
   function procesarTramaCiv(frame) {
-    if (Date.now() < catIgnorarLecturaHasta) return;
-
     const start = frame.indexOf(0xFE);
     if (start === -1 || frame.length < start + 6) return;
     const msg = frame.slice(start);
     const rigAddr = parseInt(catConfig.civAddr, 16) || 0x94;
-
     if (msg[3] !== rigAddr) return;
 
-    const cmd = msg[4];
+        const cmd = msg[4];
     if ((cmd === 0x00 || cmd === 0x03) && msg.length >= 11) {
-      const nuevaHz = civBcdToHz(msg.slice(5, 10));
-      if (!isNaN(nuevaHz) && nuevaHz >= 30000 && Math.abs(nuevaHz - freqHz) >= 5) {
-        bloqueandoEnvioCat = true;
-        freqHz = nuevaHz;
-        updateDisplay(true);
-        setTimeout(() => { bloqueandoEnvioCat = false; }, 150);
-      }
-    }
-    else if ((cmd === 0x01 || cmd === 0x04) && msg.length >= 7) {
-      const modStr = CIV_BYTE_TO_MODE[msg[5]];
-      if (modStr) {
-        const idx = modes.indexOf(modStr);
-        if (idx !== -1 && idx !== modeIdx) {
-          bloqueandoEnvioCat = true;
-          modeIdx = idx;
-          updateDisplay(true);
-          setTimeout(() => { bloqueandoEnvioCat = false; }, 150);
-        }
-      }
+      aplicarCambioDesdeCat(civBcdToHz(msg.slice(5, 10)), null);
+    } else if ((cmd === 0x01 || cmd === 0x04) && msg.length >= 7) {
+      aplicarCambioDesdeCat(NaN, CIV_BYTE_TO_MODE[msg[5]] || null);
     }
   }
 
-
-
-
-
+  
   const savedLang = localStorage.getItem('sdr_ui_lang');
   if (savedLang) setUiLang(savedLang);
   cargarPresetGuardado();
