@@ -1483,7 +1483,9 @@
           }
         }
 
+                nuevoHz = Math.round(nuevoHz / 10) * 10;
         if (nuevoHz > 10000 && nuevoHz !== ultimoHzLeido) {
+
           ultimoHzLeido = nuevoHz;
           const curHz = typeof freqHz !== 'undefined' ? freqHz : (typeof freqA !== 'undefined' ? freqA : freqMain);
 
