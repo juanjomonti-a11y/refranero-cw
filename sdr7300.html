@@ -144,6 +144,12 @@
     border-color: #b8ffd6;
     box-shadow: 0 0 10px #00ff66, 0 0 18px rgba(0, 255, 102, 0.75);
   }
+  .rx-led-window.tx-active {
+    background: #ff2a2a !important;
+    border-color: #ffb8b8 !important;
+    box-shadow: 0 0 12px #ff2a2a, 0 0 22px rgba(255, 42, 42, 0.85) !important;
+  }
+
 
    /* ===================================================================== */
   /* SEGUNDA PARTE: COORDENADAS CALIBRADAS + ESPECTRO Y CASCADA            */
@@ -610,8 +616,9 @@
 
         <!-- Pantalla TFT LCD (inicia apagada) -->
     <div class="lcd-screen powered-off" id="lcdScreen">
-           <div class="lcd-top-bar">
+                <div class="lcd-top-bar">
         <div style="display:flex; align-items:flex-end; gap:5px;">
+          <span class="badge" id="txBadgeLcd" style="display:none; background:#dc2626; border-color:#fca5a5; color:#ffffff; box-shadow:0 0 10px #ff2a2a; letter-spacing:0.5px;">TX</span>
           <span class="badge active-tag" id="modeTag">LSB</span>
           <span class="badge active-tag" id="filTag">FIL3 · 500Hz</span>
           <span id="badgeAhkLcd" onclick="toggleAhkMode()" style="cursor: pointer; display: inline-block; text-align: center; font-size: clamp(7.5px, 0.78vw, 10px); font-weight: 800; color: #475569; line-height: 0.95;" title="Alternar modo AHK Sin Recarga">AHK<br>MODE</span>
@@ -620,6 +627,7 @@
           <span id="vfoTag">VFO A</span> · <span id="stepTag">STEP 100Hz</span>
         </div>
       </div>
+
 
 
       <div class="lcd-freq-row">
@@ -1166,14 +1174,16 @@
       lcd.classList.remove('powered-off');
       btnPower.classList.add('is-on');
       rxLed.classList.add('led-active');
-    } else {
+           } else {
       wrapper.classList.add('radio-off');
       lcd.classList.add('powered-off');
       btnPower.classList.remove('is-on');
       rxLed.classList.remove('led-active');
+      setTxState(false);
       document.getElementById('bandOverlay').classList.remove('open');
       document.getElementById('skinOverlay').classList.remove('open');
       document.getElementById('freqOverlay')?.classList.remove('open');
+      document.getElementById('catOverlay')?.classList.remove('open');
       document.getElementById('vfoTouchControls')?.classList.remove('visible');
       document.getElementById('sBarFill').style.width = '0%';
       const box = document.getElementById('sdrFrameBox');
@@ -1183,6 +1193,7 @@
     }
     actualizarEstadoAhk();
   }
+
 
 
 
@@ -1968,6 +1979,22 @@
   let catPollTimer = null;
   let bloqueandoEnvioCat = false;
   let catIgnorarLecturaHasta = 0;
+     let isTransmitting = false;
+
+  function setTxState(tx) {
+    if (isTransmitting === tx) return;
+    isTransmitting = tx;
+
+    const txBadge = document.getElementById('txBadgeLcd');
+    const rxLed = document.getElementById('rxLed');
+    const sBar = document.getElementById('sBarFill');
+
+    if (txBadge) txBadge.style.display = (isPowered && tx) ? 'inline-block' : 'none';
+    if (rxLed) rxLed.classList.toggle('tx-active', isPowered && tx);
+    if (sBar && isPowered && tx) sBar.style.width = '88%';
+  }
+
+
 
   const CAT_DEFAULT_PROTO = 'icom';
   const catConfig = Object.assign(
@@ -2104,7 +2131,7 @@
         if (catConnected && !bloqueandoEnvioCat && Date.now() >= catIgnorarLecturaHasta) {
           solicitarEstadoCat();
         }
-      }, 650);
+      }, 280);
     } catch (err) {
       catConnected = false;
       actualizarBotonCat();
@@ -2117,7 +2144,7 @@
       return;
     }
 
-    if (catConnected) {
+        if (catConnected) {
       clearInterval(catPollTimer);
       try { if (catPort) await catPort.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (e) {}
       try { if (catReader) await catReader.cancel(); } catch (e) {}
@@ -2125,9 +2152,11 @@
       try { if (catPort) await catPort.close(); } catch (e) {}
       catPort = null; catReader = null; catWriter = null;
       catConnected = false;
+      setTxState(false);
       actualizarBotonCat();
       return;
     }
+
 
     try {
       const selectedPort = await navigator.serial.requestPort();
@@ -2138,17 +2167,23 @@
     }
   }
 
-  function solicitarEstadoCat() {
+    function solicitarEstadoCat() {
     if (!catConnected || !catWriter) return;
     if (catConfig.protocol === 'icom') {
-      enviarTramaCiv([0x03]);
-      setTimeout(() => enviarTramaCiv([0x04]), 70);
-    } else if (catConfig.protocol === 'kenwood' || catConfig.protocol === 'yaesu_new') {
-      enviarTextoCat('FA;MD;');
+      enviarTramaCiv([0x1C, 0x00]); // Consulta estado TX/RX en tiempo real
+      if (Date.now() >= catIgnorarLecturaHasta) {
+        setTimeout(() => enviarTramaCiv([0x03]), 40);
+        setTimeout(() => enviarTramaCiv([0x04]), 85);
+      }
+    } else if (catConfig.protocol === 'kenwood') {
+      enviarTextoCat(Date.now() >= catIgnorarLecturaHasta ? 'TQ;FA;MD;' : 'TQ;');
+    } else if (catConfig.protocol === 'yaesu_new') {
+      enviarTextoCat(Date.now() >= catIgnorarLecturaHasta ? 'TX;FA;MD;' : 'TX;');
     } else if (catConfig.protocol === 'yaesu_old') {
-      enviarBytesCat([0x00, 0x00, 0x00, 0x00, 0x03]);
+      if (Date.now() >= catIgnorarLecturaHasta) enviarBytesCat([0x00, 0x00, 0x00, 0x00, 0x03]);
     }
   }
+
 
   async function enviarBytesCat(arr) {
     if (!catConnected || !catWriter) return;
@@ -2251,7 +2286,7 @@
     }
   }
 
-  async function iniciarLecturaCat() {
+    async function iniciarLecturaCat() {
     if (!catPort || !catPort.readable) return;
     catReader = catPort.readable.getReader();
     let binBuf = [];
@@ -2267,7 +2302,7 @@
           for (const byte of value) {
             binBuf.push(byte);
             if (byte === 0xFD) {
-              if (Date.now() >= catIgnorarLecturaHasta) procesarTramaCiv(binBuf);
+              procesarTramaCiv(binBuf);
               binBuf = [];
             }
             if (binBuf.length > 64) binBuf = [];
@@ -2289,14 +2324,17 @@
           asciiBuf += new TextDecoder().decode(value);
           const parts = asciiBuf.split(';');
           asciiBuf = parts.pop();
-          if (Date.now() >= catIgnorarLecturaHasta) {
-            parts.forEach(cmd => {
+          parts.forEach(cmd => {
+            if (cmd === 'TQ1' || cmd === 'TX1' || cmd === 'TX2') setTxState(true);
+            else if (cmd === 'TQ0' || cmd === 'TX0') setTxState(false);
+
+            if (Date.now() >= catIgnorarLecturaHasta) {
               const mFreq = cmd.match(/^FA(\d{8,11})$/);
               if (mFreq) aplicarCambioDesdeCat(parseInt(mFreq[1], 10), null);
               const mMode = cmd.match(/^MD0?([0-9A-C])$/);
               if (mMode) aplicarCambioDesdeCat(NaN, KW_CODE_TO_MODE[mMode[1]] || null);
-            });
-          }
+            }
+          });
           if (asciiBuf.length > 120) asciiBuf = '';
         }
       }
@@ -2310,13 +2348,22 @@
     const rigAddr = parseInt(catConfig.civAddr, 16) || 0x94;
     if (msg[3] !== rigAddr) return;
 
-        const cmd = msg[4];
+    const cmd = msg[4];
+    // Cmd 0x1C Sub 0x00: Estado TX/RX (0x01 = TX rojo, 0x00 = RX verde)
+    if (cmd === 0x1C && msg[5] === 0x00 && msg.length >= 8) {
+      setTxState(msg[6] === 0x01);
+      return;
+    }
+
+    if (Date.now() < catIgnorarLecturaHasta) return;
+
     if ((cmd === 0x00 || cmd === 0x03) && msg.length >= 11) {
       aplicarCambioDesdeCat(civBcdToHz(msg.slice(5, 10)), null);
     } else if ((cmd === 0x01 || cmd === 0x04) && msg.length >= 7) {
       aplicarCambioDesdeCat(NaN, CIV_BYTE_TO_MODE[msg[5]] || null);
     }
   }
+
 
   
   const savedLang = localStorage.getItem('sdr_ui_lang');
