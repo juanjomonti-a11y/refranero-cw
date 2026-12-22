@@ -1687,13 +1687,28 @@
   let dxFiltroBanda = 'ALL';
   let dxSoloEuropa = true;
 
-  const REGEX_PREFIJOS_EU = /^(EA|EB|EC|ED|EE|EF|EG|EH|AM|AN|AO|CT|CS|CU|F|TM|TK|G|M|2E|GM|GW|GI|GD|GJ|GU|EI|EJ|I|IK|IZ|IU|IW|IN3|IS0|DL|DA|DB|DC|DD|DF|DG|DH|DJ|DK|DM|DN|DO|DP|DQ|DR|ON|OO|OP|OQ|OR|OS|OT|PA|PB|PC|PD|PE|PF|PG|PH|PI|HB|HE|OE|OK|OL|OM|SP|SN|SO|SQ|SR|3Z|HF|OZ|OU|OV|OW|XP|SM|SA|SB|SC|SD|SE|SF|SG|SH|SI|SJ|SK|SL|7S|8S|OH|OF|OG|OI|LA|LB|LC|LD|LE|LF|LG|LH|LI|LJ|LK|LL|LM|LN|SV|SW|SX|SY|SZ|J4|YU|YT|9A|S5|YO|YP|YQ|YR|LZ|HA|HG|Z3|E7|T9|4O|ZA|ER|UR|UT|UX|UY|US|YL|ES|LY)[0-9]/i;
+    const REGEX_PREFIJOS_EU = /^(EA|EB|EC|ED|EE|EF|EG|EH|AM|AN|AO|CT|CS|CU|F|TM|TK|G|M|2E|GM|GW|GI|GD|GJ|GU|EI|EJ|I|IK|IZ|IU|IW|IN3|IS0|DL|DA|DB|DC|DD|DF|DG|DH|DJ|DK|DM|DN|DO|DP|DQ|DR|ON|OO|OP|OQ|OR|OS|OT|PA|PB|PC|PD|PE|PF|PG|PH|PI|HB|HE|OE|OK|OL|OM|SP|SN|SO|SQ|SR|3Z|HF|OZ|OU|OV|OW|XP|SM|SA|SB|SC|SD|SE|SF|SG|SH|SI|SJ|SK|SL|7S|8S|OH|OF|OG|OI|LA|LB|LC|LD|LE|LF|LG|LH|LI|LJ|LK|LL|LM|LN|SV|SW|SX|SY|SZ|J4|YU|YT|9A|S5|YO|YP|YQ|YR|LZ|HA|HG|Z3|E7|T9|4O|ZA|ER|UR|UT|UX|UY|US|YL|ES|LY)[0-9]/i;
+
+  function esFrecuenciaRegion1(hz) {
+    return (hz >= 1810000  && hz <= 2000000)  || // 160m R1
+           (hz >= 3500000  && hz <= 3800000)  || // 80m R1 (excluye 3.800-4.000 USA)
+           (hz >= 5351500  && hz <= 5366500)  || // 60m R1
+           (hz >= 7000000  && hz <= 7200000)  || // 40m R1 (excluye 7.200-7.300 USA)
+           (hz >= 10100000 && hz <= 10150000) || // 30m
+           (hz >= 14000000 && hz <= 14350000) || // 20m
+           (hz >= 18068000 && hz <= 18168000) || // 17m
+           (hz >= 21000000 && hz <= 21450000) || // 15m
+           (hz >= 24890000 && hz <= 24990000) || // 12m
+           (hz >= 28000000 && hz <= 29700000) || // 10m
+           (hz >= 50000000 && hz <= 52000000);   // 6m R1
+  }
 
   function openClusterMenu() {
     if (!isPowered) return;
     toggleOverlay('clusterOverlay');
     if (dxSpotsCache.length === 0) cargarDxCluster();
   }
+
 
   function filtrarModoCluster(modo) {
     dxFiltroModo = modo;
@@ -1736,83 +1751,126 @@
     return f < 10000 ? 'LSB' : 'USB';
   }
 
-  async function cargarDxCluster() {
+    async function cargarDxCluster() {
     const lista = document.getElementById('clusterList');
-    lista.innerHTML = '<div style="padding:12px;text-align:center;color:#38bdf8;font-size:11px;">Cargando spots DX en tiempo real...</div>';
+    lista.innerHTML = '<div style="padding:12px;text-align:center;color:#38bdf8;font-size:11px;">Conectando con DX Summit (Cluster Mundial / Europa)...</div>';
 
-    const urlPota = 'https://' + 'api.pota.app' + '/spot/activator';
-    const urlSota = 'https://' + 'api2.sota.org.uk' + '/api/spots/50/all';
     let spots = [];
+    const workerClusterUrl = location.hostname.endsWith('.workers.dev')
+      ? '/dxcluster'
+      : ('https://' + 'sdr-estacion.juanjomonti.workers.dev' + '/dxcluster');
 
     try {
-      const [resPota, resSota] = await Promise.allSettled([fetch(urlPota), fetch(urlSota)]);
+      const res = await fetch(workerClusterUrl);
+      if (res.ok) {
+        const data = await res.json();
 
-      if (resPota.status === 'fulfilled' && resPota.value.ok) {
-        const dataPota = await resPota.value.json();
-        dataPota.forEach(s => {
-          const fKhz = parseFloat(s.frequency);
-          const call = (s.activator || 'DX').toUpperCase();
-          const spotter = (s.spotter || s.reference || 'POTA').toUpperCase();
-          if (!isNaN(fKhz) && fKhz > 0) {
-            spots.push({
-              call: call,
-              khz: fKhz.toFixed(1),
-              hz: Math.round(fKhz * 1000),
-              mode: inferirModoSpot(fKhz, s.mode || s.comments),
-              spotter: spotter,
-              time: (s.spotTime || '').substring(11, 16) + 'Z',
-              isEuHeard: REGEX_PREFIJOS_EU.test(spotter) || REGEX_PREFIJOS_EU.test(call) || /^(EA|CT|F|G|I|DL|ON|PA|HB|OE|OK|OM|SP|OZ|SM|OH|LA|SV|9A|S5|YO|LZ|HA|EI)-/i.test(s.reference || '')
-            });
-          }
-        });
+        // Formato JSON oficial de DXSummit (/api/v1/spots)
+        if (Array.isArray(data)) {
+          data.forEach(s => {
+            const fKhz = parseFloat(s.frequency);
+            const call = (s.dx_call || '').toUpperCase().trim();
+            const spotter = (s.de_call || '').toUpperCase().replace(/[^A-Z0-9/]/g, '');
+            const info = (s.info || '').trim();
+            const hora = (s.time || '').toString().substring(11, 16) + 'Z';
+
+            if (!isNaN(fKhz) && fKhz > 0 && call) {
+              const hz = Math.round(fKhz * 1000);
+              spots.push({
+                call: call,
+                khz: fKhz.toFixed(1),
+                hz: hz,
+                mode: inferirModoSpot(fKhz, info),
+                spotter: spotter || 'DXC',
+                time: hora,
+                isEuHeard: REGEX_PREFIJOS_EU.test(spotter) && esFrecuenciaRegion1(hz)
+              });
+            }
+          });
+        }
+        // Respaldo texto clásico de DXSummit (/text/dx100.html)
+        else if (data && typeof data.rawText === 'string') {
+          const clean = data.rawText.replace(/<[^>]+>/g, '');
+          clean.split('\n').forEach(line => {
+            const m = line.match(/DX\s+de\s+([A-Z0-9/]+):\s+([0-9.]+)\s+([A-Z0-9/]+)\s+(.*?)\s+(\d{4})Z/i);
+            if (m) {
+              const spotter = m[1].toUpperCase();
+              const fKhz = parseFloat(m[2]);
+              const call = m[3].toUpperCase();
+              const info = m[4].trim();
+              const hora = m[5].slice(0, 2) + ':' + m[5].slice(2, 4) + 'Z';
+              const hz = Math.round(fKhz * 1000);
+              if (!isNaN(fKhz) && fKhz > 0) {
+                spots.push({
+                  call: call,
+                  khz: fKhz.toFixed(1),
+                  hz: hz,
+                  mode: inferirModoSpot(fKhz, info),
+                  spotter: spotter,
+                  time: hora,
+                  isEuHeard: REGEX_PREFIJOS_EU.test(spotter) && esFrecuenciaRegion1(hz)
+                });
+              }
+            }
+          });
+        }
       }
+    } catch (e) {}
 
-      if (resSota.status === 'fulfilled' && resSota.value.ok) {
-        const dataSota = await resSota.value.json();
-        dataSota.forEach(s => {
-          const fKhz = parseFloat(s.frequency) * 1000;
-          const call = (s.activatorCallsign || 'DX').toUpperCase();
-          const assoc = (s.associationCode || '').toUpperCase();
-          const spotter = (s.callsign || assoc || 'SOTA').toUpperCase();
-          if (!isNaN(fKhz) && fKhz > 0) {
-            spots.push({
-              call: call,
-              khz: fKhz.toFixed(1),
-              hz: Math.round(fKhz * 1000),
-              mode: inferirModoSpot(fKhz, s.mode || s.comments),
-              spotter: spotter,
-              time: (s.timeStamp || '').substring(11, 16) + 'Z',
-              isEuHeard: REGEX_PREFIJOS_EU.test(spotter) || REGEX_PREFIJOS_EU.test(call) || /^(EA|CT|F|G|GM|GW|GI|EI|I|DL|DM|ON|PA|HB|OE|OK|OM|SP|OZ|SM|OH|LA|SV|9A|S5|YO|LZ|HA)/i.test(assoc)
-            });
-          }
-        });
-      }
-
-      if (spots.length === 0) throw new Error('Sin spots');
-
-      spots.sort((a, b) => {
-        const eaA = /^EA|EB|EC|ED/i.test(a.spotter) || /^EA|EB|EC|ED/i.test(a.call) ? 2 : (a.isEuHeard ? 1 : 0);
-        const eaB = /^EA|EB|EC|ED/i.test(b.spotter) || /^EA|EB|EC|ED/i.test(b.call) ? 2 : (b.isEuHeard ? 1 : 0);
-        return eaB - eaA;
-      });
-
-      dxSpotsCache = spots;
-      renderizarSpotsCluster();
-    } catch (err) {
-      lista.innerHTML = '<div style="padding:10px;text-align:center;color:#f87171;font-size:10px;">Sin respuesta del servidor DX. Pulsa ↻ para reintentar.</div>';
+    // Respaldo POTA Región 1 si DX Summit no devolviera datos
+    if (spots.length === 0) {
+      try {
+        const urlPota = 'https://' + 'api.pota.app' + '/spot/activator';
+        const resPota = await fetch(urlPota);
+        if (resPota.ok) {
+          const dataPota = await resPota.json();
+          dataPota.forEach(s => {
+            const fKhz = parseFloat(s.frequency);
+            const call = (s.activator || '').toUpperCase();
+            const spotter = (s.spotter || '').toUpperCase().replace(/[^A-Z0-9/]/g, '');
+            const hz = Math.round(fKhz * 1000);
+            if (!isNaN(fKhz) && fKhz > 0 && esFrecuenciaRegion1(hz) && spotter && spotter !== 'POTA' && spotter !== 'RBN') {
+              spots.push({
+                call: call,
+                khz: fKhz.toFixed(1),
+                hz: hz,
+                mode: inferirModoSpot(fKhz, (s.mode || '') + ' ' + (s.comments || '')),
+                spotter: spotter,
+                time: (s.spotTime || '').substring(11, 16) + 'Z',
+                isEuHeard: REGEX_PREFIJOS_EU.test(spotter)
+              });
+            }
+          });
+        }
+      } catch (e) {}
     }
+
+    if (spots.length === 0) {
+      lista.innerHTML = '<div style="padding:10px;text-align:center;color:#f87171;font-size:10px;">Sin respuesta de DX Summit. Pulsa ↻ para reintentar.</div>';
+      return;
+    }
+
+    spots.sort((a, b) => {
+      const scoreA = /^EA|EB|EC|ED/i.test(a.spotter) ? 3 : (a.isEuHeard ? 2 : 1);
+      const scoreB = /^EA|EB|EC|ED/i.test(b.spotter) ? 3 : (b.isEuHeard ? 2 : 1);
+      return scoreB - scoreA;
+    });
+
+    dxSpotsCache = spots;
+    renderizarSpotsCluster();
   }
 
   function renderizarSpotsCluster() {
     const lista = document.getElementById('clusterList');
     const filtrados = dxSpotsCache.filter(s => {
+      if (!esFrecuenciaRegion1(s.hz)) return false;
       if (dxSoloEuropa && !s.isEuHeard) return false;
       if (dxFiltroModo === 'SSB' && s.mode !== 'LSB' && s.mode !== 'USB') return false;
       if (dxFiltroModo === 'CW'  && s.mode !== 'CW') return false;
       if (dxFiltroModo === 'DATA' && s.mode !== 'DATA') return false;
 
-      if (dxFiltroBanda === '80M' && (s.hz < 3500000 || s.hz > 4000000)) return false;
-      if (dxFiltroBanda === '40M' && (s.hz < 7000000 || s.hz > 7300000)) return false;
+      if (dxFiltroBanda === '80M' && (s.hz < 3500000 || s.hz > 3800000)) return false;
+      if (dxFiltroBanda === '40M' && (s.hz < 7000000 || s.hz > 7200000)) return false;
       if (dxFiltroBanda === '30M' && (s.hz < 10100000 || s.hz > 10150000)) return false;
       if (dxFiltroBanda === '20M' && (s.hz < 14000000 || s.hz > 14350000)) return false;
       if (dxFiltroBanda === '17M' && (s.hz < 18068000 || s.hz > 18168000)) return false;
@@ -1823,11 +1881,11 @@
     });
 
     if (filtrados.length === 0) {
-      lista.innerHTML = '<div style="padding:10px;text-align:center;color:#94a3b8;font-size:10px;">Sin spots con este filtro. Pulsa 🌍 MUNDO ENTERO o cambia de banda/modo.</div>';
+      lista.innerHTML = '<div style="padding:10px;text-align:center;color:#94a3b8;font-size:10px;">Sin spots en esta banda/modo. Prueba otra banda o pulsa 🌍 MUNDO ENTERO (Región 1).</div>';
       return;
     }
 
-    lista.innerHTML = filtrados.slice(0, 60).map(s => `
+    lista.innerHTML = filtrados.slice(0, 80).map(s => `
       <div class="cluster-row" onclick="sintonizarSpotCluster(${s.hz}, '${s.mode}')">
         <span class="cluster-call">${s.isEuHeard ? '🇪🇺 ' : ''}${s.call}</span>
         <span class="cluster-freq">${s.khz} kHz</span>
@@ -1837,6 +1895,7 @@
       </div>
     `).join('');
   }
+
 
   function sintonizarSpotCluster(hz, mode) {
     freqA = hz;

@@ -1779,9 +1779,11 @@
 
   function renderizarSpotsCluster() {
     const lista = document.getElementById('clusterList');
-    const filtrados = dxSpotsCache.filter(s => {
+        const filtrados = dxSpotsCache.filter(s => {
+      if (!esFrecuenciaRegion1(s.hz)) return false;
       if (dxSoloEuropa && !s.isEuHeard) return false;
       if (dxFiltroModo === 'SSB' && s.mode !== 'LSB' && s.mode !== 'USB') return false;
+
       if (dxFiltroModo === 'CW'  && s.mode !== 'CW') return false;
       if (dxFiltroModo === 'DATA' && s.mode !== 'DATA') return false;
 
