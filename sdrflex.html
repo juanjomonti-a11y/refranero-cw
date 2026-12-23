@@ -68,7 +68,8 @@
   .knob-af-b   { top: 10.2%; left: 81.6%; width: 5.8%; aspect-ratio: 1/1; border-radius: 50%; }
   .knob-filt-b { top: 10.2%; left: 91.1%; width: 5.8%; aspect-ratio: 1/1; border-radius: 50%; }
 
-  .  .btn-mox, .btn-atu, .btn-f1, .btn-f2, .btn-f3 { background: rgba(8, 12, 18, 0.18); }
+    .btn-mox, .btn-atu, .btn-f1, .btn-f2, .btn-f3 { background: rgba(8, 12, 18, 0.18); }
+
   .btn-mox  { top: 28.2%; left: 63.4%; width: 4.2%; height: 3.8%; border-radius: 4px; }
   .btn-ahk  {
     top: 28.2%; left: 73.1%; width: 4.2%; height: 3.8%; border-radius: 4px;
@@ -211,8 +212,10 @@
   .flex-scale-po, .flex-scale-s { display: flex; justify-content: space-between; font-size: clamp(5.5px, 0.56vw, 7.5px); font-weight: 700; color: #94a3b8; line-height: 1.1; }
   .flex-scale-po span.red, .flex-scale-s span.red { color: #ef4444; }
   .flex-meter-line { width: 100%; height: 3px; background: #1e293b; margin: 1px 0; }
-  .flex-meter-fill-po { height: 100%; width: 0%; background: linear-gradient(90deg, #e2e8f0 70%, #ef4444 70%); }
-  .flex-meter-fill-s { height: 100%; width: 18%; background: linear-gradient(90deg, #38bdf8 0%, #38bdf8 68%, #ef4444 68%); transition: width 0.08s linear; }
+
+    .flex-meter-fill-s { height: 100%; width: 18%; background: linear-gradient(90deg, #38bdf8 0%, #38bdf8 68%, #ef4444 68%); transition: width 0.08s linear; }
+  .flex-meter-fill-s.tx-po { background: linear-gradient(90deg, #ff7b00 0%, #ff2a2a 55%, #ff0000 100%) !important; box-shadow: 0 0 8px rgba(255, 42, 42, 0.85); }
+
 
   .flex-dsp-strip { display: flex; gap: 4px; font-size: clamp(5.8px, 0.6vw, 8px); font-weight: 800; color: #475569; margin-top: 2px; }
   .flex-dsp-strip span.lit { color: #38bdf8; }
@@ -571,18 +574,16 @@
             <div class="flex-box-letter">A</div>
             <div class="flex-box-tx tx-on" id="badgeTxA">TX</div>
           </div>
-          <div class="flex-meters-col">
+
+                    <div class="flex-meters-col">
             <div class="flex-ant-row">
               <span>ANT1 <span style="color:#ef4444;margin-left:3px;">ANT1</span></span>
               <span style="color:#22c55e;">▂▄▆█</span>
             </div>
-            <div class="flex-scale-po"><span>Po</span><span>25</span><span>50</span><span>75</span><span class="red">100</span><span class="red">120</span></div>
-            <div class="flex-meter-line"><div class="flex-meter-fill-po" id="poMeterA"></div></div>
             <div class="flex-meter-line"><div class="flex-meter-fill-s" id="smeterA"></div></div>
-            <div class="flex-scale-s"><span>S</span><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span></div>
+            <div class="flex-scale-s" id="scaleRowA"><span>S</span><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span></div>
             <div class="flex-dsp-strip">
               <span class="lit" id="modeTagA">LSB</span>
-
               <span class="lit" id="pillFilt" onclick="event.stopPropagation(); cycleFilterSlice('A')">2.4k</span>
               <span id="pillPre" onclick="event.stopPropagation(); cyclePreamp()">PRE</span>
               <span id="pillNr" onclick="event.stopPropagation(); toggleNr()">NR</span>
@@ -590,9 +591,8 @@
               <span>AGC-M</span>
             </div>
             <div class="flex-big-freq" id="freqDisplayA" onclick="event.stopPropagation(); selectSlice('A'); promptFreq();" title="Clic: Introducir frecuencia Slice A">7.085.000</div>
-
-
           </div>
+
         </div>
 
                 <!-- Centro: MENU + AHK MODE + RF PWR 100 -->
@@ -612,18 +612,16 @@
             <div class="flex-box-letter">B</div>
             <div class="flex-box-tx" id="badgeTxB">TX</div>
           </div>
-          <div class="flex-meters-col">
+
+                    <div class="flex-meters-col">
             <div class="flex-ant-row">
               <span>RXA</span>
               <span style="color:#64748b;font-family:monospace;" id="flexUtcClock">12:00:00Z</span>
             </div>
-            <div class="flex-scale-po"><span>Po</span><span>25</span><span>50</span><span>75</span><span class="red">100</span><span class="red">120</span></div>
-            <div class="flex-meter-line"><div class="flex-meter-fill-po" id="poMeterB"></div></div>
             <div class="flex-meter-line"><div class="flex-meter-fill-s" id="smeterB"></div></div>
-            <div class="flex-scale-s"><span>S</span><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span></div>
+            <div class="flex-scale-s" id="scaleRowB"><span>S</span><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span></div>
             <div class="flex-dsp-strip">
               <span class="lit" id="modeTagB">USB</span>
-
               <span class="lit" id="pillFiltB" onclick="event.stopPropagation(); cycleFilterSlice('B')">2.4k</span>
               <span id="pillPreB" onclick="event.stopPropagation(); cyclePreamp()">PRE</span>
               <span id="pillNrB" onclick="event.stopPropagation(); toggleNr()">NR</span>
@@ -631,9 +629,8 @@
               <span>AGC-M</span>
             </div>
             <div class="flex-big-freq" id="freqDisplayB" onclick="event.stopPropagation(); selectSlice('B'); promptFreq();" title="Clic: Introducir frecuencia Slice B">14.255.000</div>
-
-
           </div>
+
         </div>
       </div>
 
@@ -876,7 +873,14 @@
     return `${mhzPart}.${khzPart}.${hzPart}`;
   }
 
-    function updateDisplay(syncSdr = true) {
+     const SCALE_S_HTML  = '<span>S</span><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span class="red">+20</span><span class="red">+40</span>';
+  const SCALE_PO_HTML = '<span class="red">Po</span><span>25</span><span>50</span><span>75</span><span class="red">100</span><span class="red">120</span>';
+
+  function mismaBanda(hz1, hz2) {
+    return Math.floor(hz1 / 1000000) === Math.floor(hz2 / 1000000);
+  }
+
+  function updateDisplay(syncSdr = true) {
     document.getElementById('freqDisplayA').textContent = formatFreqFlex(freqA);
     document.getElementById('freqDisplayB').textContent = formatFreqFlex(freqB);
     document.getElementById('modeTagA').textContent = modes[modeIdxA];
@@ -891,13 +895,26 @@
     document.getElementById('btnRxA').classList.toggle('rx-active', isPowered && rxOnA);
     document.getElementById('btnRxB').classList.toggle('rx-active', isPowered && rxOnB);
 
+    if (!rxOnA) document.getElementById('vfoTouchControls')?.classList.remove('visible');
+    if (!rxOnB) document.getElementById('vfoTouchControlsB')?.classList.remove('visible');
+
+    const txOnA = isPowered && isTxActive && txSlice === 'A';
+    const txOnB = isPowered && isTxActive && txSlice === 'B';
+
     document.getElementById('btnTxA').classList.toggle('tx-active', isPowered && txSlice === 'A');
     document.getElementById('btnTxB').classList.toggle('tx-active', isPowered && txSlice === 'B');
     document.getElementById('badgeTxA').classList.toggle('tx-on', isPowered && txSlice === 'A');
     document.getElementById('badgeTxB').classList.toggle('tx-on', isPowered && txSlice === 'B');
 
-    document.getElementById('poMeterA').style.width = (isPowered && isTxActive && txSlice === 'A') ? '82%' : '0%';
-    document.getElementById('poMeterB').style.width = (isPowered && isTxActive && txSlice === 'B') ? '82%' : '0%';
+    const barA = document.getElementById('smeterA');
+    const barB = document.getElementById('smeterB');
+    const scA  = document.getElementById('scaleRowA');
+    const scB  = document.getElementById('scaleRowB');
+
+    if (barA) barA.classList.toggle('tx-po', txOnA);
+    if (barB) barB.classList.toggle('tx-po', txOnB);
+    if (scA)  scA.innerHTML = txOnA ? SCALE_PO_HTML : SCALE_S_HTML;
+    if (scB)  scB.innerHTML = txOnB ? SCALE_PO_HTML : SCALE_S_HTML;
 
     const curHz = activeSlice === 'A' ? freqA : freqB;
     const curMode = modes[activeSlice === 'A' ? modeIdxA : modeIdxB];
@@ -922,9 +939,6 @@
     }
   }
 
-
-
-
   function selectSlice(slice) {
     if (!isPowered) return;
     activeSlice = slice;
@@ -938,11 +952,11 @@
     if (slice === 'A') {
       if (rxOnA && !rxOnB) return;
       rxOnA = !rxOnA;
-      if (rxOnA) activeSlice = 'A';
+      activeSlice = rxOnA ? 'A' : 'B';
     } else {
       if (rxOnB && !rxOnA) return;
       rxOnB = !rxOnB;
-      if (rxOnB) activeSlice = 'B';
+      activeSlice = rxOnB ? 'B' : 'A';
     }
     updateDisplay(true);
   }
@@ -956,20 +970,21 @@
   function tuneSliceWheel(e, slice) {
     e.preventDefault();
     if (!isPowered) return;
-    if (slice === 'A' && isLockedA) return;
-    if (slice === 'B' && isLockedB) return;
-    activeSlice = slice;
-    const dir = e.deltaY < 0 ? 1 : -1;
     if (slice === 'A') {
+      if (!rxOnA || isLockedA) return;
+      const dir = e.deltaY < 0 ? 1 : -1;
       freqA = Math.max(100000, freqA + dir * steps[stepIdxA]);
       angleVfoA = (angleVfoA + dir * 15) % 360;
       document.getElementById('knobVfoA').style.transform = `rotate(${angleVfoA}deg)`;
+      updateDisplay(activeSlice === 'A');
     } else {
+      if (!rxOnB || isLockedB) return;
+      const dir = e.deltaY < 0 ? 1 : -1;
       freqB = Math.max(100000, freqB + dir * steps[stepIdxB]);
       angleVfoB = (angleVfoB + dir * 18) % 360;
       document.getElementById('knobVfoB').style.transform = `rotate(${angleVfoB}deg)`;
+      updateDisplay(activeSlice === 'B');
     }
-    updateDisplay(true);
   }
 
   let vfoTouchTimer = null;
@@ -977,17 +992,16 @@
   let stepHoldInterval = null;
 
   function stepVfo(dir) {
-    if (!isPowered || isLockedA) return;
-    activeSlice = 'A';
+    if (!isPowered || !rxOnA || isLockedA) return;
     freqA = Math.max(100000, freqA + dir * steps[stepIdxA]);
     angleVfoA = (angleVfoA + dir * 15) % 360;
     document.getElementById('knobVfoA').style.transform = `rotate(${angleVfoA}deg)`;
-    updateDisplay(true);
+    updateDisplay(activeSlice === 'A');
     mostrarVfoTouchBtns();
   }
 
   function mostrarVfoTouchBtns() {
-    if (!isPowered) return;
+    if (!isPowered || !rxOnA) return;
     const box = document.getElementById('vfoTouchControls');
     if (!box) return;
     box.classList.add('visible');
@@ -996,7 +1010,7 @@
   }
 
   function toggleVfoTouchBtns() {
-    if (!isPowered) return;
+    if (!isPowered || !rxOnA) return;
     const box = document.getElementById('vfoTouchControls');
     if (!box) return;
     if (box.classList.contains('visible')) {
@@ -1024,17 +1038,16 @@
   let vfoTouchTimerB = null;
 
   function stepVfoB(dir) {
-    if (!isPowered || isLockedB) return;
-    activeSlice = 'B';
+    if (!isPowered || !rxOnB || isLockedB) return;
     freqB = Math.max(100000, freqB + dir * steps[stepIdxB]);
     angleVfoB = (angleVfoB + dir * 18) % 360;
     document.getElementById('knobVfoB').style.transform = `rotate(${angleVfoB}deg)`;
-    updateDisplay(true);
+    updateDisplay(activeSlice === 'B');
     mostrarVfoTouchBtnsB();
   }
 
   function mostrarVfoTouchBtnsB() {
-    if (!isPowered) return;
+    if (!isPowered || !rxOnB) return;
     const box = document.getElementById('vfoTouchControlsB');
     if (!box) return;
     box.classList.add('visible');
@@ -1043,7 +1056,7 @@
   }
 
   function toggleVfoTouchBtnsB() {
-    if (!isPowered) return;
+    if (!isPowered || !rxOnB) return;
     const box = document.getElementById('vfoTouchControlsB');
     if (!box) return;
     if (box.classList.contains('visible')) {
@@ -1063,8 +1076,6 @@
     }, 380);
   }
 
-
-
   (function initVfoTouchDrag() {
     const knob = document.getElementById('knobVfoA');
     if (!knob) return;
@@ -1079,13 +1090,13 @@
     }
 
     knob.addEventListener('touchstart', (e) => {
-      if (!isPowered || isLockedA || e.touches.length !== 1) return;
+      if (!isPowered || !rxOnA || isLockedA || e.touches.length !== 1) return;
       lastAngle = getTouchAngle(e.touches[0]);
       accumDeg = 0;
     }, { passive: true });
 
     knob.addEventListener('touchmove', (e) => {
-      if (!isPowered || isLockedA || lastAngle === null || e.touches.length !== 1) return;
+      if (!isPowered || !rxOnA || isLockedA || lastAngle === null || e.touches.length !== 1) return;
       e.preventDefault();
       const curAngle = getTouchAngle(e.touches[0]);
       let diff = curAngle - lastAngle;
@@ -1107,12 +1118,10 @@
     });
   })();
 
-
-
   function clickScopeTune(e) {
     if (!isPowered) return;
-    if (activeSlice === 'A' && isLockedA) return;
-    if (activeSlice === 'B' && isLockedB) return;
+    if (activeSlice === 'A' && (!rxOnA || isLockedA)) return;
+    if (activeSlice === 'B' && (!rxOnB || isLockedB)) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width - 0.5;
     const curStep = activeSlice === 'A' ? steps[stepIdxA] : steps[stepIdxB];
@@ -1161,7 +1170,6 @@
     filIdxB = (filIdxB + (e.deltaY < 0 ? 1 : -1) + filters.length) % filters.length;
     updateDisplay(false);
   }
-
 
   function cyclePreamp() {
     if (!isPowered) return;
@@ -1225,11 +1233,13 @@
     if (!isPowered) return;
     const wasOn = btn.classList.contains('is-on');
     document.getElementById('btnMox').classList.remove('is-on');
-    document.getElementById('btnTune').classList.remove('is-on');
     isTxActive = !wasOn;
+    isTransmitting = isTxActive;
     if (isTxActive) btn.classList.add('is-on');
     updateDisplay(false);
   }
+
+
 
   function parseSmartFreqHz(raw) {
   if (!raw) return NaN;
@@ -1346,9 +1356,23 @@
         wfHistory.unshift(row);
         if (wfHistory.length > WF_ROWS) wfHistory.pop();
 
-        const centerSig = row[Math.floor(BINS / 2)] * 100;
-        document.getElementById('smeterA').style.width = rxOnA ? Math.min(100, Math.max(6, centerSig * 1.15)) + '%' : '0%';
-        document.getElementById('smeterB').style.width = rxOnB ? Math.max(5, (16 + boost * 40 + Math.random() * 8)) + '%' : '0%';
+                const centerSig = row[Math.floor(BINS / 2)] * 100;
+        const rxLevelA = Math.min(100, Math.max(6, centerSig * 1.15));
+        const rxLevelB = Math.max(5, (18 + boost * 40 + Math.random() * 10));
+        const txMod = Math.min(94, Math.max(58, (0.68 + 0.24 * Math.sin(now * 4.5) + Math.random() * 0.08) * 100));
+        const sameBand = mismaBanda(freqA, freqB);
+
+        if (isTxActive && txSlice === 'A') {
+          document.getElementById('smeterA').style.width = txMod + '%';
+          document.getElementById('smeterB').style.width = (rxOnB && !sameBand) ? rxLevelB + '%' : '0%';
+        } else if (isTxActive && txSlice === 'B') {
+          document.getElementById('smeterB').style.width = txMod + '%';
+          document.getElementById('smeterA').style.width = (rxOnA && !sameBand) ? rxLevelA + '%' : '0%';
+        } else {
+          document.getElementById('smeterA').style.width = rxOnA ? rxLevelA + '%' : '0%';
+          document.getElementById('smeterB').style.width = rxOnB ? rxLevelB + '%' : '0%';
+        }
+
 
         const panTop = 4;
         const panBottom = Math.floor(h * 0.45);
@@ -1998,7 +2022,7 @@
   let catIgnorarLecturaHasta = 0;
   let isTransmitting = false;
 
-  function setTxState(tx) {
+    function setTxState(tx) {
     if (isTransmitting === tx) return;
     isTransmitting = tx;
     isTxActive = tx;
@@ -2009,9 +2033,9 @@
     const moxBtn = document.getElementById('btnMox');
     if (moxBtn) moxBtn.classList.toggle('is-on', isPowered && tx);
 
-    document.getElementById('poMeterA').style.width = (isPowered && tx && txSlice === 'A') ? '82%' : '0%';
-    document.getElementById('poMeterB').style.width = (isPowered && tx && txSlice === 'B') ? '82%' : '0%';
+    updateDisplay(false);
   }
+
 
   const catConfig = Object.assign(
     { protocol: 'kenwood', baudRate: 38400, civAddr: '94' },
