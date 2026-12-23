@@ -125,8 +125,9 @@
 
   .btn-tx-a.tx-active, .btn-tx-b.tx-active, .btn-mox.is-on, .btn-tune.is-on { background: rgba(255, 59, 48, 0.42) !important; border-color: #ff3b30 !important; box-shadow: 0 0 12px #ff3b30 !important; }
 
-  .knob-vfo-a { top: 58.8%; left: 62.9%; width: 14.5%; aspect-ratio: 1/1; border-radius: 50%; background: radial-gradient(circle, rgba(40,46,54,0.18) 0%, rgba(20,24,30,0.38) 100%); transform: rotate(225deg); }
-  .knob-vfo-b { top: 58.8%; left: 87.6%; width: 10.1%; aspect-ratio: 1/1; border-radius: 50%; background: radial-gradient(circle, rgba(40,46,54,0.18) 0%, rgba(20,24,30,0.38) 100%); transform: rotate(150deg); }
+    .knob-vfo-a { top: 58.8%; left: 62.9%; width: 14.5%; aspect-ratio: 1/1; border-radius: 50%; background: radial-gradient(circle, rgba(40,46,54,0.18) 0%, rgba(20,24,30,0.38) 100%); transform: rotate(225deg); transition: border-color 0.15s, box-shadow 0.15s, background 0.15s; }
+  .knob-vfo-b { top: 58.8%; left: 87.6%; width: 10.1%; aspect-ratio: 1/1; border-radius: 50%; background: radial-gradient(circle, rgba(40,46,54,0.18) 0%, rgba(20,24,30,0.38) 100%); transform: rotate(150deg); transition: border-color 0.15s, box-shadow 0.15s, background 0.15s; }
+
   
 .vfo-dimple { position: absolute; width: 18%; height: 18%; border-radius: 50%; border: 1px solid var(--neon-blue); top: 13%; left: 41%; background: rgba(0, 210, 255, 0.35); box-shadow: inset 0 0 6px rgba(0,0,0,0.85); }
 
@@ -880,7 +881,7 @@
     return Math.floor(hz1 / 1000000) === Math.floor(hz2 / 1000000);
   }
 
-  function updateDisplay(syncSdr = true) {
+    function updateDisplay(syncSdr = true) {
     document.getElementById('freqDisplayA').textContent = formatFreqFlex(freqA);
     document.getElementById('freqDisplayB').textContent = formatFreqFlex(freqB);
     document.getElementById('modeTagA').textContent = modes[modeIdxA];
@@ -890,13 +891,16 @@
     document.getElementById('pillFilt').textContent = filters[filIdxA];
     document.getElementById('pillFiltB').textContent = filters[filIdxB];
 
-    document.getElementById('cardSliceA').classList.toggle('selected', isPowered && rxOnA);
-    document.getElementById('cardSliceB').classList.toggle('selected', isPowered && rxOnB);
+    const activeA = rxOnA || txSlice === 'A';
+    const activeB = rxOnB || txSlice === 'B';
+
+    document.getElementById('cardSliceA').classList.toggle('selected', isPowered && activeA);
+    document.getElementById('cardSliceB').classList.toggle('selected', isPowered && activeB);
     document.getElementById('btnRxA').classList.toggle('rx-active', isPowered && rxOnA);
     document.getElementById('btnRxB').classList.toggle('rx-active', isPowered && rxOnB);
 
-    if (!rxOnA) document.getElementById('vfoTouchControls')?.classList.remove('visible');
-    if (!rxOnB) document.getElementById('vfoTouchControlsB')?.classList.remove('visible');
+    if (!activeA) document.getElementById('vfoTouchControls')?.classList.remove('visible');
+    if (!activeB) document.getElementById('vfoTouchControlsB')?.classList.remove('visible');
 
     const txOnA = isPowered && isTxActive && txSlice === 'A';
     const txOnB = isPowered && isTxActive && txSlice === 'B';
@@ -916,20 +920,23 @@
     if (scA)  scA.innerHTML = txOnA ? SCALE_PO_HTML : SCALE_S_HTML;
     if (scB)  scB.innerHTML = txOnB ? SCALE_PO_HTML : SCALE_S_HTML;
 
-    const curHz = activeSlice === 'A' ? freqA : freqB;
-    const curMode = modes[activeSlice === 'A' ? modeIdxA : modeIdxB];
-    enviarCatUniversal(curHz, curMode);
+    const rxHz   = activeSlice === 'A' ? freqA : freqB;
+    const rxMode = modes[activeSlice === 'A' ? modeIdxA : modeIdxB];
+
+    const txHz   = txSlice === 'A' ? freqA : freqB;
+    const txMode = modes[txSlice === 'A' ? modeIdxA : modeIdxB];
+    enviarCatUniversal(txHz, txMode);
 
     if (syncSdr && isPowered) {
       const box = document.getElementById('sdrFrameBox');
       if (box && box.style.display === 'block') {
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => {
-          if (location.hostname.endsWith('.workers.dev') && sintonizarKiwiDirecto(curHz, curMode)) {
+          if (location.hostname.endsWith('.workers.dev') && sintonizarKiwiDirecto(rxHz, rxMode)) {
             return;
           }
           if (typeof ahkNoReload !== 'undefined' && ahkNoReload) {
-            enviarCambioAhk(curHz, curMode);
+            enviarCambioAhk(rxHz, rxMode);
           } else {
             const url = getSdrUrl(false);
             if (url) document.getElementById('sdrIframe').src = url;
@@ -964,26 +971,28 @@
   function setTxSlice(slice) {
     if (!isPowered) return;
     txSlice = slice;
-    updateDisplay(false);
+    if (slice === 'A' && !rxOnB) { rxOnA = true; activeSlice = 'A'; }
+    if (slice === 'B' && !rxOnA) { rxOnB = true; activeSlice = 'B'; }
+    updateDisplay(true);
   }
 
   function tuneSliceWheel(e, slice) {
     e.preventDefault();
     if (!isPowered) return;
     if (slice === 'A') {
-      if (!rxOnA || isLockedA) return;
+      if ((!rxOnA && txSlice !== 'A') || isLockedA) return;
       const dir = e.deltaY < 0 ? 1 : -1;
       freqA = Math.max(100000, freqA + dir * steps[stepIdxA]);
-      angleVfoA = (angleVfoA + dir * 15) % 360;
+      angleVfoA += dir * 15;
       document.getElementById('knobVfoA').style.transform = `rotate(${angleVfoA}deg)`;
-      updateDisplay(activeSlice === 'A');
+      updateDisplay(true);
     } else {
-      if (!rxOnB || isLockedB) return;
+      if ((!rxOnB && txSlice !== 'B') || isLockedB) return;
       const dir = e.deltaY < 0 ? 1 : -1;
       freqB = Math.max(100000, freqB + dir * steps[stepIdxB]);
-      angleVfoB = (angleVfoB + dir * 18) % 360;
+      angleVfoB += dir * 18;
       document.getElementById('knobVfoB').style.transform = `rotate(${angleVfoB}deg)`;
-      updateDisplay(activeSlice === 'B');
+      updateDisplay(true);
     }
   }
 
@@ -992,16 +1001,16 @@
   let stepHoldInterval = null;
 
   function stepVfo(dir) {
-    if (!isPowered || !rxOnA || isLockedA) return;
+    if (!isPowered || (!rxOnA && txSlice !== 'A') || isLockedA) return;
     freqA = Math.max(100000, freqA + dir * steps[stepIdxA]);
-    angleVfoA = (angleVfoA + dir * 15) % 360;
+    angleVfoA += dir * 15;
     document.getElementById('knobVfoA').style.transform = `rotate(${angleVfoA}deg)`;
-    updateDisplay(activeSlice === 'A');
+    updateDisplay(true);
     mostrarVfoTouchBtns();
   }
 
   function mostrarVfoTouchBtns() {
-    if (!isPowered || !rxOnA) return;
+    if (!isPowered || (!rxOnA && txSlice !== 'A')) return;
     const box = document.getElementById('vfoTouchControls');
     if (!box) return;
     box.classList.add('visible');
@@ -1010,7 +1019,7 @@
   }
 
   function toggleVfoTouchBtns() {
-    if (!isPowered || !rxOnA) return;
+    if (!isPowered || (!rxOnA && txSlice !== 'A')) return;
     const box = document.getElementById('vfoTouchControls');
     if (!box) return;
     if (box.classList.contains('visible')) {
@@ -1038,16 +1047,16 @@
   let vfoTouchTimerB = null;
 
   function stepVfoB(dir) {
-    if (!isPowered || !rxOnB || isLockedB) return;
+    if (!isPowered || (!rxOnB && txSlice !== 'B') || isLockedB) return;
     freqB = Math.max(100000, freqB + dir * steps[stepIdxB]);
-    angleVfoB = (angleVfoB + dir * 18) % 360;
+    angleVfoB += dir * 18;
     document.getElementById('knobVfoB').style.transform = `rotate(${angleVfoB}deg)`;
-    updateDisplay(activeSlice === 'B');
+    updateDisplay(true);
     mostrarVfoTouchBtnsB();
   }
 
   function mostrarVfoTouchBtnsB() {
-    if (!isPowered || !rxOnB) return;
+    if (!isPowered || (!rxOnB && txSlice !== 'B')) return;
     const box = document.getElementById('vfoTouchControlsB');
     if (!box) return;
     box.classList.add('visible');
@@ -1056,7 +1065,7 @@
   }
 
   function toggleVfoTouchBtnsB() {
-    if (!isPowered || !rxOnB) return;
+    if (!isPowered || (!rxOnB && txSlice !== 'B')) return;
     const box = document.getElementById('vfoTouchControlsB');
     if (!box) return;
     if (box.classList.contains('visible')) {
@@ -1090,13 +1099,13 @@
     }
 
     knob.addEventListener('touchstart', (e) => {
-      if (!isPowered || !rxOnA || isLockedA || e.touches.length !== 1) return;
+      if (!isPowered || (!rxOnA && txSlice !== 'A') || isLockedA || e.touches.length !== 1) return;
       lastAngle = getTouchAngle(e.touches[0]);
       accumDeg = 0;
     }, { passive: true });
 
     knob.addEventListener('touchmove', (e) => {
-      if (!isPowered || !rxOnA || isLockedA || lastAngle === null || e.touches.length !== 1) return;
+      if (!isPowered || (!rxOnA && txSlice !== 'A') || isLockedA || lastAngle === null || e.touches.length !== 1) return;
       e.preventDefault();
       const curAngle = getTouchAngle(e.touches[0]);
       let diff = curAngle - lastAngle;
@@ -1238,6 +1247,7 @@
     if (isTxActive) btn.classList.add('is-on');
     updateDisplay(false);
   }
+
 
 
 
@@ -2289,12 +2299,12 @@
     }
   }
 
-  function aplicarCambioDesdeCat(nuevaHz, nuevoModo) {
+    function aplicarCambioDesdeCat(nuevaHz, nuevoModo) {
     let cambio = false;
-    const curHz = activeSlice === 'A' ? freqA : freqB;
+    const curHz = txSlice === 'A' ? freqA : freqB;
 
     if (!isNaN(nuevaHz) && nuevaHz >= 30000 && Math.abs(nuevaHz - curHz) >= 10) {
-      if (activeSlice === 'A') freqA = nuevaHz;
+      if (txSlice === 'A') freqA = nuevaHz;
       else freqB = nuevaHz;
       cambio = true;
     }
@@ -2303,8 +2313,8 @@
       const mapped = (nuevoModo === 'DATA' && !modes.includes('DATA')) ? 'USB' : nuevoModo;
       const idx = modes.indexOf(mapped);
       if (idx !== -1) {
-        if (activeSlice === 'A' && modeIdxA !== idx) { modeIdxA = idx; cambio = true; }
-        if (activeSlice === 'B' && modeIdxB !== idx) { modeIdxB = idx; cambio = true; }
+        if (txSlice === 'A' && modeIdxA !== idx) { modeIdxA = idx; cambio = true; }
+        if (txSlice === 'B' && modeIdxB !== idx) { modeIdxB = idx; cambio = true; }
       }
     }
 
@@ -2314,6 +2324,9 @@
       setTimeout(() => { bloqueandoEnvioCat = false; }, 160);
     }
   }
+
+
+
 
   async function iniciarLecturaCat() {
     if (!catPort || !catPort.readable) return;
