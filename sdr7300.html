@@ -2232,7 +2232,8 @@
     if (!catConnected || bloqueandoEnvioCat) return;
     catIgnorarLecturaHasta = Date.now() + 1000;
     const mod = (modoStr || 'USB').toUpperCase();
-    const cleanHz = Math.round(hz / 10) * 10;
+    const cleanHz = Math.round(hz);
+
 
     if (catConfig.protocol === 'icom') {
       await enviarTramaCiv([0x05, ...hzToCivBcd(cleanHz)]);
