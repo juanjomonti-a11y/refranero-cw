@@ -203,10 +203,12 @@
   }
 
 
-  .knob-vfo-a  {
+    .knob-vfo-a  {
     top: 51.9%; left: 70.9%; width: 12.2%; aspect-ratio: 1/1; border-radius: 50%;
     background: radial-gradient(circle, rgba(0,210,255,0.12) 0%, rgba(0,20,35,0.45) 100%);
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
   }
+
   .vfo-dimple  {
     position: absolute; width: 17%; height: 17%; border-radius: 50%;
     border: 1px solid var(--neon-blue); top: 14%; left: 41.5%; background: rgba(0, 210, 255, 0.35);
@@ -337,9 +339,11 @@
   .freq-a { font-family: 'Courier New', monospace; font-size: clamp(15px, 2.1vw, 28px); font-weight: bold; color: #fff; text-shadow: 0 0 8px rgba(0, 210, 255, 0.7); }
   .freq-b { font-family: 'Courier New', monospace; font-size: clamp(15px, 2.1vw, 28px); font-weight: bold; color: #b9fbc0; text-shadow: 0 0 8px rgba(0, 255, 136, 0.5); }
 
-  .s-bar-mini { height: 5px; width: 100%; max-width: 120px; background: #132238; border-radius: 2px; overflow: hidden; margin-top: 2px; }
+    .s-bar-mini { height: 5px; width: 100%; max-width: 120px; background: #132238; border-radius: 2px; overflow: hidden; margin-top: 2px; }
   .s-fill-a { height: 100%; width: 65%; background: linear-gradient(90deg, #00d2ff 0%, #00ff88 75%, #ff3b3b 100%); transition: width 0.08s; }
+  .s-fill-a.tx-po { background: linear-gradient(90deg, #ff7b00 0%, #ff2a2a 55%, #ff0000 100%) !important; box-shadow: 0 0 8px rgba(255, 42, 42, 0.85); }
   .s-fill-b { height: 100%; width: 42%; background: linear-gradient(90deg, #00ff88 0%, #ffaa00 80%, #ff3b3b 100%); transition: width 0.08s; }
+
 
   .k4-center-status {
     text-align: center;
@@ -978,12 +982,12 @@
 
 
 
-  function tuneVfoA(e) {
+    function tuneVfoA(e) {
     e.preventDefault();
     if (!isPowered || isLocked) return;
     const dir = e.deltaY < 0 ? 1 : -1;
     freqA = Math.max(100000, freqA + dir * steps.at(stepIdx));
-    angleA = (angleA + dir * 15) % 360;
+    angleA += dir * 15;
     document.getElementById('knobVfoA').style.transform = `rotate(${angleA}deg)`;
     updateDisplay(true);
     updateDivLed();
@@ -996,12 +1000,13 @@
   function stepVfo(dir) {
     if (!isPowered || isLocked) return;
     freqA = Math.max(100000, freqA + dir * steps.at(stepIdx));
-    angleA = (angleA + dir * 15) % 360;
+    angleA += dir * 15;
     document.getElementById('knobVfoA').style.transform = `rotate(${angleA}deg)`;
     updateDisplay(true);
     updateDivLed();
     mostrarVfoTouchBtns();
   }
+
 
   function mostrarVfoTouchBtns() {
     if (!isPowered) return;
@@ -1083,32 +1088,36 @@
 
 
 
-  function tuneVfoB(e) {
+    function mismaBanda(hz1, hz2) {
+    return Math.floor(hz1 / 1000000) === Math.floor(hz2 / 1000000);
+  }
+
+    function tuneVfoB(e) {
     e.preventDefault();
-    if (!isPowered) return;
+    if (!isPowered || !subRxActive) return;
     const dir = e.deltaY < 0 ? 1 : -1;
     freqB = Math.max(100000, freqB + dir * steps.at(stepIdx));
-    angleB = (angleB + dir * 18) % 360;
+    angleB += dir * 18;
     document.getElementById('knobVfoB').style.transform = `rotate(${angleB}deg)`;
     updateDisplay(false);
     updateDivLed();
   }
 
-
   let vfoTouchTimerB = null;
 
   function stepVfoB(dir) {
-    if (!isPowered) return;
+    if (!isPowered || !subRxActive) return;
     freqB = Math.max(100000, freqB + dir * steps.at(stepIdx));
-    angleB = (angleB + dir * 18) % 360;
+    angleB += dir * 18;
     document.getElementById('knobVfoB').style.transform = `rotate(${angleB}deg)`;
     updateDisplay(false);
     updateDivLed();
     mostrarVfoTouchBtnsB();
   }
 
+
   function mostrarVfoTouchBtnsB() {
-    if (!isPowered) return;
+    if (!isPowered || !subRxActive) return;
     const box = document.getElementById('vfoTouchControlsB');
     if (!box) return;
     box.classList.add('visible');
@@ -1117,7 +1126,7 @@
   }
 
   function toggleVfoTouchBtnsB() {
-    if (!isPowered) return;
+    if (!isPowered || !subRxActive) return;
     const box = document.getElementById('vfoTouchControlsB');
     if (!box) return;
     if (box.classList.contains('visible')) {
@@ -1136,8 +1145,6 @@
       stepHoldInterval = setInterval(() => stepVfoB(dir), 110);
     }, 380);
   }
-
-
 
   function adjustGain(e) {
     e.preventDefault();
@@ -1203,10 +1210,11 @@
     return Math.round(val);
   }
 
-    let freqTargetVfo = 'A';
+  let freqTargetVfo = 'A';
 
-  function promptFreq(targetVfo = 'A') {
+    function promptFreq(targetVfo = 'A') {
     if (!isPowered) return;
+    if (targetVfo === 'B' && !subRxActive) return;
     freqTargetVfo = targetVfo === 'B' ? 'B' : 'A';
     document.querySelectorAll('.lcd-overlay').forEach(el => el.classList.remove('open'));
 
@@ -1219,6 +1227,7 @@
     document.getElementById('freqOverlay').classList.add('open');
     setTimeout(() => { inp.focus(); inp.select(); }, 40);
   }
+
 
   function cerrarFreqModal() {
     document.getElementById('freqOverlay').classList.remove('open');
@@ -1236,7 +1245,6 @@
     }
   }
 
-
   function clickDualScopeTune(e) {
     if (!isPowered) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -1248,6 +1256,7 @@
       freqA = Math.max(100000, freqA + delta);
       updateDisplay(true);
     } else {
+      if (!subRxActive) return;
       const relX = ((xFrac - 0.5) / 0.5) - 0.5;
       const delta = Math.round((relX * 80000) / steps.at(stepIdx)) * steps.at(stepIdx);
       freqB = Math.max(100000, freqB + delta);
@@ -1255,9 +1264,6 @@
     }
     updateDivLed();
   }
-
-
-
 
   /* ===================================================================== */
   /* CUARTA PARTE (TRAMO B): INDICADORES, MANUAL Y CONEXIÓN SDR            */
@@ -1283,13 +1289,17 @@
     btn.classList.toggle('is-on', isLocked);
   }
 
-  function toggleSubRx() {
+    function toggleSubRx() {
     if (!isPowered) return;
     subRxActive = !subRxActive;
     document.getElementById('ledSub').classList.toggle('on-green', subRxActive);
-    document.getElementById('subRxTag').style.opacity = subRxActive ? '1' : '0.35';
+    const vfoBoxB = document.getElementById('freqDisplayB')?.closest('.vfo-box');
+    if (vfoBoxB) vfoBoxB.style.opacity = subRxActive ? '1' : '0.32';
+    if (!subRxActive) document.getElementById('vfoTouchControlsB')?.classList.remove('visible');
     updateDivLed();
   }
+
+
 
   function toggleRitXit(tipo, btn) {
     if (!isPowered) return;
@@ -1625,7 +1635,7 @@
   }
   window.addEventListener('resize', resizeK4Scope);
 
-  function renderK4Loop() {
+    function renderK4Loop() {
     if (!wfDual || k4Canvas.width !== Math.floor(k4Canvas.parentElement.getBoundingClientRect().width)) resizeK4Scope();
 
     if (isPowered && wfDual && k4Canvas.width > 0) {
@@ -1658,8 +1668,18 @@
         sig[x] = Math.max(0.03, Math.min(0.98, v));
       }
 
-      document.getElementById('sBarA').style.width = Math.min(98, Math.round(sig[Math.floor(halfW * 0.5)] * 105)) + '%';
-      document.getElementById('sBarB').style.width = subRxActive ? Math.min(98, Math.round(sig[Math.floor(halfW * 1.5)] * 105)) + '%' : '0%';
+      const rxLevelA = Math.min(98, Math.round(sig[Math.floor(halfW * 0.5)] * 105));
+      const rxLevelB = Math.min(98, Math.round(sig[Math.floor(halfW * 1.5)] * 105));
+      const txMod = Math.min(94, Math.max(58, Math.round((0.68 + 0.24 * Math.sin(now * 4.5) + Math.random() * 0.08) * 100)));
+      const sameBand = mismaBanda(freqA, freqB);
+
+      if (isTransmitting) {
+        document.getElementById('sBarA').style.width = txMod + '%';
+        document.getElementById('sBarB').style.width = (subRxActive && !sameBand) ? rxLevelB + '%' : '0%';
+      } else {
+        document.getElementById('sBarA').style.width = rxLevelA + '%';
+        document.getElementById('sBarB').style.width = subRxActive ? rxLevelB + '%' : '0%';
+      }
 
       k4Ctx.fillStyle = '#020813';
       k4Ctx.fillRect(0, 0, w, specH);
@@ -1698,6 +1718,7 @@
 
     setTimeout(() => requestAnimationFrame(renderK4Loop), 55);
   }
+
 
 
   /* ===================================================================== */
@@ -1993,12 +2014,15 @@
   let catIgnorarLecturaHasta = 0;
   let isTransmitting = false;
 
-  function setTxState(tx) {
+    function setTxState(tx) {
     if (isTransmitting === tx) return;
     isTransmitting = tx;
 
     const txBadge = document.getElementById('txBadgeLcd');
     if (txBadge) txBadge.style.display = (isPowered && tx) ? 'inline-block' : 'none';
+
+    const sBarA = document.getElementById('sBarA');
+    if (sBarA) sBarA.classList.toggle('tx-po', isPowered && tx);
 
     const ledK4 = document.getElementById('ledTx');
     if (ledK4) {
@@ -2006,6 +2030,7 @@
       ledK4.classList.toggle('on-green', isPowered && !tx);
     }
   }
+
 
   const catConfig = Object.assign(
     { protocol: 'kenwood', baudRate: 38400, civAddr: '94' },
