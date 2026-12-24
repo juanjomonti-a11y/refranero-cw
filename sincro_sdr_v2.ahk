@@ -8,6 +8,7 @@ SetMouseDelay(0)
 global relBoxX := 0
 global relBoxY := 0
 global ultimoComandoSet := ""
+global leyendoAhora := false
 
 SetTimer(VigilarCambiosFrontal, 100)
 
@@ -36,7 +37,10 @@ OcultarCursor(ocultar)
 
 VigilarCambiosFrontal()
 {
-    global relBoxX, relBoxY, ultimoComandoSet
+    global relBoxX, relBoxY, ultimoComandoSet, leyendoAhora
+
+    if (leyendoAhora)
+        return
 
     hwnd := ObtenerVentanaFrontal()
     if !hwnd
@@ -68,6 +72,7 @@ VigilarCambiosFrontal()
             return
         }
 
+        leyendoAhora := true
         boxX := wx + relBoxX
         boxY := wy + relBoxY
 
@@ -94,6 +99,7 @@ VigilarCambiosFrontal()
         Click(wx + 30, wy + 220)
         MouseMove(origX, origY, 0)
         OcultarCursor(false)
+        leyendoAhora := false
     }
     else
     {
@@ -105,7 +111,10 @@ VigilarCambiosFrontal()
 
 ~LButton::
 {
-    global relBoxX, relBoxY
+    global relBoxX, relBoxY, leyendoAhora
+
+    if (leyendoAhora)
+        return
 
     hwnd := ObtenerVentanaFrontal()
     if !hwnd
@@ -118,8 +127,7 @@ VigilarCambiosFrontal()
         return
     }
 
-        ; 1. Doble clic: SOLO calibra si aún NO está calibrado (relBoxX = 0).
-    ; Si ya está calibrado, ignora el doble clic para no descalibrar al pulsar rápido + / -
+    ; 1. Doble clic: SOLO calibra si aún NO está calibrado (relBoxX = 0).
     if (A_PriorHotkey = "~LButton" && A_TimeSincePriorHotkey < 400)
     {
         if (relBoxX = 0 && relBoxY = 0 && my > wy + (wh * 0.48))
@@ -141,35 +149,47 @@ VigilarCambiosFrontal()
         return
     }
 
-
     ; 2. Esperar a soltar el botón izquierdo para no interferir al arrastrar
     KeyWait("LButton")
 
-    if !ObtenerVentanaFrontal()
+    if (leyendoAhora || !ObtenerVentanaFrontal())
         return
 
     MouseGetPos(&endX, &endY)
     if (Abs(endX - mx) > 5 || Abs(endY - my) > 5)
         return
 
-    ; 3. Clic simple en los botones + / -, modos o cascada cuando ya está calibrado
-    if (relBoxX > 0 && relBoxY > 0 && my > wy + relBoxY - 25 && my < wy + wh - 15)
+    ; 3. Clic simple cuando ya está calibrado:
+    if (relBoxX > 0 && relBoxY > 0)
     {
         boxX := wx + relBoxX
         boxY := wy + relBoxY
 
-        ; Ignorar clic simple dentro de la propia caja numérica para permitir escribir manual
-        if (Abs(mx - boxX) < 55 && Abs(my - boxY) < 15)
+        ; Ignorar clic dentro de la propia caja blanca de frecuencia (permite escribir manual)
+        if (Abs(mx - boxX) < 55 && Abs(my - boxY) < 16)
             return
 
-        Sleep(220)
-        LeerYSincronizarHaciaFrontal(wx, wy, endX, endY, false)
+        ; Ignorar las lupas de Zoom y controles inferiores (están por debajo de boxY + 75)
+        if (my > boxY + 75)
+            return
+
+        ; Solo actuar si el clic fue en la cascada (encima de boxY) o en la franja de botones +/- y modos (boxY-15 .. boxY+75)
+        if (my < wy + (wh * 0.42))
+            return
+
+        Sleep(260)
+        if (!leyendoAhora)
+            LeerYSincronizarHaciaFrontal(wx, wy, endX, endY, false)
     }
 }
 
 LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY, esDobleClic := false)
 {
-    global relBoxX, relBoxY
+    global relBoxX, relBoxY, leyendoAhora
+    if (leyendoAhora)
+        return false
+
+    leyendoAhora := true
     boxX := wx + relBoxX
     boxY := wy + relBoxY
 
@@ -179,7 +199,7 @@ LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY, esDobleClic := false)
     if (!esDobleClic)
     {
         Click(boxX, boxY)
-        Sleep(40)
+        Sleep(45)
     }
     else
     {
@@ -187,30 +207,32 @@ LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY, esDobleClic := false)
     }
 
     Send("^a")
-    Sleep(35)
+    Sleep(40)
     Send("^c")
-    ClipWait(0.25)
+    ClipWait(0.30)
     freqTexto := Trim(A_Clipboard)
 
     ; Quita el subrayado azul de selección dentro de la caja blanca
     Click(boxX, boxY)
     Sleep(20)
 
-    ; Primero comprueba que sea texto numérico puro antes de convertir a Number()
+    ; Comprueba que sea un número puro antes de convertir a Number()
     if !RegExMatch(freqTexto, "^[0-9]+([.,][0-9]+)?$")
     {
         Click(wx + 30, wy + 220)
         MouseMove(returnX, returnY, 0)
         OcultarCursor(false)
+        leyendoAhora := false
         return false
     }
 
     freqNum := Number(StrReplace(freqTexto, ",", "."))
-    if (freqNum < 10 || freqNum > 30000)
+    if (freqNum < 100 || freqNum > 30000)
     {
         Click(wx + 30, wy + 220)
         MouseMove(returnX, returnY, 0)
         OcultarCursor(false)
+        leyendoAhora := false
         return false
     }
 
@@ -235,6 +257,9 @@ LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY, esDobleClic := false)
     SendText(Trim(freqTexto . " " . modoDetectado))
     Sleep(25)
     Send("{Enter}")
+
+    Sleep(120)
+    leyendoAhora := false
     return true
 }
 
@@ -249,10 +274,11 @@ F12::
 
 F10::
 {
-    global relBoxX, relBoxY, ultimoComandoSet
+    global relBoxX, relBoxY, ultimoComandoSet, leyendoAhora
     relBoxX := 0
     relBoxY := 0
     ultimoComandoSet := ""
+    leyendoAhora := false
     ToolTip("🔄 Calibración reiniciada (F10): haz doble clic en la caja blanca del KiwiSDR")
     SetTimer(() => ToolTip(), -2500)
 }
