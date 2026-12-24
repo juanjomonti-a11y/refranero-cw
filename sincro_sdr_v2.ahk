@@ -9,6 +9,8 @@ global relBoxX := 0
 global relBoxY := 0
 global ultimoComandoSet := ""
 global leyendoAhora := false
+global pendingX := 0
+global pendingY := 0
 
 SetTimer(VigilarCambiosFrontal, 100)
 
@@ -111,7 +113,7 @@ VigilarCambiosFrontal()
 
 ~LButton::
 {
-    global relBoxX, relBoxY, leyendoAhora
+    global relBoxX, relBoxY, leyendoAhora, pendingX, pendingY
 
     if (leyendoAhora)
         return
@@ -132,6 +134,7 @@ VigilarCambiosFrontal()
     {
         if (relBoxX = 0 && relBoxY = 0 && my > wy + (wh * 0.48))
         {
+            SetTimer(DispararLecturaRetardada, 0)
             relBoxX := mx - wx
             relBoxY := my - wy
 
@@ -159,28 +162,36 @@ VigilarCambiosFrontal()
     if (Abs(endX - mx) > 5 || Abs(endY - my) > 5)
         return
 
-    ; 3. Clic simple cuando ya está calibrado:
-    if (relBoxX > 0 && relBoxY > 0)
+    ; 3. Clic simple en los botones + / -, modos o cascada cuando ya está calibrado
+    if (relBoxX > 0 && relBoxY > 0 && my > wy + relBoxY - 25 && my < wy + wh - 15)
     {
         boxX := wx + relBoxX
         boxY := wy + relBoxY
 
-        ; Ignorar clic dentro de la propia caja blanca de frecuencia (permite escribir manual)
-        if (Abs(mx - boxX) < 55 && Abs(my - boxY) < 16)
+        ; Ignorar clic simple dentro de la propia caja numérica para permitir escribir manual
+        if (Abs(mx - boxX) < 55 && Abs(my - boxY) < 15)
             return
 
-        ; Ignorar las lupas de Zoom y controles inferiores (están por debajo de boxY + 75)
-        if (my > boxY + 75)
-            return
-
-        ; Solo actuar si el clic fue en la cascada (encima de boxY) o en la franja de botones +/- y modos (boxY-15 .. boxY+75)
-        if (my < wy + (wh * 0.42))
-            return
-
-        Sleep(260)
-        if (!leyendoAhora)
-            LeerYSincronizarHaciaFrontal(wx, wy, endX, endY, false)
+        pendingX := endX
+        pendingY := endY
+        SetTimer(DispararLecturaRetardada, -280)
     }
+}
+
+DispararLecturaRetardada()
+{
+    global leyendoAhora, pendingX, pendingY
+    if (leyendoAhora)
+        return
+    hwnd := ObtenerVentanaFrontal()
+    if !hwnd
+        return
+    try {
+        WinGetPos(&wx, &wy, &ww, &wh, hwnd)
+    } catch {
+        return
+    }
+    LeerYSincronizarHaciaFrontal(wx, wy, pendingX, pendingY, false)
 }
 
 LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY, esDobleClic := false)
@@ -199,7 +210,7 @@ LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY, esDobleClic := false)
     if (!esDobleClic)
     {
         Click(boxX, boxY)
-        Sleep(45)
+        Sleep(40)
     }
     else
     {
@@ -207,16 +218,16 @@ LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY, esDobleClic := false)
     }
 
     Send("^a")
-    Sleep(40)
+    Sleep(35)
     Send("^c")
-    ClipWait(0.30)
+    ClipWait(0.25)
     freqTexto := Trim(A_Clipboard)
 
     ; Quita el subrayado azul de selección dentro de la caja blanca
     Click(boxX, boxY)
     Sleep(20)
 
-    ; Comprueba que sea un número puro antes de convertir a Number()
+    ; Primero comprueba que sea texto numérico puro antes de convertir a Number()
     if !RegExMatch(freqTexto, "^[0-9]+([.,][0-9]+)?$")
     {
         Click(wx + 30, wy + 220)
@@ -227,7 +238,7 @@ LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY, esDobleClic := false)
     }
 
     freqNum := Number(StrReplace(freqTexto, ",", "."))
-    if (freqNum < 100 || freqNum > 30000)
+    if (freqNum < 10 || freqNum > 30000)
     {
         Click(wx + 30, wy + 220)
         MouseMove(returnX, returnY, 0)
@@ -258,7 +269,7 @@ LeerYSincronizarHaciaFrontal(wx, wy, returnX, returnY, esDobleClic := false)
     Sleep(25)
     Send("{Enter}")
 
-    Sleep(120)
+    Sleep(60)
     leyendoAhora := false
     return true
 }
@@ -275,6 +286,7 @@ F12::
 F10::
 {
     global relBoxX, relBoxY, ultimoComandoSet, leyendoAhora
+    SetTimer(DispararLecturaRetardada, 0)
     relBoxX := 0
     relBoxY := 0
     ultimoComandoSet := ""
